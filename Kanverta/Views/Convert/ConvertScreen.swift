@@ -1,0 +1,528 @@
+import SwiftUI
+import SwiftData
+
+struct ConvertScreen: View {
+    var sharedConversion: SharedConversionState
+    @Environment(\.modelContext) private var modelContext
+    @State private var viewModel: ConvertViewModel?
+    @State private var locationService: LocationService?
+
+    var body: some View {
+        Group {
+            if let viewModel {
+                ConvertContent(viewModel: viewModel, locationService: locationService, sharedConversion: sharedConversion)
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .task {
+            if viewModel == nil {
+                let vm = ConvertViewModel(modelContainer: modelContext.container)
+                vm.modelContext = modelContext
+                viewModel = vm
+
+                let locService = DIContainer.shared.resolveOptional(LocationServiceProtocol.self) as? LocationService
+                    ?? LocationService()
+                locationService = locService
+                locService.requestLocationDetection()
+
+                vm.liveActivityService.restoreExistingActivity()
+                await vm.fetchInitialRate()
+            }
+        }
+    }
+}
+
+// MARK: - Content
+
+private struct ConvertContent: View {
+    @Bindable var viewModel: ConvertViewModel
+    var locationService: LocationService?
+    var sharedConversion: SharedConversionState
+    @Environment(\.modelContext) private var modelContext
+
+    @State private var showFromPicker = false
+    @State private var showToPicker = false
+    @State private var showSettings = false
+    @State private var showHistory = false
+    @State private var showChart = false
+    @State private var showAlerts = false
+    @State private var showFavorites = false
+    @State private var showCamera = false
+    @State private var isLiveTracking = false
+    @State private var resultScale: CGFloat = 1.0
+
+    var body: some View {
+        NavigationStack {
+            GeometryReader { geo in
+                let compact = geo.size.height < 700
+                VStack(spacing: compact ? 6 : 10) {
+                    fromCard
+                    swapButton
+                    toCard
+                    multiCurrencySection
+                    rateInfoSection
+                    Spacer(minLength: 0)
+                    numberPad
+                    if AdManager.shared.isAdFree {
+                        Spacer(minLength: 0)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 4)
+                .padding(.bottom, 4)
+            }
+            .navigationTitle(String(localized: "nav.convert"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    HStack(spacing: 12) {
+                        Button { showHistory = true } label: {
+                            Image(systemName: "clock.arrow.circlepath")
+                        }
+                        .accessibilityIdentifier("historyButton")
+                        .accessibilityLabel(String(localized: "nav.history"))
+                        Button { showFavorites = true } label: {
+                            Image(systemName: "star.fill")
+                                .foregroundStyle(Color.kanvertaAmber)
+                        }
+                        .accessibilityLabel(String(localized: "nav.favorites"))
+                    }
+                }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button { showCamera = true } label: {
+                        Image(systemName: "camera")
+                            .foregroundStyle(Color.kanvertaAccent)
+                    }
+                    .accessibilityLabel(String(localized: "accessibility.cameraOCR"))
+                    Button { showSettings = true } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityIdentifier("settingsButton")
+                    .accessibilityLabel(String(localized: "nav.settings"))
+                }
+            }
+            .sheet(isPresented: $showFromPicker) {
+                CurrencyPickerSheet(selectedCode: viewModel.fromCurrency) { code in
+                    viewModel.markManualCurrencySelection()
+                    viewModel.fromCurrency = code
+                }
+            }
+            .sheet(isPresented: $showToPicker) {
+                CurrencyPickerSheet(selectedCode: viewModel.toCurrency) { code in
+                    viewModel.markManualCurrencySelection()
+                    viewModel.toCurrency = code
+                }
+            }
+            .onChange(of: locationService?.detectedCurrencyCode) { _, newValue in
+                if let currency = newValue {
+                    viewModel.applyGPSDetectedCurrency(currency)
+                }
+            }
+            .sheet(isPresented: $showSettings) {
+                SettingsSheet()
+            }
+            .sheet(isPresented: $showHistory) {
+                HistorySheet { from, to, amount in
+                    viewModel.batchUpdate(
+                        from: from,
+                        to: to,
+                        amount: String(format: "%.2f", amount)
+                    )
+                }
+            }
+            .sheet(isPresented: $showChart) {
+                RateChartView(
+                    fromCurrency: viewModel.fromCurrency,
+                    toCurrency: viewModel.toCurrency
+                )
+                .presentationDetents([.large])
+            }
+            .sheet(isPresented: $showAlerts) {
+                RateAlertSheet(
+                    fromCurrency: viewModel.fromCurrency,
+                    toCurrency: viewModel.toCurrency
+                )
+                .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $showFavorites) {
+                FavoritesSheet { from, to in
+                    viewModel.batchUpdate(from: from, to: to)
+                }
+            }
+            .fullScreenCover(isPresented: $showCamera) {
+                CameraFullScreenView { value, currencyCode in
+                    if let code = currencyCode {
+                        viewModel.batchUpdate(from: code, amount: String(format: "%.2f", value))
+                    } else {
+                        viewModel.inputAmount = String(format: "%.2f", value)
+                    }
+                }
+            }
+            .onAppear {
+                isLiveTracking = viewModel.liveActivityService.isTracking
+            }
+            .onChange(of: viewModel.fromCurrency) { _, newValue in
+                sharedConversion.fromCurrency = newValue
+            }
+            .onChange(of: viewModel.toCurrency) { _, newValue in
+                sharedConversion.toCurrency = newValue
+            }
+            .onChange(of: viewModel.inputAmount) { _, newValue in
+                sharedConversion.amount = newValue
+            }
+            .onChange(of: viewModel.convertedAmount) { _, newValue in
+                sharedConversion.convertedAmount = newValue
+                if newValue != nil {
+                    HapticManager.play(.light)
+                    withAnimation(.spring(duration: 0.25)) {
+                        resultScale = 1.08
+                    }
+                    withAnimation(.spring(duration: 0.2).delay(0.15)) {
+                        resultScale = 1.0
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - From Card
+
+    private var fromCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 8) {
+                currencySelector(
+                    code: viewModel.fromCurrency,
+                    action: { showFromPicker = true }
+                )
+                .accessibilityIdentifier("convertFrom")
+
+                Text(viewModel.formattedInput)
+                    .font(.system(size: 56, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.primary)
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: viewModel.inputAmount)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .accessibilityIdentifier("inputDisplay")
+                    .accessibilityLabel(String(localized: "accessibility.inputAmount \(viewModel.formattedInput) \(viewModel.fromCurrency)"))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - To Card
+
+    private var toCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    currencySelector(
+                        code: viewModel.toCurrency,
+                        action: { showToPicker = true }
+                    )
+                    .accessibilityIdentifier("convertTo")
+
+                    if let countryCode = locationService?.detectedCountryCode,
+                       viewModel.gpsDetectedCurrency != nil {
+                        gpsIndicator(countryCode: countryCode)
+                    }
+                }
+
+                Group {
+                    if viewModel.isLoading && viewModel.convertedAmount == nil {
+                        loadingPlaceholder
+                    } else {
+                        Text(viewModel.formattedResult)
+                            .foregroundStyle(
+                                viewModel.convertedAmount != nil
+                                    ? Color.kanvertaAccent
+                                    : .secondary
+                            )
+                            .accessibilityIdentifier("resultDisplay")
+                    }
+                }
+                .font(.system(size: 56, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .animation(.snappy, value: viewModel.formattedResult)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+                .scaleEffect(resultScale)
+                .accessibilityLabel(String(localized: "accessibility.convertedAmount \(viewModel.formattedResult) \(viewModel.toCurrency)"))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - Multi Currency Section
+
+    @ViewBuilder
+    private var multiCurrencySection: some View {
+        let inputValue = Double(viewModel.inputAmount) ?? 0
+        let targets = multiCurrencyTargets()
+        if inputValue > 0, !targets.isEmpty {
+            DisclosureGroup(String(localized: "convert.multiCurrency")) {
+                ForEach(targets, id: \.code) { target in
+                    HStack(spacing: 8) {
+                        Text(target.info.flagEmoji)
+                            .font(.title3)
+                        Text(target.info.code)
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text(NumberFormattingHelper.formatAmount(inputValue * target.rate, currencyCode: target.code))
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+            .font(.caption.weight(.medium))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 4)
+            .accessibilityLabel(String(localized: "accessibility.multiCurrency"))
+        }
+    }
+
+    private struct MultiCurrencyTarget: Identifiable {
+        let code: String
+        let info: CurrencyInfo
+        let rate: Double
+        var id: String { code }
+    }
+
+    private func multiCurrencyTargets() -> [MultiCurrencyTarget] {
+        let descriptor = FetchDescriptor<FavoriteConversion>(
+            sortBy: [SortDescriptor(\.displayOrder)]
+        )
+        let favorites = (try? modelContext.fetch(descriptor)) ?? []
+        return favorites
+            .filter {
+                $0.fromUnitSymbol == viewModel.fromCurrency
+                && $0.toUnitSymbol != viewModel.toCurrency
+                && $0.cachedRate != nil && $0.cachedRate! > 0
+            }
+            .prefix(5)
+            .map { fav in
+                MultiCurrencyTarget(
+                    code: fav.toUnitSymbol,
+                    info: CurrencyService.currencyInfo(for: fav.toUnitSymbol),
+                    rate: fav.cachedRate!
+                )
+            }
+    }
+
+    // MARK: - Currency Selector
+
+    private func currencySelector(code: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            let info = CurrencyService.currencyInfo(for: code)
+            HStack(spacing: 8) {
+                Text(info.flagEmoji)
+                    .font(.title2)
+                Text(info.code)
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(.primary)
+                Text(info.name)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer()
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - GPS Indicator
+
+    private func gpsIndicator(countryCode: String) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: "location.fill")
+                .font(.system(size: 9))
+            Text(Locale.flagEmoji(forRegionCode: countryCode))
+                .font(.caption2)
+        }
+        .foregroundStyle(Color.kanvertaAccent)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
+        .background(Capsule().fill(Color.kanvertaAccent.opacity(0.12)))
+        .accessibilityLabel(String(localized: "accessibility.gpsDetected"))
+    }
+
+    // MARK: - Swap
+
+    private var swapButton: some View {
+        AnimatedSwapButton {
+            if viewModel.convertedAmount != nil {
+                viewModel.saveToHistory(context: modelContext)
+            }
+            viewModel.swapCurrencies()
+        }
+        .accessibilityIdentifier("swapButton")
+    }
+
+    // MARK: - Rate Info
+
+    @ViewBuilder
+    private var rateInfoSection: some View {
+        VStack(spacing: 8) {
+            if let rateText = viewModel.rateDescription {
+                Text(rateText)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(String(localized: "accessibility.exchangeRate \(rateText)"))
+            }
+
+            if viewModel.isOffline {
+                offlineBanner
+            } else if let updated = viewModel.lastUpdatedDescription {
+                Text(String(localized: "convert.updated \(updated)"))
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
+
+            HStack(spacing: 12) {
+                    Button { showChart = true } label: {
+                        Label(String(localized: "convert.chart"), systemImage: "chart.line.uptrend.xyaxis")
+                            .font(.caption.weight(.medium))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(Color.kanvertaAccent.opacity(0.12)))
+                            .foregroundStyle(Color.kanvertaAccent)
+                    }
+
+                    Button { showAlerts = true } label: {
+                        Label(String(localized: "convert.alert"), systemImage: "bell")
+                            .font(.caption.weight(.medium))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(Color.kanvertaAmber.opacity(0.12)))
+                            .foregroundStyle(Color.kanvertaAmber)
+                    }
+
+                    Button {
+                        Task {
+                            if isLiveTracking {
+                                await viewModel.liveActivityService.stopTracking()
+                                isLiveTracking = false
+                            } else {
+                                await viewModel.liveActivityService.startTracking(
+                                    from: viewModel.fromCurrency,
+                                    to: viewModel.toCurrency,
+                                    rate: viewModel.rate ?? 0,
+                                    previousRate: nil
+                                )
+                                isLiveTracking = true
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            if isLiveTracking {
+                                Circle()
+                                    .fill(Color.red)
+                                    .frame(width: 6, height: 6)
+                            }
+                            Label(String(localized: "convert.live"), systemImage: isLiveTracking ? "livephoto" : "livephoto.slash")
+                                .font(.caption.weight(.medium))
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(isLiveTracking ? Color.red.opacity(0.12) : Color.secondary.opacity(0.12)))
+                        .foregroundStyle(isLiveTracking ? Color.red : .secondary)
+                    }
+                }
+
+            if let error = viewModel.errorMessage {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(Color.kanvertaError)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 2)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Offline Banner
+
+    private var offlineBanner: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "wifi.slash")
+                .font(.caption)
+                .foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(String(localized: "offline.usingCached"))
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.orange)
+                if let updated = viewModel.lastUpdatedDescription {
+                    Text(String(localized: "offline.cachedFrom \(updated)"))
+                        .font(.caption2)
+                        .foregroundStyle(.orange.opacity(0.8))
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(Color.orange.opacity(0.1))
+                .strokeBorder(Color.orange.opacity(0.3), lineWidth: 0.5)
+        )
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(String(localized: "accessibility.statusOffline"))
+    }
+
+    // MARK: - Formula Bar
+
+    private var formulaBar: some View {
+        FormulaBarView(
+            inputAmount: viewModel.inputAmount,
+            rate: viewModel.rate,
+            fromCurrency: viewModel.fromCurrency,
+            toCurrency: viewModel.toCurrency,
+            result: viewModel.convertedAmount
+        )
+        .animation(.snappy, value: viewModel.convertedAmount)
+    }
+
+    // MARK: - Preset Pills
+
+    private var presetPills: some View {
+        ContextPresetPills(
+            inputAmount: $viewModel.inputAmount,
+            currency: viewModel.fromCurrency
+        )
+    }
+
+    // MARK: - Number Pad
+
+    private var numberPad: some View {
+        NumberPadView(text: $viewModel.inputAmount)
+            .padding(.top, 4)
+    }
+
+    // MARK: - Loading Placeholder
+
+    private var loadingPlaceholder: some View {
+        Text(String(localized: "convert.loadingPlaceholder"))
+            .foregroundStyle(.secondary.opacity(0.4))
+            .phaseAnimator([0.3, 0.7]) { content, phase in
+                content.opacity(phase)
+            } animation: { _ in
+                .easeInOut(duration: 0.8)
+            }
+    }
+
+}

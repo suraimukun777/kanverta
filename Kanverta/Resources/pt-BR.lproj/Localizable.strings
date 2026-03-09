@@ -1,0 +1,436 @@
+/* Abas */
+"tab.convert" = "Converter";
+"tab.travel" = "Viagem";
+
+/* Navegação */
+"nav.convert" = "Converter";
+"nav.history" = "Histórico";
+"nav.favorites" = "Favoritos";
+"nav.settings" = "Ajustes";
+"nav.rateAlerts" = "Alertas de câmbio";
+"nav.travelTools" = "Ferramentas de viagem";
+"nav.addFavorite" = "Adicionar favorito";
+"nav.selectCurrency" = "Selecionar moeda";
+"nav.tipCalculator" = "Calculadora de gorjeta";
+"nav.billSplit" = "Dividir conta";
+"nav.taxCalculator" = "Calculadora de impostos";
+
+/* Introdução */
+"onboarding.welcome.title" = "Bem-vindo ao Kanverta";
+"onboarding.welcome.description" = "Seu assistente inteligente de câmbio.\nConverta moedas instantaneamente com taxas em tempo real.";
+"onboarding.scan.title" = "Escaneie e converta";
+"onboarding.scan.description" = "Aponte a câmera para etiquetas de preço, cardápios\nou placas para conversão instantânea.";
+"onboarding.rates.title" = "Acompanhe as taxas";
+"onboarding.rates.description" = "Monitore as tendências de câmbio\ne defina alertas para taxas-alvo.";
+"onboarding.widgets.title" = "Widgets e Atividade ao Vivo";
+"onboarding.widgets.description" = "Adicione widgets na tela inicial e acompanhe\nas taxas ao vivo na tela de bloqueio.";
+
+/* Botões */
+"button.done" = "Concluído";
+"button.cancel" = "Cancelar";
+"button.add" = "Adicionar";
+"button.getStarted" = "Começar";
+"button.next" = "Próximo";
+
+/* Tela de conversão */
+"convert.chart" = "Gráfico";
+"convert.alert" = "Alerta";
+"convert.live" = "Ao vivo";
+"convert.offline" = "Offline";
+"convert.loadingPlaceholder" = "0,00";
+"convert.updated %@" = "Atualizado %@";
+"chart.change %@" = "Variação de %@";
+"chart.noData.title" = "Sem dados";
+"chart.noData.description" = "Dados históricos de taxas não estão disponíveis para este período.";
+"chart.low %@" = "Mínimo: %@";
+"chart.high %@" = "Máximo: %@";
+
+/* Histórico */
+"history.empty.title" = "Sem histórico";
+"history.empty.description" = "Suas conversões aparecerão aqui.";
+"history.clearAll" = "Limpar histórico";
+"history.deleteAll" = "Excluir tudo";
+"history.deleteConfirm" = "Todo o histórico de conversões será excluído permanentemente.";
+"history.today" = "Hoje";
+"history.yesterday" = "Ontem";
+"history.filterPrompt" = "Filtrar por código da moeda";
+
+/* Favoritos */
+"favorites.empty.title" = "Sem favoritos";
+"favorites.empty.description" = "Adicione suas conversões mais usadas para acesso rápido.";
+"favorites.addFavorite" = "Adicionar favorito";
+"favorites.clearAll" = "Limpar todos os favoritos";
+"favorites.clearConfirm" = "Todos os favoritos serão excluídos permanentemente.";
+"favorites.from" = "De";
+"favorites.to" = "Para";
+
+/* Alertas de câmbio */
+"alerts.empty.title" = "Sem alertas";
+"alerts.empty.description" = "Defina uma taxa-alvo e seja notificado quando for atingida.";
+"alerts.addAlert" = "Adicionar alerta";
+"alerts.newAlert" = "Novo alerta";
+"alerts.pair" = "Par";
+"alerts.targetRate" = "Taxa-alvo";
+"alerts.direction" = "Direção";
+"alerts.above" = "Acima";
+"alerts.below" = "Abaixo";
+"alerts.createAlert" = "Criar alerta";
+"alerts.currentPair %@ %@" = "Par atual — %@/%@";
+"alerts.otherPairs" = "Outros pares";
+"alerts.triggered" = "Acionado";
+"alerts.inactive" = "Inativo";
+"alerts.notificationHint" = "Ative as notificações nos Ajustes para receber alertas.";
+
+/* Ajustes */
+"settings.title" = "Ajustes";
+"settings.decimalPlaces" = "Casas decimais";
+"settings.numberFormat" = "Formato numérico";
+"settings.display" = "Tela";
+"settings.appearance" = "Aparência";
+"settings.appearance.system" = "Sistema";
+"settings.appearance.light" = "Claro";
+"settings.appearance.dark" = "Escuro";
+"settings.currency" = "Moeda";
+"settings.baseCurrency" = "Moeda base";
+"settings.secondaryCurrency" = "Moeda secundária";
+"settings.notifications" = "Notificações";
+"settings.rateAlerts" = "Alertas de câmbio";
+"settings.rateAlertsHint" = "Você será notificado quando um par de moedas atingir sua taxa-alvo.";
+"settings.data" = "Dados";
+"settings.clearCache" = "Limpar cache";
+"settings.clearHistory" = "Limpar histórico";
+"settings.clearCacheConfirm" = "As taxas de câmbio em cache serão excluídas. Novos dados serão obtidos automaticamente.";
+"settings.deleteAllHistory" = "Excluir todo o histórico";
+"settings.about" = "Sobre";
+"settings.version" = "Versão";
+"settings.poweredBy" = "Dados do Frankfurter API";
+"settings.footer %@" = "%@ — Conversão de moedas em tempo real";
+"%lld items" = "%lld itens";
+
+/* Câmera */
+"camera.pointHint" = "Aponte para um preço ou número";
+"camera.detected %lld" = "%lld valor(es) detectado(s) — toque para usar";
+"camera.access" = "Acesso à câmera";
+"camera.accessDescription" = "O Kanverta usa a câmera para escanear preços e números para conversão rápida.";
+"camera.allow" = "Permitir câmera";
+"camera.notNow" = "Agora não";
+"camera.denied" = "Acesso à câmera negado";
+"camera.deniedDescription" = "Ative o acesso à câmera nos Ajustes para escanear preços e números.";
+"camera.openSettings" = "Abrir Ajustes";
+
+/* Viagem */
+"travel.toolkit" = "Kit de viagem";
+"travel.toolkitSubtitle" = "Ferramentas essenciais para sua viagem";
+"travel.tipCalculator" = "Calculadora de gorjeta";
+"travel.tipSubtitle" = "Gorjetas por país";
+"travel.taxCalculator" = "Calculadora de impostos";
+"travel.taxSubtitle" = "IVA e impostos";
+"travel.billSplit" = "Dividir conta";
+"travel.billSubtitle" = "Fácil e justo";
+
+/* Calculadora de gorjeta */
+"tip.billAmount" = "Valor da conta";
+"tip.country" = "País";
+"tip.tipPercentage" = "Porcentagem de gorjeta";
+"tip.custom" = "Personalizado";
+"tip.summary" = "Resumo";
+"tip.tipAmount" = "Gorjeta";
+"tip.total" = "Total";
+"tip.min" = "Mín";
+"tip.common" = "Comum";
+"tip.max" = "Máx";
+
+/* Dividir conta */
+"bill.totalBill" = "Total da conta";
+"bill.numberOfPeople" = "Número de pessoas";
+"bill.addTip" = "Adicionar gorjeta";
+"bill.includeTip" = "Incluir gorjeta";
+"bill.splitSummary" = "Resumo da divisão";
+"bill.subtotal" = "Subtotal";
+"bill.totalWithTip" = "Total com gorjeta";
+"bill.perPerson" = "Por pessoa";
+"bill.tipEach %@" = "incl. gorjeta de %@ cada";
+"bill.tip %lld%%" = "Gorjeta (%lld%%)";
+
+/* Calculadora de impostos */
+"tax.totalInclusive" = "Total (com impostos)";
+"tax.amountBeforeTax" = "Valor (antes dos impostos)";
+"tax.countryRegion" = "País / Região";
+"tax.calculationMode" = "Modo de cálculo";
+"tax.addTax" = "Adicionar imposto";
+"tax.extractTax" = "Extrair imposto";
+"tax.summary" = "Resumo";
+"tax.baseAmount" = "Valor base";
+"tax.taxRate %@%%" = "Imposto (%@%%)";
+"tax.total" = "Total";
+
+/* Predefinições */
+"preset.10k" = "10K";
+
+/* Pesquisa de moedas */
+/* Regiões de moedas */
+"region.popular" = "Popular";
+"region.americas" = "Américas";
+"region.europe" = "Europa";
+"region.asia" = "Ásia e Pacífico";
+"region.middleEast" = "Oriente Médio";
+"region.africa" = "África";
+"region.caribbean" = "Caribe";
+"region.pacific" = "Pacífico";
+"region.crypto" = "Criptomoedas";
+"region.metals" = "Metais";
+"region.other" = "Outros";
+
+"search.currencies" = "Pesquisar moedas";
+
+/* Acessibilidade */
+"accessibility.decimal" = "Ponto decimal";
+"accessibility.delete" = "Apagar";
+"accessibility.swapCurrencies" = "Trocar moedas";
+"accessibility.swapCurrencies.hint" = "Troca as moedas de origem e destino";
+"accessibility.inputAmount %@ %@" = "Valor inserido: %@ %@";
+"accessibility.convertedAmount %@ %@" = "Valor convertido: %@ %@";
+"accessibility.exchangeRate %@" = "Taxa de câmbio: %@";
+"accessibility.pageIndicator %lld %lld" = "Página %lld de %lld";
+"accessibility.onboarding.nextHint" = "Ir para a próxima página";
+"accessibility.onboarding.getStartedHint" = "Finalizar a introdução e começar a usar o app";
+"accessibility.cameraOCR" = "Abrir câmera para OCR";
+"accessibility.statusLive" = "Taxas ao vivo";
+"accessibility.statusOffline" = "Modo offline";
+"accessibility.formulaBar %@" = "Fórmula: %@";
+"accessibility.ocrDetectedValue %@" = "Valor detectado: %@";
+"accessibility.ocrDetectedValue.hint" = "Toque para usar este valor";
+
+/* Premium / Anúncios */
+"settings.premium" = "Premium";
+"settings.removeAds" = "Remover anúncios";
+"settings.removeAdsDescription" = "Compra única para remover permanentemente todos os anúncios.";
+"settings.restorePurchase" = "Restaurar compra";
+"settings.adFree" = "Sem anúncios";
+"settings.adFreeDescription" = "Você está aproveitando o Kanverta sem anúncios. Obrigado!";
+"settings.purchaseError" = "Erro na compra";
+
+/* Erros */
+"error.network.unavailable" = "Rede indisponível. Usando dados em cache.";
+"error.api %@" = "Erro de API: %@";
+"error.rate.limit" = "Muitas solicitações. Tente novamente mais tarde.";
+"error.conversion %@" = "Erro de conversão: %@";
+"error.formula %@" = "Erro de fórmula: %@";
+"error.ocr %@" = "Erro de OCR: %@";
+"error.camera.permission" = "Permissão da câmera negada. Ative nos Ajustes.";
+"error.data.corrupted" = "Dados corrompidos. Limpe o cache e tente novamente.";
+"error.unknown.unit %@" = "Unidade desconhecida: %@";
+"error.division.zero" = "Divisão por zero não é permitida.";
+"error.transactionVerificationFailed" = "Falha na verificação da transação.";
+
+/* Loja */
+"store.loading" = "Carregando...";
+
+/* Erros da loja */
+"store.error.loadFailed" = "Não foi possível carregar os produtos. Verifique sua conexão.";
+"store.error.loadFailedRetry" = "Não foi possível carregar os produtos após várias tentativas. Tente novamente mais tarde.";
+"store.error.productUnavailable" = "Este produto não está disponível no momento. Tente novamente mais tarde.";
+"store.error.verificationFailed" = "Falha na verificação da compra. Entre em contato com o suporte se foi cobrado.";
+"store.error.purchasePending" = "Sua compra está aguardando aprovação.";
+"store.error.purchaseFailed" = "A compra não pôde ser concluída. Tente novamente.";
+"store.error.restoreFailed" = "Não foi possível restaurar as compras. Verifique sua conexão e tente novamente.";
+
+/* Erros do analisador de fórmulas */
+"error.formula.inputTooLong %lld" = "Expressão muito longa (máx. %lld caracteres).";
+"error.formula.nestingTooDeep %lld" = "Muitos parênteses aninhados (máx. %lld níveis).";
+"error.formula.tooManyTokens %lld" = "Expressão muito complexa (máx. %lld tokens).";
+"error.formula.numberTooLong %@" = "Número muito longo: %@";
+
+/* Notificações */
+"notification.rateAlert.title" = "Alerta de câmbio";
+"notification.rateAlert.body %@ %@ %@ %@ %@" = "%@/%@ atingiu %@ (meta: %@ %@)";
+
+/* Compartilhar */
+"share.rate %@" = "Taxa: %@";
+
+/* Histórico / Favoritos Taxa */
+"history.rate %@" = "Taxa: %@";
+
+/* Exportar */
+"export.title" = "Exportar histórico";
+"export.csv" = "Exportar como CSV";
+"export.json" = "Exportar como JSON";
+"export.message" = "Escolha um formato para exportar seu histórico de conversões.";
+
+/* Offline */
+"offline.usingCached" = "Offline — usando taxas em cache";
+"offline.cachedFrom %@" = "Última atualização %@";
+
+/* Localização / GPS */
+"location.permissionRequired" = "Permissão de localização necessária";
+"location.detected %@" = "Moeda detectada: %@";
+"location.gpsDetection" = "Detecção GPS de moeda";
+"location.denied" = "Acesso à localização negado";
+"location.deniedDescription" = "Ative o acesso à localização nos Ajustes para detectar automaticamente a moeda local.";
+"accessibility.gpsDetected" = "GPS detectou a moeda local";
+
+/* Slider */
+"slider.tipPercent" = "Gorjeta %";
+"slider.rate" = "Taxa";
+"slider.min" = "0%";
+"slider.max" = "50%";
+
+/* Settings Formats */
+"settings.format.us" = "1,234.56 (EUA)";
+"settings.format.eu" = "1.234,56 (UE)";
+"settings.format.fr" = "1 234,56 (FR)";
+"settings.format.jp" = "1,234.56 (JP)";
+
+/* Help */
+"help.title" = "Guia de uso";
+"help.conversion.title" = "Conversão de moedas";
+"help.conversion.body" = "Insira um valor usando o teclado numérico e toque nos botões de moeda para escolher a moeda de origem e destino. A conversão é atualizada automaticamente em tempo real.\n\nToque no botão de troca entre as duas moedas para inverter rapidamente a direção. O app suporta mais de 160 moedas fiduciárias, 10 criptomoedas (BTC, ETH, etc.) e metais preciosos (ouro/prata).";
+"help.formula.title" = "Entrada de fórmulas";
+"help.formula.body" = "Você pode digitar expressões matemáticas diretamente. Por exemplo, digite \"100+50*2\" e o resultado será calculado e convertido automaticamente.\n\nOperadores suportados: + - * / e parênteses. Útil para somar vários preços antes de converter.";
+"help.camera.title" = "Scanner de câmera (OCR)";
+"help.camera.body" = "Toque no botão da câmera para abrir o scanner. Aponte sua câmera para etiquetas de preço, menus, recibos ou placas — o app detecta números automaticamente.\n\nToque em um valor detectado para usá-lo como valor de entrada. Suporta reconhecimento de texto em 9 idiomas.";
+"help.chart.title" = "Gráficos de taxas";
+"help.chart.body" = "Toque no ícone de gráfico na tela de conversão para ver o histórico de taxas de câmbio. Alterne entre períodos: 1 semana, 1 mês, 3 meses, 1 ano, 2 anos e 5 anos.\n\nUse os gráficos para identificar tendências e decidir o melhor momento para trocar.";
+"help.alerts.title" = "Alertas de taxa";
+"help.alerts.body" = "Defina uma taxa-alvo e receba uma notificação quando for atingida. Toque no ícone de sino na tela de conversão para criar um alerta.\n\nEscolha ser notificado quando a taxa ficar acima ou abaixo do seu alvo. Certifique-se de que as notificações estão ativadas nas Configurações do dispositivo.";
+"help.favorites.title" = "Favoritos";
+"help.favorites.body" = "Salve seus pares de moedas mais usados para acesso rápido. Toque no ícone de estrela para abrir sua lista de favoritos.\n\nVocê pode adicionar até 50 favoritos. Toque em um favorito para carregar o par de moedas instantaneamente. Pares mais usados são ordenados automaticamente no topo.";
+"help.history.title" = "Histórico e exportação";
+"help.history.body" = "Todas as conversões são salvas automaticamente (até 1.000 entradas). Toque no ícone de histórico para navegar por conversões anteriores, filtradas por data ou código de moeda.\n\nExporte seu histórico em formato CSV ou JSON pelo botão de compartilhar — ideal para controle de gastos em viagens.";
+"help.travel.title" = "Ferramentas de viagem";
+"help.travel.body" = "A aba Viagem oferece três ferramentas essenciais:\n\n- Calculadora de gorjeta — Selecione um país para ver os costumes locais de gorjeta (mais de 25 países). Ajuste a porcentagem ou use valores sugeridos.\n\n- Calculadora de impostos — Adicione ou extraia IVA/impostos. Selecione seu país para aplicar a taxa local.\n\n- Dividir conta — Insira o total, número de pessoas e gorjeta opcional para calcular a parte de cada um.";
+"help.widgets.title" = "Widgets e atividade ao vivo";
+"help.widgets.body" = "Adicione widgets à tela inicial ou de bloqueio para ver taxas rapidamente. 5 tipos disponíveis: Conversão rápida, Rastreamento de taxa, Favoritos, Tela de bloqueio e Atividade ao vivo.\n\nPara adicionar, mantenha a tela inicial pressionada e toque em +. A atividade ao vivo mostra taxas em tempo real na tela de bloqueio e na Dynamic Island.";
+"help.gps.title" = "Detecção GPS de moeda";
+"help.gps.body" = "Quando o acesso à localização está ativado, o app detecta automaticamente a moeda local com base na sua posição.\n\nEspecialmente útil em viagens — a moeda de destino é atualizada ao chegar em um novo país. Ative em Ajustes > Privacidade > Serviços de Localização.";
+"help.offline.title" = "Modo offline";
+"help.offline.body" = "Sem conexão com a internet, o app continua funcionando com taxas de câmbio em cache. Um banner offline aparece no topo da tela.\n\nAs taxas em cache são válidas por 1 hora, mas mesmo taxas expiradas são usadas como reserva offline para que você sempre possa converter.";
+
+/* Accessibility */
+"accessibility.torch" = "Alternar lanterna";
+
+/* Seção de múltiplas moedas */
+"convert.multiCurrency" = "Múltiplas moedas";
+"convert.multiCurrency.empty" = "Adicione favoritos para ver várias taxas";
+
+/* Erros do Watch */
+"watch.error.rateUnavailable" = "Taxa indisponível";
+"watch.error.connectionError" = "Erro de conexão";
+
+/* Pesquisa de ajuda */
+"help.searchPrompt" = "Pesquisar ajuda...";
+
+/* Ajustes */
+"settings.privacySettings" = "Configurações de privacidade";
+"store.restoreHint" = "Restaure compras anteriores feitas com o mesmo Apple ID";
+
+/* Viagem - calculadora de taxas */
+"travel.feeCalculator" = "Calculadora de taxas";
+"travel.feeSubtitle" = "Taxas e comissões";
+"travel.currentConversion" = "Conversão atual";
+"travel.fee.amount" = "Valor";
+"travel.fee.rate" = "Taxa de comissão (%)";
+"travel.fee.country" = "País";
+"travel.fee.summary" = "Resumo";
+"travel.fee.result" = "Após taxas";
+"travel.fee.deducted" = "Valor da taxa";
+
+/* Viagem - divisão de conta */
+"bill.country" = "País";
+
+/* Notas de cultura de gorjetas */
+"tip.notes.US" = "Esperada em restaurantes, bares e serviços";
+"tip.notes.CA" = "Esperada em restaurantes, similar aos EUA";
+"tip.notes.GB" = "Frequentemente incluída como taxa de serviço; opcional caso contrário";
+"tip.notes.FR" = "Serviço incluído; pequeno extra por ótimo serviço";
+"tip.notes.DE" = "Arredondar ou adicionar 5-10% por bom serviço";
+"tip.notes.IT" = "Coperto comum; pequena gorjeta por bom serviço";
+"tip.notes.ES" = "Não esperada mas apreciada; arredondar em cafés";
+"tip.notes.JP" = "Não é costume e pode ser considerado rude";
+"tip.notes.KR" = "Gorjeta não esperada; taxa de serviço pode ser adicionada";
+"tip.notes.CN" = "Não é costume; pode ser recusada fora de áreas turísticas";
+"tip.notes.AU" = "Não esperada mas apreciada por bom serviço";
+"tip.notes.NZ" = "Não esperada; cultura de gorjetas é mínima";
+"tip.notes.BR" = "10% de taxa de serviço geralmente incluída na conta";
+"tip.notes.MX" = "Esperada em restaurantes; 10-15% é padrão";
+"tip.notes.TH" = "Não esperada mas apreciada em restaurantes sofisticados";
+"tip.notes.IN" = "Cada vez mais comum; verificar se taxa de serviço está incluída";
+"tip.notes.EG" = "Cultura de baksheesh; gorjetas esperadas na maioria dos serviços";
+"tip.notes.ZA" = "Esperada em restaurantes; 10% é padrão";
+"tip.notes.AE" = "Taxa de serviço frequentemente incluída; gorjeta extra apreciada";
+"tip.notes.TR" = "Cada vez mais comum; arredondar ou 5-10%";
+"tip.notes.SE" = "Serviço incluído; arredondar por bom serviço";
+"tip.notes.NO" = "Serviço incluído nos preços; gorjeta é opcional";
+"tip.notes.DK" = "Serviço incluído; gorjeta não esperada";
+"tip.notes.NL" = "Serviço incluído; arredondar ou pequeno extra";
+"tip.notes.BE" = "Serviço incluído; pequena gorjeta por serviço excepcional";
+"tip.notes.CH" = "Serviço incluído; arredondar para o franco mais próximo";
+"tip.notes.AT" = "Arredondar ou adicionar 5-10% por serviço de mesa";
+"tip.notes.GR" = "Pequena gorjeta ou arredondar em tabernas";
+"tip.notes.PT" = "Arredondar ou deixar 5-10% em restaurantes";
+"tip.notes.CZ" = "Arredondar ou adicionar 10% em restaurantes";
+"tip.notes.PL" = "10% é padrão em restaurantes";
+"tip.notes.HU" = "10% esperado; verificar se incluído na conta";
+"tip.notes.RU" = "Cada vez mais comum nas cidades; 10% em restaurantes";
+"tip.notes.SG" = "10% de taxa de serviço; gorjeta extra não necessária";
+"tip.notes.HK" = "10% de serviço geralmente incluído; pequena gorjeta extra por serviço excepcional";
+"tip.notes.TW" = "10% de serviço em restaurantes; gorjeta extra não necessária";
+"tip.notes.PH" = "10% de taxa de serviço comum; gorjeta extra apreciada";
+"tip.notes.ID" = "Taxa de serviço frequentemente incluída; pequeno extra apreciado";
+"tip.notes.VN" = "Não esperada mas apreciada em restaurantes turísticos";
+"tip.notes.MY" = "10% de taxa de serviço frequentemente incluída; extra não necessário";
+
+/* Notas de taxas de impostos */
+"tax.notes.US" = "Sem imposto federal; taxas estaduais variam 0-10,25%";
+"tax.notes.CA" = "GST federal 5%; taxas provinciais adicionam 0-10%";
+"tax.notes.GB" = "Taxa padrão de IVA; 5% reduzida para alguns itens";
+"tax.notes.FR" = "Taxa padrão de TVA; 5,5% reduzida para alimentos";
+"tax.notes.DE" = "Taxa padrão de MwSt; 7% reduzida para alimentos";
+"tax.notes.IT" = "Taxa padrão de IVA; 4-10% taxas reduzidas";
+"tax.notes.ES" = "Taxa padrão de IVA; 10% reduzida, 4% super-reduzida";
+"tax.notes.JP" = "Imposto sobre consumo; 8% reduzida para alimentos";
+"tax.notes.KR" = "Taxa padrão de IVA";
+"tax.notes.CN" = "Taxa padrão de IVA; 9% e 6% taxas reduzidas";
+"tax.notes.AU" = "Imposto sobre bens e serviços (GST)";
+"tax.notes.NZ" = "Imposto sobre bens e serviços (GST)";
+"tax.notes.IN" = "Taxa padrão de GST; faixas de 5%, 12%, 28%";
+"tax.notes.BR" = "ICMS varia 7-18% por estado; sistema tributário complexo";
+"tax.notes.MX" = "Taxa padrão de IVA nacional";
+"tax.notes.TH" = "Taxa padrão de IVA";
+"tax.notes.SG" = "Imposto sobre bens e serviços (GST)";
+"tax.notes.HK" = "Sem imposto sobre vendas ou IVA";
+"tax.notes.TW" = "Taxa de imposto comercial (IVA)";
+"tax.notes.AE" = "IVA introduzido em 2018";
+"tax.notes.CH" = "Taxa padrão de MWST; 2,6% taxa reduzida";
+"tax.notes.SE" = "Taxa padrão de moms; 12% e 6% reduzidas";
+"tax.notes.NO" = "Taxa padrão de MVA; 15% e 12% reduzidas";
+"tax.notes.DK" = "Taxa padrão de moms; sem taxas reduzidas";
+"tax.notes.NL" = "Taxa padrão de BTW; 9% taxa reduzida";
+"tax.notes.BE" = "Taxa padrão de BTW/TVA; 6% e 12% reduzidas";
+"tax.notes.AT" = "Taxa padrão de USt; 10% e 13% reduzidas";
+"tax.notes.PL" = "Taxa padrão de IVA; 8% e 5% reduzidas";
+"tax.notes.CZ" = "Taxa padrão de DPH; 12% taxa reduzida";
+"tax.notes.HU" = "Maior taxa de IVA do mundo; 5% e 18% reduzidas";
+"tax.notes.RU" = "Taxa padrão de NDS; 10% reduzida para alimentos";
+"tax.notes.ZA" = "Taxa padrão de IVA";
+"tax.notes.EG" = "Taxa padrão de IVA";
+"tax.notes.TR" = "Taxa padrão de KDV; 1% e 10% reduzidas";
+"tax.notes.PH" = "Taxa padrão de IVA";
+"tax.notes.ID" = "Taxa padrão de PPN";
+"tax.notes.VN" = "Taxa padrão de IVA; 5% taxa reduzida";
+"tax.notes.MY" = "Taxa de imposto sobre vendas e serviços (SST)";
+
+/* Descrições dos modos de imposto */
+"tax.mode.add.description" = "Adicionar imposto ao preço sem imposto";
+"tax.mode.extract.description" = "Extrair imposto do preço com imposto incluído";
+
+/* Alerta de taxa */
+"alert.reset" = "Redefinir";
+"alert.status.waiting" = "Aguardando";
+"alert.status.triggered" = "Acionado";
+
+/* Tela inicial */
+"splash.tapToSkip" = "Toque para pular";
+
+/* Acessibilidade */
+"accessibility.reduceMotion.swap" = "Trocar moedas";

@@ -1,0 +1,277 @@
+import XCTest
+import SwiftData
+@testable import Kanverta
+
+@MainActor
+final class ConvertViewModelTests: XCTestCase {
+
+    private var container: ModelContainer!
+    private var vm: ConvertViewModel!
+
+    override func setUp() async throws {
+        try await super.setUp()
+
+        let schema = Schema([
+            ConversionHistory.self,
+            CachedExchangeRate.self,
+            UserPreferences.self,
+            RateAlert.self,
+            FavoriteConversion.self,
+            UsageFrequency.self,
+        ])
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        container = try ModelContainer(for: schema, configurations: [config])
+        vm = ConvertViewModel(modelContainer: container)
+    }
+
+    override func tearDown() async throws {
+        vm = nil
+        container = nil
+        try await super.tearDown()
+    }
+
+    // MARK: - formattedInput
+
+    func testFormattedInputEmptyReturnsZero() {
+        vm.inputAmount = ""
+        XCTAssertEqual(vm.formattedInput, "0")
+    }
+
+    func testFormattedInputThousandGrouping() {
+        vm.inputAmount = "1000"
+        XCTAssertEqual(vm.formattedInput, "1,000")
+    }
+
+    func testFormattedInputLargeNumber() {
+        vm.inputAmount = "1000000"
+        XCTAssertEqual(vm.formattedInput, "1,000,000")
+    }
+
+    func testFormattedInputWithDecimal() {
+        vm.inputAmount = "123.45"
+        XCTAssertEqual(vm.formattedInput, "123.45")
+    }
+
+    func testFormattedInputWithDecimalAndGrouping() {
+        vm.inputAmount = "12345.67"
+        XCTAssertEqual(vm.formattedInput, "12,345.67")
+    }
+
+    func testFormattedInputDecimalPointOnly() {
+        vm.inputAmount = "100."
+        XCTAssertEqual(vm.formattedInput, "100.")
+    }
+
+    func testFormattedInputSmallNumber() {
+        vm.inputAmount = "5"
+        XCTAssertEqual(vm.formattedInput, "5")
+    }
+
+    func testFormattedInputInvalidIsRejected() {
+        vm.inputAmount = "abc"
+        // Input validation rejects non-numeric, reverts to "" → formattedInput returns "0"
+        XCTAssertEqual(vm.formattedInput, "0")
+    }
+
+    // MARK: - Same-currency conversion
+
+    func testSameCurrencyConversion() async {
+        vm.fromCurrency = "USD"
+        vm.toCurrency = "USD"
+        vm.inputAmount = "100"
+
+        await vm.convert()
+
+        XCTAssertEqual(vm.convertedAmount, 100.0)
+        XCTAssertEqual(vm.rate, 1.0)
+        XCTAssertFalse(vm.isLoading)
+    }
+
+    func testSameCurrencyConversionDifferentAmount() async {
+        vm.fromCurrency = "JPY"
+        vm.toCurrency = "JPY"
+        vm.inputAmount = "5000"
+
+        await vm.convert()
+
+        XCTAssertEqual(vm.convertedAmount, 5000.0)
+        XCTAssertEqual(vm.rate, 1.0)
+    }
+
+    // MARK: - Empty / invalid input conversion
+
+    func testConvertWithEmptyInput() async {
+        vm.inputAmount = ""
+        await vm.convert()
+
+        XCTAssertNil(vm.convertedAmount)
+        XCTAssertNil(vm.rate)
+        XCTAssertFalse(vm.isLoading)
+    }
+
+    func testConvertWithZeroAmount() async {
+        vm.inputAmount = "0"
+        await vm.convert()
+
+        XCTAssertNil(vm.convertedAmount)
+        XCTAssertNil(vm.rate)
+    }
+
+    func testConvertWithNegativeAmount() async {
+        vm.inputAmount = "-10"
+        await vm.convert()
+
+        XCTAssertNil(vm.convertedAmount)
+        XCTAssertNil(vm.rate)
+    }
+
+    // MARK: - swapCurrencies
+
+    func testSwapCurrencies() {
+        vm.fromCurrency = "USD"
+        vm.toCurrency = "JPY"
+
+        vm.swapCurrencies()
+
+        XCTAssertEqual(vm.fromCurrency, "JPY")
+        XCTAssertEqual(vm.toCurrency, "USD")
+    }
+
+    // MARK: - formattedResult default
+
+    func testFormattedResultDefaultIsZero() {
+        XCTAssertEqual(vm.formattedResult, "0")
+    }
+
+    // MARK: - rateDescription
+
+    func testRateDescriptionNilWhenNoRate() {
+        XCTAssertNil(vm.rateDescription)
+    }
+
+    // MARK: - Initial state
+
+    func testInitialState() {
+        XCTAssertEqual(vm.fromCurrency, "USD")
+        XCTAssertEqual(vm.toCurrency, "JPY")
+        XCTAssertEqual(vm.inputAmount, "")
+        XCTAssertNil(vm.convertedAmount)
+        XCTAssertNil(vm.rate)
+        XCTAssertFalse(vm.isLoading)
+        XCTAssertNil(vm.errorMessage)
+        XCTAssertFalse(vm.isOffline)
+        XCTAssertNil(vm.lastUpdated)
+    }
+
+    // MARK: - batchUpdate
+
+    func testBatchUpdateSetsAllProperties() {
+        vm.batchUpdate(from: "EUR", to: "GBP", amount: "500")
+        XCTAssertEqual(vm.fromCurrency, "EUR")
+        XCTAssertEqual(vm.toCurrency, "GBP")
+        XCTAssertEqual(vm.inputAmount, "500")
+    }
+
+    func testBatchUpdatePartialFrom() {
+        vm.batchUpdate(from: "EUR")
+        XCTAssertEqual(vm.fromCurrency, "EUR")
+        XCTAssertEqual(vm.toCurrency, "JPY") // unchanged
+        XCTAssertEqual(vm.inputAmount, "") // unchanged
+    }
+
+    func testBatchUpdatePartialTo() {
+        vm.batchUpdate(to: "GBP")
+        XCTAssertEqual(vm.fromCurrency, "USD") // unchanged
+        XCTAssertEqual(vm.toCurrency, "GBP")
+    }
+
+    func testBatchUpdatePartialAmount() {
+        vm.batchUpdate(amount: "999")
+        XCTAssertEqual(vm.inputAmount, "999")
+    }
+
+    func testBatchUpdateNilParameters() {
+        vm.fromCurrency = "EUR"
+        vm.toCurrency = "GBP"
+        vm.inputAmount = "100"
+
+        vm.batchUpdate() // all nil
+        XCTAssertEqual(vm.fromCurrency, "EUR")
+        XCTAssertEqual(vm.toCurrency, "GBP")
+        XCTAssertEqual(vm.inputAmount, "100")
+    }
+
+    // MARK: - Input Validation (via didSet)
+
+    func testInputValidationRejectsLetters() {
+        vm.inputAmount = "123"
+        vm.inputAmount = "abc"
+        // Invalid input should revert to previous value
+        XCTAssertEqual(vm.inputAmount, "123")
+    }
+
+    func testInputValidationRejectsMultipleDots() {
+        vm.inputAmount = "1.2"
+        vm.inputAmount = "1.2.3"
+        XCTAssertEqual(vm.inputAmount, "1.2")
+    }
+
+    func testInputValidationRejectsTooLongInput() {
+        vm.inputAmount = "12345"
+        let longInput = String(repeating: "1", count: 20)
+        vm.inputAmount = longInput
+        XCTAssertEqual(vm.inputAmount, "12345")
+    }
+
+    func testInputValidationAcceptsValidInput() {
+        vm.inputAmount = "123.45"
+        XCTAssertEqual(vm.inputAmount, "123.45")
+    }
+
+    func testInputValidationAcceptsEmptyString() {
+        vm.inputAmount = "123"
+        vm.inputAmount = ""
+        XCTAssertEqual(vm.inputAmount, "")
+    }
+
+    func testInputValidationAcceptsDecimalPoint() {
+        vm.inputAmount = "100."
+        XCTAssertEqual(vm.inputAmount, "100.")
+    }
+
+    func testInputValidationRejectsSpecialCharacters() {
+        vm.inputAmount = "50"
+        vm.inputAmount = "50$"
+        XCTAssertEqual(vm.inputAmount, "50")
+    }
+
+    // MARK: - lastUpdatedDescription
+
+    func testLastUpdatedDescriptionNilWhenNoDate() {
+        XCTAssertNil(vm.lastUpdatedDescription)
+    }
+
+    // MARK: - formattedResult with conversion
+
+    func testFormattedResultAfterSameCurrencyConversion() async {
+        vm.fromCurrency = "USD"
+        vm.toCurrency = "USD"
+        vm.inputAmount = "1234"
+
+        await vm.convert()
+
+        // Should format as USD (2 decimals)
+        XCTAssertEqual(vm.formattedResult, "1,234.00")
+    }
+
+    func testFormattedResultForZeroDecimalCurrency() async {
+        vm.fromCurrency = "JPY"
+        vm.toCurrency = "JPY"
+        vm.inputAmount = "1500"
+
+        await vm.convert()
+
+        // JPY is zero-decimal
+        XCTAssertEqual(vm.formattedResult, "1,500")
+    }
+}

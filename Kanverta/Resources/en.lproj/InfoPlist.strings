@@ -1,0 +1,3 @@
+"NSUserTrackingUsageDescription" = "This identifier will be used to deliver personalized ads to you.";
+"NSCameraUsageDescription" = "Kanverta uses the camera to scan values from price tags, signs, and documents for instant conversion.";
+"NSLocationWhenInUseUsageDescription" = "Kanverta uses your location to automatically detect the local currency when traveling.";

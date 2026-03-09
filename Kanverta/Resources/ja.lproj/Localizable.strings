@@ -1,0 +1,436 @@
+/* タブ */
+"tab.convert" = "換算";
+"tab.travel" = "旅行";
+
+/* ナビゲーション */
+"nav.convert" = "換算";
+"nav.history" = "履歴";
+"nav.favorites" = "お気に入り";
+"nav.settings" = "設定";
+"nav.rateAlerts" = "レートアラート";
+"nav.travelTools" = "旅行ツール";
+"nav.addFavorite" = "お気に入り追加";
+"nav.selectCurrency" = "通貨を選択";
+"nav.tipCalculator" = "チップ計算";
+"nav.billSplit" = "割り勘";
+"nav.taxCalculator" = "税金計算";
+
+/* オンボーディング */
+"onboarding.welcome.title" = "Kanverta へようこそ";
+"onboarding.welcome.description" = "スマートな通貨換算パートナー。\nリアルタイムレートで瞬時に換算できます。";
+"onboarding.scan.title" = "スキャンして換算";
+"onboarding.scan.description" = "値札やメニュー、看板にカメラを向けるだけで\n自動的に換算します。";
+"onboarding.rates.title" = "レートを追跡";
+"onboarding.rates.description" = "為替レートの推移をチェックし、\n目標レートのアラートを設定できます。";
+"onboarding.widgets.title" = "ウィジェット & ライブアクティビティ";
+"onboarding.widgets.description" = "ホーム画面にウィジェットを追加し、\nロック画面でレートをリアルタイム表示。";
+
+/* ボタン */
+"button.done" = "完了";
+"button.cancel" = "キャンセル";
+"button.add" = "追加";
+"button.getStarted" = "はじめる";
+"button.next" = "次へ";
+
+/* 換算画面 */
+"convert.chart" = "チャート";
+"convert.alert" = "アラート";
+"convert.live" = "ライブ";
+"convert.offline" = "オフライン";
+"convert.loadingPlaceholder" = "0.00";
+"convert.updated %@" = "%@ 更新";
+"chart.change %@" = "%@ の変動";
+"chart.noData.title" = "データなし";
+"chart.noData.description" = "この期間の履歴レートデータはありません。";
+"chart.low %@" = "安値: %@";
+"chart.high %@" = "高値: %@";
+
+/* 履歴 */
+"history.empty.title" = "履歴なし";
+"history.empty.description" = "換算履歴がここに表示されます。";
+"history.clearAll" = "履歴を削除";
+"history.deleteAll" = "すべて削除";
+"history.deleteConfirm" = "すべての換算履歴が完全に削除されます。";
+"history.today" = "今日";
+"history.yesterday" = "昨日";
+"history.filterPrompt" = "通貨コードで検索";
+
+/* お気に入り */
+"favorites.empty.title" = "お気に入りなし";
+"favorites.empty.description" = "よく使う通貨ペアを追加して素早くアクセス。";
+"favorites.addFavorite" = "お気に入り追加";
+"favorites.clearAll" = "お気に入りをすべて削除";
+"favorites.clearConfirm" = "すべてのお気に入りが完全に削除されます。";
+"favorites.from" = "変換元";
+"favorites.to" = "変換先";
+
+/* レートアラート */
+"alerts.empty.title" = "アラートなし";
+"alerts.empty.description" = "目標レートを設定して通知を受け取りましょう。";
+"alerts.addAlert" = "アラート追加";
+"alerts.newAlert" = "新規アラート";
+"alerts.pair" = "通貨ペア";
+"alerts.targetRate" = "目標レート";
+"alerts.direction" = "方向";
+"alerts.above" = "以上";
+"alerts.below" = "以下";
+"alerts.createAlert" = "アラート作成";
+"alerts.currentPair %@ %@" = "現在のペア — %@/%@";
+"alerts.otherPairs" = "その他のペア";
+"alerts.triggered" = "発動済み";
+"alerts.inactive" = "無効";
+"alerts.notificationHint" = "設定から通知を有効にしてアラートを受け取れます。";
+
+/* 設定 */
+"settings.title" = "設定";
+"settings.decimalPlaces" = "小数点以下の桁数";
+"settings.numberFormat" = "数値形式";
+"settings.display" = "表示";
+"settings.appearance" = "外観モード";
+"settings.appearance.system" = "システム";
+"settings.appearance.light" = "ライト";
+"settings.appearance.dark" = "ダーク";
+"settings.currency" = "通貨";
+"settings.baseCurrency" = "基本通貨";
+"settings.secondaryCurrency" = "サブ通貨";
+"settings.notifications" = "通知";
+"settings.rateAlerts" = "レートアラート";
+"settings.rateAlertsHint" = "通貨ペアが目標レートに達すると通知されます。";
+"settings.data" = "データ";
+"settings.clearCache" = "キャッシュを削除";
+"settings.clearHistory" = "履歴を削除";
+"settings.clearCacheConfirm" = "キャッシュされた為替レートが削除されます。新しいデータは自動的に取得されます。";
+"settings.deleteAllHistory" = "すべての履歴を削除";
+"settings.about" = "アプリについて";
+"settings.version" = "バージョン";
+"settings.poweredBy" = "Frankfurter API 提供";
+"settings.footer %@" = "%@ — リアルタイム通貨換算";
+"%lld items" = "%lld 件";
+
+/* カメラ */
+"camera.pointHint" = "価格や数字にカメラを向けてください";
+"camera.detected %lld" = "%lld 件検出 — タップして使用";
+"camera.access" = "カメラへのアクセス";
+"camera.accessDescription" = "Kanvertaはカメラで価格や数字をスキャンして素早く換算します。";
+"camera.allow" = "カメラを許可";
+"camera.notNow" = "今はしない";
+"camera.denied" = "カメラへのアクセスが拒否されました";
+"camera.deniedDescription" = "設定でカメラへのアクセスを有効にしてください。";
+"camera.openSettings" = "設定を開く";
+
+/* 旅行 */
+"travel.toolkit" = "旅行ツールキット";
+"travel.toolkitSubtitle" = "旅に便利なツール";
+"travel.tipCalculator" = "チップ計算";
+"travel.tipSubtitle" = "国別チップガイド";
+"travel.taxCalculator" = "税金計算";
+"travel.taxSubtitle" = "消費税・VAT";
+"travel.billSplit" = "割り勘";
+"travel.billSubtitle" = "簡単＆公平";
+
+/* チップ計算 */
+"tip.billAmount" = "請求額";
+"tip.country" = "国";
+"tip.tipPercentage" = "チップ率";
+"tip.custom" = "カスタム";
+"tip.summary" = "合計";
+"tip.tipAmount" = "チップ額";
+"tip.total" = "合計";
+"tip.min" = "最小";
+"tip.common" = "一般的";
+"tip.max" = "最大";
+
+/* 割り勘 */
+"bill.totalBill" = "合計金額";
+"bill.numberOfPeople" = "人数";
+"bill.addTip" = "チップを追加";
+"bill.includeTip" = "チップを含める";
+"bill.splitSummary" = "割り勘結果";
+"bill.subtotal" = "小計";
+"bill.totalWithTip" = "チップ込み合計";
+"bill.perPerson" = "一人あたり";
+"bill.tipEach %@" = "チップ %@ /人";
+"bill.tip %lld%%" = "チップ (%lld%%)";
+
+/* 税金計算 */
+"tax.totalInclusive" = "合計（税込）";
+"tax.amountBeforeTax" = "金額（税抜）";
+"tax.countryRegion" = "国 / 地域";
+"tax.calculationMode" = "計算モード";
+"tax.addTax" = "税金を加算";
+"tax.extractTax" = "税金を抽出";
+"tax.summary" = "合計";
+"tax.baseAmount" = "税抜金額";
+"tax.taxRate %@%%" = "税金 (%@%%)";
+"tax.total" = "合計";
+
+/* 通貨検索 */
+/* 通貨リージョン */
+"region.popular" = "人気";
+"region.americas" = "アメリカ";
+"region.europe" = "ヨーロッパ";
+"region.asia" = "アジア・太平洋";
+"region.middleEast" = "中東";
+"region.africa" = "アフリカ";
+"region.caribbean" = "カリブ海";
+"region.pacific" = "太平洋";
+"region.crypto" = "暗号通貨";
+"region.metals" = "貴金属";
+"region.other" = "その他";
+
+"search.currencies" = "通貨を検索";
+
+/* アクセシビリティ */
+"accessibility.decimal" = "小数点";
+"accessibility.delete" = "削除";
+"accessibility.swapCurrencies" = "通貨を入れ替え";
+"accessibility.swapCurrencies.hint" = "変換元と変換先の通貨を入れ替えます";
+"accessibility.inputAmount %@ %@" = "入力金額: %@ %@";
+"accessibility.convertedAmount %@ %@" = "変換結果: %@ %@";
+"accessibility.exchangeRate %@" = "為替レート: %@";
+"accessibility.pageIndicator %lld %lld" = "%lld / %lld ページ";
+"accessibility.onboarding.nextHint" = "次のページへ進む";
+"accessibility.onboarding.getStartedHint" = "オンボーディングを完了してアプリを使い始める";
+"accessibility.cameraOCR" = "カメラでOCRスキャン";
+"accessibility.statusLive" = "リアルタイムレート";
+"accessibility.statusOffline" = "オフラインモード";
+"accessibility.formulaBar %@" = "計算式: %@";
+"accessibility.ocrDetectedValue %@" = "検出された値: %@";
+"accessibility.ocrDetectedValue.hint" = "タップしてこの値を使用";
+
+/* プレミアム / 広告 */
+"settings.premium" = "プレミアム";
+"settings.removeAds" = "広告を非表示";
+"settings.removeAdsDescription" = "一回の購入で永久に広告を非表示にします。";
+"settings.restorePurchase" = "購入を復元";
+"settings.adFree" = "広告非表示済み";
+"settings.adFreeDescription" = "広告なしでKanvertaをお楽しみいただいています。ありがとうございます！";
+"settings.purchaseError" = "購入エラー";
+
+/* エラー */
+"error.network.unavailable" = "ネットワーク接続がありません。キャッシュデータを使用中。";
+"error.api %@" = "APIエラー: %@";
+"error.rate.limit" = "リクエスト制限中。しばらくお待ちください。";
+"error.conversion %@" = "変換エラー: %@";
+"error.formula %@" = "数式エラー: %@";
+"error.ocr %@" = "OCRエラー: %@";
+"error.camera.permission" = "カメラの使用が許可されていません。設定で有効にしてください。";
+"error.data.corrupted" = "データが破損しています。キャッシュを削除して再度お試しください。";
+"error.unknown.unit %@" = "不明な単位: %@";
+"error.division.zero" = "ゼロで割ることはできません。";
+"error.transactionVerificationFailed" = "トランザクションの検証に失敗しました。";
+
+/* ストア */
+"store.loading" = "読み込み中...";
+
+/* ストアエラー */
+"store.error.loadFailed" = "商品を読み込めませんでした。接続を確認してください。";
+"store.error.loadFailedRetry" = "複数回の試行後も商品を読み込めませんでした。後でもう一度お試しください。";
+"store.error.productUnavailable" = "この商品は現在利用できません。後でもう一度お試しください。";
+"store.error.verificationFailed" = "購入の検証に失敗しました。課金された場合はサポートにお問い合わせください。";
+"store.error.purchasePending" = "購入の承認待ちです。";
+"store.error.purchaseFailed" = "購入を完了できませんでした。もう一度お試しください。";
+"store.error.restoreFailed" = "購入を復元できませんでした。接続を確認して再度お試しください。";
+
+/* 数式パーサーエラー */
+"error.formula.inputTooLong %lld" = "式が長すぎます（最大%lld文字）。";
+"error.formula.nestingTooDeep %lld" = "括弧のネストが深すぎます（最大%lld階層）。";
+"error.formula.tooManyTokens %lld" = "式が複雑すぎます（最大%lldトークン）。";
+"error.formula.numberTooLong %@" = "数字が長すぎます: %@";
+
+/* 通知 */
+"notification.rateAlert.title" = "レートアラート";
+"notification.rateAlert.body %@ %@ %@ %@ %@" = "%@/%@ が %@ に到達 (目標: %@ %@)";
+
+/* 共有 */
+"share.rate %@" = "レート: %@";
+
+/* 履歴 / お気に入り レート */
+"history.rate %@" = "レート: %@";
+
+/* エクスポート */
+"export.title" = "履歴をエクスポート";
+"export.csv" = "CSVでエクスポート";
+"export.json" = "JSONでエクスポート";
+"export.message" = "換算履歴のエクスポート形式を選択してください。";
+
+/* オフライン */
+"offline.usingCached" = "オフライン — キャッシュレートを使用中";
+"offline.cachedFrom %@" = "最終更新 %@";
+
+/* 位置情報 / GPS */
+"location.permissionRequired" = "位置情報の許可が必要です";
+"location.detected %@" = "検出された通貨: %@";
+"location.gpsDetection" = "GPS通貨自動検出";
+"location.denied" = "位置情報へのアクセスが拒否されました";
+"location.deniedDescription" = "設定で位置情報へのアクセスを有効にすると、現地通貨を自動検出できます。";
+"accessibility.gpsDetected" = "GPSで現地通貨を検出";
+
+/* Slider */
+"slider.tipPercent" = "チップ %";
+"slider.rate" = "税率";
+"slider.min" = "0%";
+"slider.max" = "50%";
+
+/* Settings Formats */
+"settings.format.us" = "1,234.56 (米国)";
+"settings.format.eu" = "1.234,56 (欧州)";
+"settings.format.fr" = "1 234,56 (仏国)";
+"settings.format.jp" = "1,234.56 (日本)";
+
+/* プリセット */
+"preset.10k" = "10K";
+
+/* ヘルプ */
+"help.title" = "使い方ガイド";
+"help.conversion.title" = "通貨換算";
+"help.conversion.body" = "数字パッドで金額を入力し、通貨ボタンをタップして変換元・変換先の通貨を選択します。換算結果はリアルタイムで自動更新されます。\n\n2つの通貨の間にあるスワップボタンをタップすると、変換方向を瞬時に入れ替えられます。160以上の法定通貨、10種の暗号通貨（BTC、ETHなど）、貴金属（金・銀）に対応しています。";
+"help.formula.title" = "数式入力";
+"help.formula.body" = "入力欄に数式を直接入力できます。例えば「100+50*2」と入力すると、計算結果が自動的に換算されます。\n\n使える演算子：+ - * / と括弧。複数の価格を合計してから換算したい時に便利です。";
+"help.camera.title" = "カメラスキャン（OCR）";
+"help.camera.body" = "カメラボタンをタップしてスキャナーを起動します。値札、メニュー、レシート、看板にカメラを向けると、数字が自動的に検出されます。\n\n検出された値をタップすると、換算の入力金額として使用できます。9言語のテキスト認識に対応しています。";
+"help.chart.title" = "レートチャート";
+"help.chart.body" = "換算画面のチャートアイコンをタップすると、為替レートの推移グラフが表示されます。期間は1週間、1ヶ月、3ヶ月、1年、2年、5年から切り替えられます。\n\nトレンドを確認して、最適な換算タイミングの判断に活用できます。";
+"help.alerts.title" = "レートアラート";
+"help.alerts.body" = "目標レートを設定すると、到達時に通知を受け取れます。換算画面のベルアイコンをタップしてアラートを作成します。\n\nレートが目標値を上回った時・下回った時のどちらで通知するか選択できます。端末の設定で通知が有効になっていることを確認してください。";
+"help.favorites.title" = "お気に入り";
+"help.favorites.body" = "よく使う通貨ペアを保存して素早くアクセスできます。星アイコンをタップしてお気に入りリストを開きます。\n\n最大50件まで登録可能。お気に入りをタップすると、その通貨ペアが即座に読み込まれます。よく使うペアは自動的に上位に表示されます。";
+"help.history.title" = "履歴とエクスポート";
+"help.history.body" = "すべての換算は自動保存されます（最大1,000件）。履歴アイコンをタップすると、日付や通貨コードで絞り込んで過去の換算を確認できます。\n\n共有ボタンからCSVまたはJSON形式でエクスポートできます。旅行中の経費管理に便利です。";
+"help.travel.title" = "旅行ツール";
+"help.travel.body" = "旅行タブには3つの便利なツールがあります：\n\n・チップ計算 — 国を選ぶと現地のチップ文化が表示されます（25ヶ国以上対応）。パーセンテージの調整や推奨額の確認ができます。\n\n・税金計算 — 消費税・VATの加算または抽出。国を選ぶと現地の税率が適用されます。\n\n・割り勘 — 合計金額、人数、チップ（任意）を入力して一人あたりの金額を計算します。";
+"help.widgets.title" = "ウィジェットとライブアクティビティ";
+"help.widgets.body" = "ホーム画面やロック画面にウィジェットを追加して、レートをひと目で確認できます。クイック変換、レート追跡、お気に入り、ロック画面、ライブアクティビティの5種類があります。\n\nウィジェットを追加するには、ホーム画面を長押しして＋ボタンをタップします。ライブアクティビティはロック画面やDynamic Islandでリアルタイムレートを表示します。";
+"help.gps.title" = "GPS通貨自動検出";
+"help.gps.body" = "位置情報のアクセスを許可すると、現在地に基づいて現地通貨が自動的に検出されます。\n\n旅行中に特に便利で、新しい国に到着すると変換先の通貨が自動で切り替わります。設定 > プライバシー > 位置情報サービスで有効にできます。";
+"help.offline.title" = "オフラインモード";
+"help.offline.body" = "インターネット接続が切れても、キャッシュされた為替レートを使って換算を続けられます。画面上部にオフラインバナーが表示されます。\n\nキャッシュの有効期限は1時間ですが、オフライン時は期限切れのレートもフォールバックとして使用されるため、いつでも換算が可能です。";
+
+/* アクセシビリティ */
+"accessibility.torch" = "ライトの切替";
+
+/* 複数通貨セクション */
+"convert.multiCurrency" = "複数通貨";
+"convert.multiCurrency.empty" = "お気に入りを追加して複数レートを表示";
+
+/* Watch エラー */
+"watch.error.rateUnavailable" = "レートを取得できません";
+"watch.error.connectionError" = "接続エラー";
+
+/* ヘルプ検索 */
+"help.searchPrompt" = "ヘルプを検索...";
+
+/* 設定 */
+"settings.privacySettings" = "プライバシー設定";
+"store.restoreHint" = "同じApple IDで以前購入した内容を復元します";
+
+/* 旅行 - 手数料計算 */
+"travel.feeCalculator" = "手数料計算";
+"travel.feeSubtitle" = "手数料・コミッション";
+"travel.currentConversion" = "現在の換算";
+"travel.fee.amount" = "金額";
+"travel.fee.rate" = "手数料率 (%)";
+"travel.fee.country" = "国";
+"travel.fee.summary" = "計算結果";
+"travel.fee.result" = "手数料控除後";
+"travel.fee.deducted" = "手数料額";
+
+/* 旅行 - 割り勘 */
+"bill.country" = "国";
+
+/* チップ文化メモ */
+"tip.notes.US" = "レストラン、バー、サービス業で必須";
+"tip.notes.CA" = "レストランで必須、米国と同様の慣習";
+"tip.notes.GB" = "サービス料込みが多い；それ以外は任意";
+"tip.notes.FR" = "サービス料込み；優れたサービスには少額を追加";
+"tip.notes.DE" = "切り上げるか5-10%を追加";
+"tip.notes.IT" = "席料（コペルト）が一般的；良いサービスに少額のチップ";
+"tip.notes.ES" = "必須ではないが喜ばれる；カフェでは切り上げ";
+"tip.notes.JP" = "チップの習慣はなく、失礼にあたることも";
+"tip.notes.KR" = "チップは不要；サービス料が加算される場合あり";
+"tip.notes.CN" = "習慣なし；観光地以外では断られることも";
+"tip.notes.AU" = "必須ではないが良いサービスには喜ばれる";
+"tip.notes.NZ" = "必須ではない；チップ文化はほぼなし";
+"tip.notes.BR" = "通常10%のサービス料が請求書に含まれる";
+"tip.notes.MX" = "レストランで必須；10-15%が標準";
+"tip.notes.TH" = "必須ではないが高級レストランでは喜ばれる";
+"tip.notes.IN" = "徐々に普及中；サービス料込みか確認を";
+"tip.notes.EG" = "バクシーシ文化；ほとんどのサービスでチップが期待される";
+"tip.notes.ZA" = "レストランで必須；10%が標準";
+"tip.notes.AE" = "サービス料込みが多い；追加チップも喜ばれる";
+"tip.notes.TR" = "徐々に普及中；切り上げるか5-10%";
+"tip.notes.SE" = "サービス料込み；良いサービスには切り上げ";
+"tip.notes.NO" = "価格にサービス料込み；チップは任意";
+"tip.notes.DK" = "サービス料込み；チップは不要";
+"tip.notes.NL" = "サービス料込み；切り上げるか少額を追加";
+"tip.notes.BE" = "サービス料込み；特別なサービスに少額のチップ";
+"tip.notes.CH" = "サービス料込み；最寄りのフランに切り上げ";
+"tip.notes.AT" = "切り上げるか5-10%をテーブルサービスに";
+"tip.notes.GR" = "タベルナでは少額のチップか切り上げ";
+"tip.notes.PT" = "レストランで切り上げるか5-10%";
+"tip.notes.CZ" = "レストランで切り上げるか10%を追加";
+"tip.notes.PL" = "レストランで10%が標準";
+"tip.notes.HU" = "10%が期待される；請求書に含まれているか確認";
+"tip.notes.RU" = "都市部で普及中；レストランで10%";
+"tip.notes.SG" = "通常10%のサービス料が加算；追加チップ不要";
+"tip.notes.HK" = "通常10%のサービス料込み；特別なサービスには少額の追加チップ";
+"tip.notes.TW" = "レストランで10%のサービス料；追加チップ不要";
+"tip.notes.PH" = "10%のサービス料が一般的；追加チップも喜ばれる";
+"tip.notes.ID" = "サービス料込みが多い；少額の追加は喜ばれる";
+"tip.notes.VN" = "必須ではないが観光レストランでは喜ばれる";
+"tip.notes.MY" = "10%のサービス料込みが多い；追加不要";
+
+/* 税率メモ */
+"tax.notes.US" = "連邦消費税なし；州税率は0〜10.25%";
+"tax.notes.CA" = "連邦GST 5%；州税率で0〜10%追加";
+"tax.notes.GB" = "標準VAT税率；一部品目に5%軽減税率";
+"tax.notes.FR" = "標準TVA税率；食品に5.5%軽減税率";
+"tax.notes.DE" = "標準MwSt税率；食品に7%軽減税率";
+"tax.notes.IT" = "標準IVA税率；4〜10%の軽減税率あり";
+"tax.notes.ES" = "標準IVA税率；10%軽減、4%超軽減";
+"tax.notes.JP" = "消費税；食品に8%軽減税率";
+"tax.notes.KR" = "標準付加価値税率";
+"tax.notes.CN" = "標準増値税率；9%と6%の軽減税率あり";
+"tax.notes.AU" = "物品サービス税（GST）";
+"tax.notes.NZ" = "物品サービス税（GST）";
+"tax.notes.IN" = "標準GST税率；5%、12%、28%の区分あり";
+"tax.notes.BR" = "ICMS州により7〜18%；複雑な税制";
+"tax.notes.MX" = "全国統一のIVA標準税率";
+"tax.notes.TH" = "標準VAT税率";
+"tax.notes.SG" = "物品サービス税（GST）";
+"tax.notes.HK" = "消費税・付加価値税なし";
+"tax.notes.TW" = "営業税（VAT）税率";
+"tax.notes.AE" = "2018年導入のVAT";
+"tax.notes.CH" = "標準MWST税率；2.6%軽減税率";
+"tax.notes.SE" = "標準moms税率；12%と6%の軽減あり";
+"tax.notes.NO" = "標準MVA税率；15%と12%の軽減あり";
+"tax.notes.DK" = "標準moms税率；軽減税率なし";
+"tax.notes.NL" = "標準BTW税率；9%軽減税率";
+"tax.notes.BE" = "標準BTW/TVA税率；6%と12%の軽減あり";
+"tax.notes.AT" = "標準USt税率；10%と13%の軽減あり";
+"tax.notes.PL" = "標準VAT税率；8%と5%の軽減あり";
+"tax.notes.CZ" = "標準DPH税率；12%軽減税率";
+"tax.notes.HU" = "世界最高のVAT税率；5%と18%の軽減あり";
+"tax.notes.RU" = "標準NDS税率；食品に10%軽減";
+"tax.notes.ZA" = "標準VAT税率";
+"tax.notes.EG" = "標準VAT税率";
+"tax.notes.TR" = "標準KDV税率；1%と10%の軽減あり";
+"tax.notes.PH" = "標準VAT税率";
+"tax.notes.ID" = "標準PPN税率";
+"tax.notes.VN" = "標準VAT税率；5%軽減税率";
+"tax.notes.MY" = "売上・サービス税（SST）税率";
+
+/* 税計算モード説明 */
+"tax.mode.add.description" = "税抜き価格に税を加算";
+"tax.mode.extract.description" = "税込み価格から税額を算出";
+
+/* レートアラート */
+"alert.reset" = "リセット";
+"alert.status.waiting" = "待機中";
+"alert.status.triggered" = "トリガー済み";
+
+/* スプラッシュ */
+"splash.tapToSkip" = "タップしてスキップ";
+
+/* アクセシビリティ */
+"accessibility.reduceMotion.swap" = "通貨を入れ替え";

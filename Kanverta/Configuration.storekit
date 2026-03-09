@@ -1,0 +1,38 @@
+{
+  "identifier" : "com.kanverta.storekit",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "removeads001",
+      "localizations" : [
+        {
+          "description" : "Remove all ads permanently",
+          "displayName" : "Remove Ads",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "永久に広告を非表示にします",
+          "displayName" : "広告を非表示",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "com.kanverta.app.removeads",
+      "referenceName" : "Remove Ads",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "kanverta",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "ja",
+    "_storefront" : "JPN",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

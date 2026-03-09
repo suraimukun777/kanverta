@@ -1,0 +1,3 @@
+"NSUserTrackingUsageDescription" = "Este identificador se utilizará para mostrarte anuncios personalizados.";
+"NSCameraUsageDescription" = "Kanverta usa la cámara para escanear valores de etiquetas de precios, carteles y documentos para una conversión instantánea.";
+"NSLocationWhenInUseUsageDescription" = "Kanverta usa tu ubicación para detectar automáticamente la moneda local cuando viajas.";

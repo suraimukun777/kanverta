@@ -1,0 +1,3 @@
+"NSUserTrackingUsageDescription" = "此标识符将用于向您展示个性化广告。";
+"NSCameraUsageDescription" = "Kanverta 使用相机扫描价格标签、标志和文档中的金额，实现即时换算。";
+"NSLocationWhenInUseUsageDescription" = "Kanverta 使用您的位置在旅行时自动检测当地货币。";

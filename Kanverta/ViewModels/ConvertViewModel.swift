@@ -1,0 +1,306 @@
+import ActivityKit
+import Foundation
+import SwiftData
+import OSLog
+import WidgetKit
+
+@MainActor
+@Observable
+final class ConvertViewModel {
+
+    // MARK: - Live Activity
+
+    let liveActivityService = LiveActivityService()
+
+    // MARK: - State
+
+    var fromCurrency: String = "USD" {
+        didSet {
+            guard !isBatchUpdate, fromCurrency != oldValue else { return }
+            scheduleConversion()
+        }
+    }
+    var toCurrency: String = "JPY" {
+        didSet {
+            guard !isBatchUpdate, toCurrency != oldValue else { return }
+            scheduleConversion()
+        }
+    }
+    var inputAmount: String = "" {
+        didSet {
+            guard !isBatchUpdate, inputAmount != oldValue else { return }
+            if !isValidInput(inputAmount) {
+                inputAmount = oldValue
+                return
+            }
+            scheduleConversion()
+        }
+    }
+
+    private(set) var convertedAmount: Double?
+    private(set) var rate: Double?
+    var isLoading = false
+    var errorMessage: String?
+    var isOffline = false
+    var lastUpdated: Date?
+
+    // MARK: - GPS Detection
+
+    private(set) var gpsDetectedCurrency: String?
+    private var hasManuallySelectedCurrency = false
+
+    // MARK: - Context (set from View layer)
+
+    var modelContext: ModelContext?
+
+    // MARK: - Private
+
+    private let service: CurrencyServiceProtocol
+    private var conversionTask: Task<Void, Never>?
+    private let logger = Logger.conversion
+    private var isBatchUpdate = false
+
+    // Duplicate prevention
+    private var lastSavedFrom: String = ""
+    private var lastSavedTo: String = ""
+    private var lastSavedAmount: Double = 0
+
+    // MARK: - Init
+
+    init(modelContainer: ModelContainer) {
+        self.service = DIContainer.shared.resolveOptional(CurrencyServiceProtocol.self)
+            ?? CurrencyService(modelContainer: modelContainer)
+    }
+
+    init(service: CurrencyServiceProtocol) {
+        self.service = service
+    }
+
+    // MARK: - Cached Formatters
+
+    private static let relativeDateFormatter: RelativeDateTimeFormatter = {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .abbreviated
+        return formatter
+    }()
+
+    // MARK: - Computed Properties
+
+    var formattedResult: String {
+        guard let amount = convertedAmount else { return "0" }
+        return NumberFormattingHelper.formatAmount(amount, currencyCode: toCurrency)
+    }
+
+    var formattedInput: String {
+        NumberFormattingHelper.formatInputDisplay(inputAmount)
+    }
+
+    var rateDescription: String? {
+        guard let rate else { return nil }
+        return "1 \(fromCurrency) = \(NumberFormattingHelper.formatRate(rate)) \(toCurrency)"
+    }
+
+    var lastUpdatedDescription: String? {
+        guard let date = lastUpdated else { return nil }
+        return Self.relativeDateFormatter.localizedString(for: date, relativeTo: Date())
+    }
+
+    // MARK: - Batch Update
+
+    /// Update multiple properties at once without triggering multiple conversions.
+    func batchUpdate(from: String? = nil, to: String? = nil, amount: String? = nil) {
+        isBatchUpdate = true
+        if let from { fromCurrency = from }
+        if let to { toCurrency = to }
+        if let amount { inputAmount = amount }
+        isBatchUpdate = false
+        scheduleConversion()
+    }
+
+    // MARK: - Initial Rate Fetch
+
+    /// Fetch the rate on launch without requiring user input.
+    func fetchInitialRate() async {
+        guard rate == nil else { return }
+        if fromCurrency == toCurrency {
+            rate = 1.0
+            return
+        }
+        isLoading = true
+        do {
+            let rates = try await service.fetchLatestRates(base: fromCurrency)
+            if let r = rates[toCurrency], r.isFinite, r > 0 {
+                rate = r
+                isOffline = service.isOffline
+                lastUpdated = service.lastUpdated
+            }
+        } catch {
+            logger.error("Initial rate fetch failed: \(error.localizedDescription)")
+        }
+        isLoading = false
+    }
+
+    // MARK: - Actions
+
+    func convert() async {
+        let text = inputAmount.trimmingCharacters(in: .whitespaces)
+        guard let amount = Double(text), amount > 0 else {
+            convertedAmount = nil
+            rate = nil
+            isLoading = false
+            return
+        }
+
+        // Same currency -> identity conversion
+        if fromCurrency == toCurrency {
+            convertedAmount = amount
+            rate = 1.0
+            isLoading = false
+            return
+        }
+
+        isLoading = true
+        errorMessage = nil
+
+        do {
+            let previousRate = rate
+            let result = try await service.convert(
+                amount: amount, from: fromCurrency, to: toCurrency
+            )
+            convertedAmount = result.toAmount
+            rate = result.rate
+            isOffline = service.isOffline
+            lastUpdated = service.lastUpdated
+            autoSaveToHistory(amount: amount)
+            WidgetDataService.saveConversion(
+                from: fromCurrency,
+                to: toCurrency,
+                rate: result.rate,
+                previousRate: previousRate
+            )
+            WidgetCenter.shared.reloadAllTimelines()
+            if liveActivityService.isTracking {
+                await liveActivityService.updateTracking(rate: result.rate, previousRate: previousRate)
+            }
+        } catch {
+            logger.error("Conversion error: \(error.localizedDescription)")
+            errorMessage = error.localizedDescription
+            convertedAmount = nil
+        }
+
+        isLoading = false
+    }
+
+    func swapCurrencies() {
+        conversionTask?.cancel()
+        conversionTask = nil
+
+        let prevFrom = fromCurrency
+        let prevTo = toCurrency
+        let prevInput = Double(inputAmount)
+        let prevConverted = convertedAmount
+        let prevRate = rate
+
+        isBatchUpdate = true
+        fromCurrency = prevTo
+        toCurrency = prevFrom
+
+        // Optimistic update using inverse rate
+        if let prevConverted, let prevRate, prevRate > 0 {
+            inputAmount = NumberFormattingHelper.formatRawAmount(prevConverted, currencyCode: prevTo)
+            rate = 1.0 / prevRate
+            convertedAmount = prevInput
+        }
+
+        isBatchUpdate = false
+        scheduleConversion()
+    }
+
+    func saveToHistory(context: ModelContext) {
+        guard let amount = Double(inputAmount),
+              let converted = convertedAmount else { return }
+        persistHistory(amount: amount, converted: converted, context: context)
+    }
+
+    // MARK: - GPS Currency Detection
+
+    /// Apply a GPS-detected currency to the "to" field.
+    /// Only auto-switches if the user hasn't manually selected a currency this session.
+    func applyGPSDetectedCurrency(_ currencyCode: String) {
+        gpsDetectedCurrency = currencyCode
+        guard !hasManuallySelectedCurrency else {
+            // ユーザーが手動で選択済みなので上書きしない
+            return
+        }
+        guard currencyCode != fromCurrency,
+              currencyCode != toCurrency else { return }
+        toCurrency = currencyCode
+    }
+
+    /// Mark that the user has manually selected a currency.
+    func markManualCurrencySelection() {
+        hasManuallySelectedCurrency = true
+    }
+
+    // MARK: - Input Validation
+
+    private static let allowedInputCharacters = CharacterSet(charactersIn: "0123456789.")
+
+    private func isValidInput(_ text: String) -> Bool {
+        if text.isEmpty { return true }
+        if text.count > AppConstants.Limits.maxInputLength { return false }
+        guard text.unicodeScalars.allSatisfy({ Self.allowedInputCharacters.contains($0) }) else { return false }
+        let dotCount = text.filter { $0 == "." }.count
+        if dotCount > 1 { return false }
+        return true
+    }
+
+    // MARK: - Private Helpers
+
+    private func autoSaveToHistory(amount: Double) {
+        guard let context = modelContext,
+              let converted = convertedAmount else { return }
+
+        // Skip duplicate
+        if fromCurrency == lastSavedFrom &&
+           toCurrency == lastSavedTo &&
+           amount == lastSavedAmount { return }
+
+        persistHistory(amount: amount, converted: converted, context: context)
+        lastSavedFrom = fromCurrency
+        lastSavedTo = toCurrency
+        lastSavedAmount = amount
+    }
+
+    private func persistHistory(amount: Double, converted: Double, context: ModelContext) {
+        let entry = ConversionHistory(
+            categoryKey: "currency",
+            from: fromCurrency,
+            to: toCurrency,
+            fromValue: amount,
+            toValue: converted,
+            exchangeRate: rate,
+            source: .manual
+        )
+        do {
+            context.insert(entry)
+            try context.save()
+            logger.info("Saved: \(amount) \(self.fromCurrency) -> \(converted) \(self.toCurrency)")
+        } catch {
+            logger.error("Failed to save history: \(error.localizedDescription)")
+        }
+    }
+
+    private func scheduleConversion() {
+        conversionTask?.cancel()
+        conversionTask = nil
+        errorMessage = nil
+        let task = Task {
+            try? await Task.sleep(for: .milliseconds(AppConstants.Timing.conversionDebounceMilliseconds))
+            guard !Task.isCancelled else { return }
+            await convert()
+        }
+        conversionTask = task
+    }
+
+}

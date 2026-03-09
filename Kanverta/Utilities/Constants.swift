@@ -1,0 +1,84 @@
+import Foundation
+
+enum AppConstants {
+    static let appName = "Kanverta"
+
+    enum API {
+        static let exchangeRateAPIBaseURL = "https://open.er-api.com/v6"
+        static let frankfurterBaseURL = "https://api.frankfurter.app"
+        static let coinGeckoBaseURL = "https://api.coingecko.com/api/v3"
+        static let requestTimeoutSeconds: TimeInterval = 15
+        static let historicalRequestTimeoutSeconds: TimeInterval = 20
+    }
+
+    enum StoreKit {
+        static let removeAdsProductID = "com.kanverta.app.removeads"
+    }
+
+    enum BackgroundTask {
+        static let rateCheckIdentifier = "com.kanverta.ratecheck"
+    }
+
+    enum Ads {
+        #if DEBUG
+        static let bannerAdUnitID = "ca-app-pub-3940256099942544/2934735716"
+        #else
+        static let bannerAdUnitID = "ca-app-pub-2763721533442169/3893154995"
+        #endif
+    }
+
+    enum Limits {
+        static let maxFavorites = 50
+        static let maxHistoryItems = 1000
+        static let maxAlerts = 20
+        static let defaultDecimalPlaces = 2
+        static let cacheExpirationHours = 1
+        static let historicalCacheCleanupDays = 2000
+        static let historicalCacheCoverageThreshold = 0.7
+        static let maxInputLength = 15
+        static let maxCachedBases = 10
+    }
+
+    enum FormulaParser {
+        static let maxInputLength = 500
+        static let maxNestingDepth = 10
+        static let maxTokenCount = 200
+        static let maxNumberDigits = 18
+    }
+
+    enum Currency {
+        static let zeroDecimalCurrencies = SharedConstants.zeroDecimalCurrencies
+    }
+
+    enum Timing {
+        static let conversionDebounceMilliseconds = 300
+        static let backgroundRefreshIntervalSeconds: TimeInterval = 3600
+        static let weeklyDownsampleDays = 7
+    }
+
+    enum Animation {
+        static let swapDuration: Double = 0.4
+        static let cardAppearDuration: Double = 0.3
+        static let pulseInterval: Double = 2.0
+    }
+
+    enum URLs {
+        static let frankfurterWebsite = "https://www.frankfurter.app"
+        static let supportEmail = "kanverta.app@gmail.com"
+    }
+
+    enum Theme {
+        static let defaultAccentColorHex = "#FF6B35"
+    }
+
+    enum Camera {
+        static let processEveryNthFrame = 5
+    }
+
+    enum Layout {
+        static let bannerAdHeight: CGFloat = 50
+        static let numberPadButtonHeight: CGFloat = 56
+        static let numberPadCornerRadius: CGFloat = 12
+        static let swapButtonSize: CGFloat = 44
+    }
+}

@@ -1,0 +1,62 @@
+import SwiftUI
+import GoogleMobileAds
+
+struct BannerAdView: UIViewRepresentable {
+    @Binding var adLoaded: Bool
+
+    init(adLoaded: Binding<Bool> = .constant(true)) {
+        self._adLoaded = adLoaded
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(adLoaded: $adLoaded)
+    }
+
+    func makeUIView(context: Context) -> GADBannerView {
+        let banner = GADBannerView()
+        banner.adUnitID = AppConstants.Ads.bannerAdUnitID
+        banner.rootViewController = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first { $0.isKeyWindow }?
+            .rootViewController
+        banner.delegate = context.coordinator
+        banner.load(GADRequest())
+        return banner
+    }
+
+    func updateUIView(_ uiView: GADBannerView, context: Context) {}
+
+    func sizeThatFits(
+        _ proposal: ProposedViewSize,
+        uiView: GADBannerView,
+        context: Context
+    ) -> CGSize? {
+        guard adLoaded else {
+            return CGSize(width: proposal.width ?? UIScreen.main.bounds.width, height: 0)
+        }
+        let width = proposal.width ?? UIScreen.main.bounds.width
+        return CGSize(
+            width: width,
+            height: GADCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(width).size.height
+        )
+    }
+
+    // MARK: - Coordinator
+
+    class Coordinator: NSObject, GADBannerViewDelegate {
+        @Binding var adLoaded: Bool
+
+        init(adLoaded: Binding<Bool>) {
+            self._adLoaded = adLoaded
+        }
+
+        func bannerViewDidReceiveAd(_ bannerView: GADBannerView) {
+            withAnimation { adLoaded = true }
+        }
+
+        func bannerView(_ bannerView: GADBannerView, didFailToReceiveAdWithError error: Error) {
+            withAnimation { adLoaded = false }
+        }
+    }
+}
