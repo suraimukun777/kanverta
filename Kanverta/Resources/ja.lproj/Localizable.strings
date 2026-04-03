@@ -108,8 +108,14 @@
 "%lld items" = "%lld 件";
 
 /* カメラ */
-"camera.pointHint" = "価格や数字にカメラを向けてください";
+"camera.pointHint" = "価格にカメラを向けて撮影してください";
+"camera.scanHint" = "数字をタップして選択";
 "camera.detected %lld" = "%lld 件検出 — タップして使用";
+"camera.capture" = "撮影";
+"camera.analyzing" = "解析中...";
+"camera.noResults" = "通貨が見つかりませんでした。もう一度お試しください。";
+"camera.tapToSelect %lld" = "%lld 件検出 — タップして変換";
+"camera.retake" = "撮り直す";
 "camera.access" = "カメラへのアクセス";
 "camera.accessDescription" = "Kanvertaはカメラで価格や数字をスキャンして素早く換算します。";
 "camera.allow" = "カメラを許可";

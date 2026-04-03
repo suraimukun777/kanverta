@@ -22,10 +22,10 @@ struct ExtractedValue: Identifiable, Sendable {
     var category: ValueCategory {
         guard let unit = detectedUnit else { return .plainNumber }
         let lower = unit.lowercased()
-        if Self.currencySymbols.contains(unit) || Self.recognizedCurrencyCodes.contains(unit.uppercased()) {
+        if Self.currencySymbolSet.contains(unit) || Self.recognizedCurrencyCodes.contains(unit.uppercased()) {
             return .currency
         }
-        if Self.unitSymbols.contains(lower) {
+        if Self.unitSymbolSet.contains(lower) {
             return .unit
         }
         return .plainNumber
@@ -35,7 +35,7 @@ struct ExtractedValue: Identifiable, Sendable {
         case currency, unit, plainNumber
     }
 
-    private static let currencySymbols: Set<String> = ["$", "€", "£", "¥", "₹", "₩", "₺", "₱", "₫", "₴", "₸", "₼", "₾", "₦", "₪", "﷼", "₡", "₲"]
+    static let currencySymbolSet: Set<String> = ["$", "€", "£", "¥", "₹", "₩", "₺", "₱", "₫", "₴", "₸", "₼", "₾", "₦", "₪", "﷼", "₡", "₲"]
     static let recognizedCurrencyCodes: Set<String> = [
         "USD", "EUR", "GBP", "JPY", "INR", "CNY", "KRW", "AUD", "CAD",
         "CHF", "HKD", "SGD", "SEK", "NOK", "DKK", "NZD", "MXN", "BRL",
@@ -48,7 +48,7 @@ struct ExtractedValue: Identifiable, Sendable {
         "AMD", "AZN", "KGS", "UZS", "MNT", "KHR", "LAK", "MMK", "FJD",
         "PGK", "WST", "TOP"
     ]
-    private static let unitSymbols: Set<String> = [
+    static let unitSymbolSet: Set<String> = [
         "kg", "lb", "lbs", "oz", "g", "mg", "t",
         "km", "mi", "ft", "cm", "mm", "m", "in", "yd",
         "°c", "°f", "℃", "℉",
@@ -63,6 +63,7 @@ struct ExtractedValue: Identifiable, Sendable {
 protocol OCRServiceProtocol: Sendable {
     func recognizeText(in image: CGImage) async throws -> [OCRResult]
     func extractConvertibleValues(from results: [OCRResult]) -> [ExtractedValue]
+    func extractValues(from image: CGImage) async throws -> [ExtractedValue]
 }
 
 // MARK: - Implementation
@@ -73,21 +74,96 @@ final class OCRService: OCRServiceProtocol {
         "en", "ja", "zh-Hans", "zh-Hant", "ko", "fr", "de", "es", "it"
     ]
 
-    // Regex for numbers with optional currency/unit prefix or suffix
-    // Matches: $1,234.56  €100  1.234,56 kg  72°F  100USD  etc.
-    private static let valuePattern: String = {
-        let currencyPrefix = #"[\$€£¥₹]"#
-        let number = #"[\d][\d.,]*[\d]|[\d]+"#
-        let degree = #"°[CcFf]|℃|℉"#
-        let currencyCode = #"[A-Z]{3}"#
-        let unitSuffix = #"(?:kg|lbs?|oz|g|mg|km|mi|ft|cm|mm|yd|in|ml|[Ll]|gal|qt|pt|fl\s?oz|km/h|mph|m/s|km²|m²|ft²|mi²|ha|acres?|m|t)"#
-
-        return #"(?:(?:\#(currencyPrefix))\s*(?:\#(number)))|(?:(?:\#(number))\s*(?:\#(degree)|\#(currencyCode)|\#(unitSuffix))(?:\b|$))|(?:\#(number))"#
-    }()
+    // Regex for standalone numbers (with optional thousand separators and decimals)
+    // Matches: 1234  1,234.56  1.234,56  12.50  0.99  etc.
+    // Does NOT match: version numbers (1.0.0), IPs, numbers in words (iPhone14)
+    private static let numberPattern = #"(?<!\w)(?<!\d\.)\d{1,3}(?:[,.\s]\d{3})+(?:[.,]\d{1,2})?(?!\.\d)(?!\w)|(?<!\w)(?<!\d\.)\d+(?:[.,]\d+)?(?!\.\d)(?!\w)"#
 
     private static let compiledRegex: NSRegularExpression? = {
-        try? NSRegularExpression(pattern: valuePattern, options: [])
+        try? NSRegularExpression(pattern: numberPattern, options: [])
     }()
+
+    // MARK: - Combined Recognition + Extraction (precise bounding boxes)
+
+    /// Recognizes text and extracts values with precise per-match bounding boxes
+    /// using VNRecognizedText.boundingBox(for:) API.
+    func extractValues(from image: CGImage) async throws -> [ExtractedValue] {
+        guard let regex = Self.compiledRegex else { return [] }
+
+        return try await withCheckedThrowingContinuation { continuation in
+            let request = VNRecognizeTextRequest { [weak self] request, error in
+                guard let self else {
+                    continuation.resume(returning: [])
+                    return
+                }
+
+                if let error {
+                    Logger.camera.error("OCR failed: \(error.localizedDescription)")
+                    continuation.resume(throwing: AppError.ocrFailed(error.localizedDescription))
+                    return
+                }
+
+                guard let observations = request.results as? [VNRecognizedTextObservation] else {
+                    continuation.resume(returning: [])
+                    return
+                }
+
+                var values: [ExtractedValue] = []
+
+                for observation in observations {
+                    guard let candidate = observation.topCandidates(1).first else { continue }
+                    // Skip low-confidence text (likely misrecognized characters)
+                    guard candidate.confidence >= 0.3 else { continue }
+                    let text = candidate.string
+                    let nsRange = NSRange(text.startIndex..., in: text)
+                    let matches = regex.matches(in: text, options: [], range: nsRange)
+
+                    for match in matches {
+                        guard let range = Range(match.range, in: text) else { continue }
+                        let matchedText = String(text[range])
+                        guard let numericValue = self.parseNumber(matchedText) else { continue }
+                        // Skip trivially small numbers (likely noise)
+                        guard numericValue >= 0.01 else { continue }
+                        // Skip tiny bounding boxes (likely OCR noise)
+                        let boxArea = observation.boundingBox.width * observation.boundingBox.height
+                        guard boxArea >= 0.0005 else { continue }
+
+                        // Use Vision's precise bounding box for the matched range
+                        let boundingBox: CGRect
+                        if let preciseBox = try? candidate.boundingBox(for: range) {
+                            boundingBox = preciseBox.boundingBox
+                        } else {
+                            boundingBox = observation.boundingBox
+                        }
+
+                        values.append(ExtractedValue(
+                            rawText: matchedText,
+                            numericValue: numericValue,
+                            detectedUnit: nil,
+                            boundingBox: boundingBox,
+                            confidence: candidate.confidence
+                        ))
+                    }
+                }
+
+                continuation.resume(returning: values)
+            }
+
+            request.recognitionLevel = .accurate
+            request.usesLanguageCorrection = true
+            request.recognitionLanguages = Self.supportedLanguages
+
+            let handler = VNImageRequestHandler(cgImage: image, options: [:])
+            do {
+                try handler.perform([request])
+            } catch {
+                Logger.camera.error("Vision request failed: \(error.localizedDescription)")
+                continuation.resume(throwing: AppError.ocrFailed(error.localizedDescription))
+            }
+        }
+    }
+
+    // MARK: - Legacy two-step methods (kept for backward compatibility / tests)
 
     func recognizeText(in image: CGImage) async throws -> [OCRResult] {
         try await withCheckedThrowingContinuation { continuation in
@@ -142,10 +218,8 @@ final class OCRService: OCRServiceProtocol {
             for match in matches {
                 guard let range = Range(match.range, in: text) else { continue }
                 let matchedText = String(text[range])
+                guard let numericValue = parseNumber(matchedText), numericValue >= 0.01 else { continue }
 
-                guard let parsed = parseValue(from: matchedText) else { continue }
-
-                // Approximate sub-bounding box based on character position within the full text
                 let fractionStart = CGFloat(text.distance(from: text.startIndex, to: range.lowerBound))
                     / CGFloat(max(text.count, 1))
                 let fractionLength = CGFloat(text.distance(from: range.lowerBound, to: range.upperBound))
@@ -160,8 +234,8 @@ final class OCRService: OCRServiceProtocol {
 
                 extractedValues.append(ExtractedValue(
                     rawText: matchedText,
-                    numericValue: parsed.value,
-                    detectedUnit: parsed.unit,
+                    numericValue: numericValue,
+                    detectedUnit: nil,
                     boundingBox: subBox,
                     confidence: result.confidence
                 ))
@@ -171,85 +245,13 @@ final class OCRService: OCRServiceProtocol {
         return extractedValues
     }
 
-    // MARK: - Private Helpers
-
-    private func parseValue(from text: String) -> (value: Double, unit: String?)? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-
-        // Check for currency prefix
-        let currencyPrefixes: [(String, String)] = [
-            ("$", "USD"), ("€", "EUR"), ("£", "GBP"), ("¥", "JPY"), ("₹", "INR")
-        ]
-        for (symbol, code) in currencyPrefixes {
-            if trimmed.hasPrefix(symbol) {
-                let numberPart = String(trimmed.dropFirst(symbol.count)).trimmingCharacters(in: .whitespaces)
-                if let value = parseNumber(numberPart) {
-                    return (value, code)
-                }
-            }
-        }
-
-        // Check for degree symbols
-        let degreePatterns: [(String, String)] = [
-            ("°C", "°C"), ("°c", "°C"), ("℃", "°C"),
-            ("°F", "°F"), ("°f", "°F"), ("℉", "°F")
-        ]
-        for (suffix, unit) in degreePatterns {
-            if trimmed.hasSuffix(suffix) {
-                let numberPart = String(trimmed.dropLast(suffix.count)).trimmingCharacters(in: .whitespaces)
-                if let value = parseNumber(numberPart) {
-                    return (value, unit)
-                }
-            }
-        }
-
-        // Check for unit suffix
-        let unitSuffixes = [
-            "km/h", "mph", "m/s", "fl oz",
-            "km²", "m²", "ft²", "mi²",
-            "lbs", "lb", "kg", "oz", "mg", "km", "mi", "ft",
-            "cm", "mm", "yd", "in", "ml", "gal", "qt", "pt",
-            "ha", "acres", "acre", "g", "m", "L", "l", "t"
-        ]
-        for unit in unitSuffixes {
-            if trimmed.lowercased().hasSuffix(unit.lowercased()) {
-                let numberPart = String(trimmed.dropLast(unit.count)).trimmingCharacters(in: .whitespaces)
-                if let value = parseNumber(numberPart) {
-                    return (value, unit.lowercased())
-                }
-            }
-        }
-
-        // Check for 3-letter currency code suffix (uppercase)
-        let upperTrimmed = trimmed
-        if upperTrimmed.count > 3 {
-            let suffix = String(upperTrimmed.suffix(3))
-            if suffix == suffix.uppercased(),
-               suffix.allSatisfy({ $0.isUppercase }) {
-                let codes = ExtractedValue.recognizedCurrencyCodes
-                if codes.contains(suffix) {
-                    let numberPart = String(upperTrimmed.dropLast(3)).trimmingCharacters(in: .whitespaces)
-                    if let value = parseNumber(numberPart) {
-                        return (value, suffix)
-                    }
-                }
-            }
-        }
-
-        // Plain number
-        if let value = parseNumber(trimmed) {
-            return (value, nil)
-        }
-
-        return nil
-    }
-
-    /// Parses number strings in both `1,234.56` and `1.234,56` formats.
+    /// Parses number strings in `1,234.56`, `1.234,56`, and `1 234` formats.
     private func parseNumber(_ string: String) -> Double? {
+        // Remove spaces used as thousand separators (e.g., "1 000" → "1000")
         let cleaned = string.trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: " ", with: "")
         guard !cleaned.isEmpty else { return nil }
 
-        // Determine format by last separator
         let lastComma = cleaned.lastIndex(of: ",")
         let lastDot = cleaned.lastIndex(of: ".")
 
@@ -268,10 +270,10 @@ final class OCRService: OCRServiceProtocol {
             // Could be "1,234" (thousands) or "1,5" (decimal)
             let parts = cleaned.split(separator: ",")
             if parts.count == 2, parts[1].count == 3 {
-                // Thousands separator
+                // Thousands separator (e.g., 1,345 → 1345)
                 normalized = cleaned.replacingOccurrences(of: ",", with: "")
             } else {
-                // Decimal separator
+                // Decimal separator (e.g., 1,5 → 1.5)
                 normalized = cleaned.replacingOccurrences(of: ",", with: ".")
             }
         }

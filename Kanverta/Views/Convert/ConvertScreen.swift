@@ -152,12 +152,11 @@ private struct ConvertContent: View {
                 }
             }
             .fullScreenCover(isPresented: $showCamera) {
-                CameraFullScreenView { value, currencyCode in
-                    if let code = currencyCode {
-                        viewModel.batchUpdate(from: code, amount: String(format: "%.2f", value))
-                    } else {
-                        viewModel.inputAmount = String(format: "%.2f", value)
-                    }
+                CameraFullScreenView(
+                    initialFromCurrency: viewModel.fromCurrency,
+                    initialToCurrency: viewModel.toCurrency
+                ) { value, fromCode, toCode in
+                    viewModel.batchUpdate(from: fromCode, to: toCode, amount: String(format: "%.2f", value))
                 }
             }
             .onAppear {

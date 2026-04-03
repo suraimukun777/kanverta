@@ -108,8 +108,14 @@
 "%lld items" = "%lld elementos";
 
 /* Cámara */
-"camera.pointHint" = "Apunta a un precio o número";
+"camera.pointHint" = "Apunta a un precio y toca el obturador";
+"camera.scanHint" = "Toca un número para seleccionarlo";
 "camera.detected %lld" = "%lld valor(es) detectado(s) — toca para usar";
+"camera.capture" = "Capturar";
+"camera.analyzing" = "Analizando...";
+"camera.noResults" = "No se encontraron valores monetarios. Inténtalo de nuevo.";
+"camera.tapToSelect %lld" = "%lld encontrado(s) — toca para convertir";
+"camera.retake" = "Repetir";
 "camera.access" = "Acceso a la cámara";
 "camera.accessDescription" = "Kanverta usa la cámara para escanear precios y números para una conversión rápida.";
 "camera.allow" = "Permitir cámara";

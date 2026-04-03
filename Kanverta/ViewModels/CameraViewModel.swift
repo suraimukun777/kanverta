@@ -1,6 +1,13 @@
 import AVFoundation
+import CoreMotion
 import SwiftUI
 import OSLog
+
+enum CameraState {
+    case preview     // Live camera, waiting for capture
+    case processing  // Photo captured, running OCR
+    case results     // Showing detected values on captured image
+}
 
 @MainActor
 @Observable
@@ -8,12 +15,12 @@ final class CameraViewModel: NSObject {
 
     // MARK: - Published State
 
-    var recognizedValues: [ExtractedValue] = []
-    var isProcessing = false
-    var isCameraActive = false
+    var cameraState: CameraState = .preview
+    var detectedValues: [ExtractedValue] = []
     var permissionStatus: AVAuthorizationStatus = .notDetermined
     var torchOn = false
-    var selectedValue: ExtractedValue?
+    var capturedImage: CGImage?
+    var videoFrameSize: CGSize = .zero
 
     // MARK: - Session
 
@@ -23,13 +30,13 @@ final class CameraViewModel: NSObject {
 
     private let ocrService: OCRServiceProtocol
     private let _lock = NSLock()
-    private nonisolated(unsafe) var _frameCounter = 0
-    private let processEveryNthFrame = AppConstants.Camera.processEveryNthFrame
+    private nonisolated(unsafe) var _captureRequested = false
+    private nonisolated(unsafe) var _skipFrames = 0
     private nonisolated(unsafe) let ciContext = CIContext()
     private nonisolated(unsafe) let videoOutput = AVCaptureVideoDataOutput()
+    private nonisolated(unsafe) let motionManager = CMMotionManager()
     private let sessionQueue = DispatchQueue(label: "com.kanverta.camera.session")
     private let processingQueue = DispatchQueue(label: "com.kanverta.camera.processing")
-    private var debounceTask: Task<Void, Never>?
 
     // MARK: - Init
 
@@ -40,12 +47,13 @@ final class CameraViewModel: NSObject {
     }
 
     deinit {
-        // Stop capture session on the session queue
         let session = captureSession
+        let motion = motionManager
         sessionQueue.async {
             if session.isRunning {
                 session.stopRunning()
             }
+            motion.stopAccelerometerUpdates()
         }
     }
 
@@ -53,16 +61,13 @@ final class CameraViewModel: NSObject {
 
     func checkPermission() {
         permissionStatus = AVCaptureDevice.authorizationStatus(for: .video)
-        Logger.camera.debug("Camera permission status: \(String(describing: self.permissionStatus.rawValue))")
     }
 
     func requestPermission() {
         AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
             Task { @MainActor in
                 self?.permissionStatus = granted ? .authorized : .denied
-                Logger.camera.info("Camera permission \(granted ? "granted" : "denied")")
                 if granted {
-                    // startSession() will call setupSession() if inputs are empty
                     self?.startSession()
                 }
             }
@@ -72,9 +77,12 @@ final class CameraViewModel: NSObject {
     // MARK: - Session Lifecycle
 
     func startSession() {
-        guard permissionStatus == .authorized else {
-            Logger.camera.warning("Cannot start session: permission not authorized")
-            return
+        guard permissionStatus == .authorized else { return }
+
+        // Start accelerometer for reliable orientation detection in portrait-locked app
+        if !motionManager.isAccelerometerActive {
+            motionManager.accelerometerUpdateInterval = 0.1
+            motionManager.startAccelerometerUpdates()
         }
 
         sessionQueue.async { [weak self] in
@@ -85,55 +93,104 @@ final class CameraViewModel: NSObject {
                     self.setupSession()
                 }
                 self.captureSession.startRunning()
-                Logger.camera.info("Camera session started")
-            }
-
-            Task { @MainActor in
-                self.isCameraActive = true
             }
         }
     }
 
     func stopSession() {
-        debounceTask?.cancel()
+        motionManager.stopAccelerometerUpdates()
         sessionQueue.async { [weak self] in
             guard let self else { return }
-
             if self.captureSession.isRunning {
                 self.captureSession.stopRunning()
-                Logger.camera.info("Camera session stopped")
             }
-
             Task { @MainActor in
-                self.isCameraActive = false
-                self.recognizedValues = []
-                if self.torchOn {
-                    self.toggleTorch()
-                }
+                if self.torchOn { self.toggleTorch() }
             }
         }
     }
 
-    // MARK: - Torch
+    // MARK: - Actions
+
+    func capturePhoto() {
+        cameraState = .processing
+        HapticManager.impact(.medium)
+
+        // Determine orientation from accelerometer (reliable even in portrait-locked apps)
+        let orientation = detectOrientation()
+
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+
+            // Adjust video rotation based on physical device orientation
+            if let connection = self.videoOutput.connection(with: .video) {
+                let angle: CGFloat
+                switch orientation {
+                case .landscapeLeft:  angle = 0
+                case .landscapeRight: angle = 180
+                default:              angle = 90  // portrait
+                }
+                if connection.isVideoRotationAngleSupported(angle) {
+                    connection.videoRotationAngle = angle
+                }
+            }
+
+            // Skip 2 frames to ensure rotation is applied, then capture
+            self._lock.withLock {
+                self._skipFrames = 5
+                self._captureRequested = true
+            }
+        }
+    }
+
+    func retake() {
+        capturedImage = nil
+        detectedValues = []
+        cameraState = .preview
+
+        // Reset rotation to portrait for preview
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            if let connection = self.videoOutput.connection(with: .video),
+               connection.isVideoRotationAngleSupported(90) {
+                connection.videoRotationAngle = 90
+            }
+        }
+    }
 
     func toggleTorch() {
         guard let device = AVCaptureDevice.default(for: .video),
-              device.hasTorch else {
-            Logger.camera.warning("Torch not available")
-            return
-        }
-
+              device.hasTorch else { return }
         do {
             try device.lockForConfiguration()
             let newMode: AVCaptureDevice.TorchMode = torchOn ? .off : .on
             if device.isTorchModeSupported(newMode) {
                 device.torchMode = newMode
                 torchOn = !torchOn
-                Logger.camera.debug("Torch toggled: \(self.torchOn ? "on" : "off")")
             }
             device.unlockForConfiguration()
         } catch {
             Logger.camera.error("Failed to toggle torch: \(error.localizedDescription)")
+        }
+    }
+
+    // MARK: - Orientation Detection
+
+    /// Detect device orientation from accelerometer data (works in portrait-locked apps)
+    private func detectOrientation() -> UIDeviceOrientation {
+        guard let data = motionManager.accelerometerData else {
+            return .portrait
+        }
+        let x = data.acceleration.x
+        let y = data.acceleration.y
+
+        // Determine orientation from gravity vector
+        if abs(x) > abs(y) {
+            // Landscape: x dominant
+            return x > 0 ? .landscapeRight : .landscapeLeft
+        } else {
+            // Portrait: y dominant
+            return y > 0 ? .portraitUpsideDown : .portrait
         }
     }
 
@@ -143,10 +200,8 @@ final class CameraViewModel: NSObject {
         captureSession.beginConfiguration()
         captureSession.sessionPreset = .high
 
-        // Input
         guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
               let input = try? AVCaptureDeviceInput(device: device) else {
-            Logger.camera.error("Failed to create camera input")
             captureSession.commitConfiguration()
             return
         }
@@ -155,21 +210,16 @@ final class CameraViewModel: NSObject {
             captureSession.addInput(input)
         }
 
-        // Configure autofocus
         do {
             try device.lockForConfiguration()
             if device.isFocusModeSupported(.continuousAutoFocus) {
                 device.focusMode = .continuousAutoFocus
-            }
-            if device.isAutoFocusRangeRestrictionSupported {
-                device.autoFocusRangeRestriction = .near
             }
             device.unlockForConfiguration()
         } catch {
             Logger.camera.warning("Could not configure autofocus: \(error.localizedDescription)")
         }
 
-        // Output
         videoOutput.setSampleBufferDelegate(self, queue: processingQueue)
         videoOutput.alwaysDiscardsLateVideoFrames = true
 
@@ -177,60 +227,44 @@ final class CameraViewModel: NSObject {
             captureSession.addOutput(videoOutput)
         }
 
+        // Default rotation to portrait
+        if let connection = videoOutput.connection(with: .video),
+           connection.isVideoRotationAngleSupported(90) {
+            connection.videoRotationAngle = 90
+        }
+
         captureSession.commitConfiguration()
-        Logger.camera.info("Camera session configured")
     }
 
-    // MARK: - Frame Processing
+    // MARK: - Frame Capture & OCR
 
-    private nonisolated func processFrame(_ sampleBuffer: CMSampleBuffer) {
+    private nonisolated func processCapture(_ sampleBuffer: CMSampleBuffer) {
         guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
 
         let ciImage = CIImage(cvPixelBuffer: pixelBuffer)
         guard let cgImage = ciContext.createCGImage(ciImage, from: ciImage.extent) else { return }
 
-        Task { @MainActor [weak self] in
-            self?.isProcessing = true
-        }
+        let frameWidth = CGFloat(CVPixelBufferGetWidth(pixelBuffer))
+        let frameHeight = CGFloat(CVPixelBufferGetHeight(pixelBuffer))
 
         Task {
             do {
-                let results = try await ocrService.recognizeText(in: cgImage)
-                let values = ocrService.extractConvertibleValues(from: results)
+                let values = try await ocrService.extractValues(from: cgImage)
 
                 await MainActor.run { [weak self] in
                     guard let self else { return }
-                    self.isProcessing = false
-                    self.debouncedUpdateValues(values)
+                    self.videoFrameSize = CGSize(width: frameWidth, height: frameHeight)
+                    self.capturedImage = cgImage
+                    self.detectedValues = values
+                    self.cameraState = .results
                 }
             } catch {
-                Logger.camera.error("Frame processing error: \(error.localizedDescription)")
+                Logger.camera.error("OCR failed: \(error.localizedDescription)")
                 await MainActor.run { [weak self] in
-                    self?.isProcessing = false
+                    self?.cameraState = .preview
                 }
             }
         }
-    }
-
-    private func debouncedUpdateValues(_ values: [ExtractedValue]) {
-        debounceTask?.cancel()
-        // Update immediately if values detected; debounce empty results to avoid flickering
-        if !values.isEmpty {
-            recognizedValues = values
-            HapticManager.selection()
-        } else {
-            debounceTask = Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .milliseconds(300))
-                guard !Task.isCancelled else { return }
-                self?.recognizedValues = []
-            }
-        }
-    }
-
-    func selectValue(_ value: ExtractedValue) {
-        selectedValue = value
-        HapticManager.impact(.medium)
-        Logger.camera.info("Selected OCR value: \(value.rawText)")
     }
 }
 
@@ -242,11 +276,16 @@ extension CameraViewModel: AVCaptureVideoDataOutputSampleBufferDelegate {
         didOutput sampleBuffer: CMSampleBuffer,
         from connection: AVCaptureConnection
     ) {
-        let shouldProcess: Bool = _lock.withLock {
-            _frameCounter += 1
-            return _frameCounter % processEveryNthFrame == 0
+        let shouldCapture = _lock.withLock {
+            guard _captureRequested else { return false }
+            if _skipFrames > 0 {
+                _skipFrames -= 1
+                return false
+            }
+            _captureRequested = false
+            return true
         }
-        guard shouldProcess else { return }
-        processFrame(sampleBuffer)
+        guard shouldCapture else { return }
+        processCapture(sampleBuffer)
     }
 }

@@ -108,8 +108,14 @@
 "%lld items" = "%lld éléments";
 
 /* Appareil photo */
-"camera.pointHint" = "Pointez vers un prix ou un nombre";
+"camera.pointHint" = "Visez un prix et prenez la photo";
+"camera.scanHint" = "Touchez un nombre pour le sélectionner";
 "camera.detected %lld" = "%lld valeur(s) détectée(s) — touchez pour utiliser";
+"camera.capture" = "Capturer";
+"camera.analyzing" = "Analyse en cours...";
+"camera.noResults" = "Aucune devise trouvée. Réessayez.";
+"camera.tapToSelect %lld" = "%lld trouvé(s) — appuyez pour convertir";
+"camera.retake" = "Reprendre";
 "camera.access" = "Accès à l'appareil photo";
 "camera.accessDescription" = "Kanverta utilise l'appareil photo pour scanner les prix et nombres pour une conversion rapide.";
 "camera.allow" = "Autoriser l'appareil photo";

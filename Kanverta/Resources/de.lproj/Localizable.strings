@@ -108,8 +108,14 @@
 "%lld items" = "%lld Einträge";
 
 /* Kamera */
-"camera.pointHint" = "Auf einen Preis oder eine Zahl richten";
+"camera.pointHint" = "Auf einen Preis richten und auslösen";
+"camera.scanHint" = "Tippen Sie auf eine Zahl, um sie auszuwählen";
 "camera.detected %lld" = "%lld Wert(e) erkannt — tippen zum Verwenden";
+"camera.capture" = "Aufnehmen";
+"camera.analyzing" = "Wird analysiert...";
+"camera.noResults" = "Keine Währungswerte gefunden. Versuche es erneut.";
+"camera.tapToSelect %lld" = "%lld gefunden — tippen zum Umrechnen";
+"camera.retake" = "Wiederholen";
 "camera.access" = "Kamerazugriff";
 "camera.accessDescription" = "Kanverta nutzt die Kamera zum Scannen von Preisen und Zahlen für eine schnelle Umrechnung.";
 "camera.allow" = "Kamera erlauben";

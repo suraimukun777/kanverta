@@ -108,8 +108,14 @@
 "%lld items" = "%lld 条";
 
 /* 相机 */
-"camera.pointHint" = "将相机对准价格或数字";
+"camera.pointHint" = "将相机对准价格并拍照";
+"camera.scanHint" = "点击数字以选择";
 "camera.detected %lld" = "检测到 %lld 个值 — 点击使用";
+"camera.capture" = "拍照";
+"camera.analyzing" = "分析中...";
+"camera.noResults" = "未找到货币值，请重试。";
+"camera.tapToSelect %lld" = "检测到 %lld 个 — 点击选择转换";
+"camera.retake" = "重拍";
 "camera.access" = "相机权限";
 "camera.accessDescription" = "Kanverta 使用相机扫描价格和数字以快速换算。";
 "camera.allow" = "允许相机";

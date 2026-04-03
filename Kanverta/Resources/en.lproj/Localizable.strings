@@ -108,8 +108,14 @@
 "%lld items" = "%lld items";
 
 /* Camera */
-"camera.pointHint" = "Point at a price or number";
+"camera.pointHint" = "Point at a price and tap the shutter";
+"camera.scanHint" = "Tap a number to select it";
 "camera.detected %lld" = "%lld value(s) detected — tap to use";
+"camera.capture" = "Capture";
+"camera.analyzing" = "Analyzing...";
+"camera.noResults" = "No currency values found. Try again.";
+"camera.tapToSelect %lld" = "%lld found — tap a value to convert";
+"camera.retake" = "Retake";
 "camera.access" = "Camera Access";
 "camera.accessDescription" = "Kanverta uses the camera to scan prices and numbers for quick conversion.";
 "camera.allow" = "Allow Camera";
