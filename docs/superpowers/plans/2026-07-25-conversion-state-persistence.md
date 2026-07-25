@@ -20,7 +20,7 @@
 - **定数**: マジック文字列は `SharedConstants` / `AppConstants` に集約。ハードコード禁止
 - **@MainActor**: `ConvertViewModel` と `LocationService` は `@MainActor`。冗長な `MainActor.run` は書かない
 - **ファイル追加後は必ず `xcodegen generate`** を実行する。XcodeGen がソースを走査するため、実行しないと新規ファイルがターゲットに含まれない
-- **既存テスト387件を壊さないこと**
+- **⚠️ 合格基準に注意**: このリポジトリの既存スイートは**もともと赤**である。実測ベースラインは **387件中39件が失敗**（`OCRServiceTests` / `OCRServiceExtendedTests` / `CurrencyServiceStaticTests` の3スイート。4/3 の DataScanner 移行にテストが追随していないため。別途対応予定）。したがって `** TEST FAILED **` の表示自体は想定内であり、**判定は「失敗が39件を超えていないか」「失敗スイートがこの3つ以外に増えていないか」で行う**。「0件失敗」を目指して既存テストを触ってはいけない。
 
 ### 共通コマンド
 
