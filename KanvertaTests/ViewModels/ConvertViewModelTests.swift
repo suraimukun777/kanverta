@@ -968,4 +968,33 @@ final class ConvertViewModelTests: XCTestCase {
         XCTAssertEqual(sut.suggestedCurrency, "GBP")
         XCTAssertEqual(sut.suggestedCountryCode, "GB")
     }
+
+    // MARK: - Swap clears the whole rate-line state
+
+    /// `lastUpdated` / `isOffline` describe the fetch that produced `rate`,
+    /// and ConvertScreen renders them independently. Clearing only `rate`
+    /// would leave "updated N minutes ago" floating where the rate line was.
+    func testSwapWithoutOptimisticValueClearsRateLineStateTogether() async {
+        let store = InMemoryConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+        )
+        let mock = MockCurrencyService(
+            rates: ["JPY": 150.0],
+            isOffline: true,
+            lastUpdated: Date()
+        )
+        let sut = ConvertViewModel(service: mock, stateStore: store)
+
+        await sut.fetchInitialRate()
+        XCTAssertEqual(sut.rate, 150.0)
+        XCTAssertNotNil(sut.lastUpdated)
+
+        // No input, so there is nothing to invert and the optimistic
+        // branch is skipped.
+        sut.swapCurrencies()
+
+        XCTAssertNil(sut.rate)
+        XCTAssertNil(sut.lastUpdated, "レートを消したなら更新時刻も残してはいけない")
+        XCTAssertFalse(sut.isOffline, "レートを消したならオフライン表示も残してはいけない")
+    }
 }

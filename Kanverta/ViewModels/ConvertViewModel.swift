@@ -402,7 +402,14 @@ final class ConvertViewModel {
             rate = 1.0 / prevRate
             convertedAmount = prevInput
         } else {
+            // `lastUpdated` and `isOffline` describe the fetch that produced
+            // `rate`, and ConvertScreen renders them independently of it.
+            // Clearing only `rate` would leave "updated N minutes ago" — or
+            // the offline banner — floating where the rate line used to be,
+            // describing a value no longer on screen.
             rate = nil
+            lastUpdated = nil
+            isOffline = false
         }
 
         isBatchUpdate = false
