@@ -104,30 +104,97 @@ final class ConvertViewModelTests: XCTestCase {
     }
 
     // MARK: - Empty / invalid input conversion
+    //
+    // Under the new contract (A1/I1), an early-return from `convert()` no
+    // longer wipes `rate` to nil — it still shows the current pair's rate,
+    // only `convertedAmount` is cleared. These three tests construct their
+    // own `ConvertViewModel` with `MockCurrencyService` (never the shared
+    // `vm`, which resolves a real `CurrencyService`) so they exercise the
+    // new behavior without any network access.
 
     func testConvertWithEmptyInput() async {
-        vm.inputAmount = ""
-        await vm.convert()
+        let sut = ConvertViewModel(
+            service: MockCurrencyService(rates: ["JPY": 150.0]),
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            )
+        )
+        sut.inputAmount = ""
+        await sut.convert()
 
-        XCTAssertNil(vm.convertedAmount)
-        XCTAssertNil(vm.rate)
-        XCTAssertFalse(vm.isLoading)
+        XCTAssertNil(sut.convertedAmount)
+        XCTAssertEqual(sut.rate, 150.0, "空入力でも現在のペアのレートは消えず表示され続ける")
+        XCTAssertFalse(sut.isLoading)
     }
 
     func testConvertWithZeroAmount() async {
-        vm.inputAmount = "0"
-        await vm.convert()
+        let sut = ConvertViewModel(
+            service: MockCurrencyService(rates: ["JPY": 150.0]),
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            )
+        )
+        sut.inputAmount = "0"
+        await sut.convert()
 
-        XCTAssertNil(vm.convertedAmount)
-        XCTAssertNil(vm.rate)
+        XCTAssertNil(sut.convertedAmount)
+        XCTAssertEqual(sut.rate, 150.0, "0円でも現在のペアのレートは消えず表示され続ける")
     }
 
     func testConvertWithNegativeAmount() async {
-        vm.inputAmount = "-10"
-        await vm.convert()
+        let sut = ConvertViewModel(
+            service: MockCurrencyService(rates: ["JPY": 150.0]),
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            )
+        )
+        sut.inputAmount = "-10"
+        await sut.convert()
 
-        XCTAssertNil(vm.convertedAmount)
-        XCTAssertNil(vm.rate)
+        XCTAssertNil(sut.convertedAmount)
+        XCTAssertEqual(sut.rate, 150.0, "不正な入力でも現在のペアのレートは消えず表示され続ける")
+    }
+
+    // MARK: - A1 (I1): Changing currency with no amount keeps the rate visible
+
+    func testChangingCurrencyWithEmptyInputKeepsRateVisible() async throws {
+        let sut = ConvertViewModel(
+            service: MockCurrencyService(rates: ["EUR": 0.9, "GBP": 0.8]),
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "EUR")
+            )
+        )
+        await sut.fetchInitialRate()
+        XCTAssertEqual(sut.rate, 0.9)
+
+        sut.toCurrency = "GBP"
+        try await Task.sleep(for: .milliseconds(AppConstants.Timing.conversionDebounceMilliseconds * 2))
+
+        XCTAssertEqual(sut.rate, 0.8, "通貨を変えたらレート行は消えず新しいペアのレートになる")
+        XCTAssertNil(sut.convertedAmount)
+    }
+
+    /// The reported symptom: the GPS banner's "切り替える" (accept) button
+    /// leads straight into this path — accepting a suggestion with no
+    /// amount typed must not blank the rate line.
+    func testAcceptingGPSSuggestionWithEmptyInputKeepsRateVisible() async throws {
+        let sut = ConvertViewModel(
+            service: MockCurrencyService(rates: ["JPY": 150.0, "EUR": 0.9]),
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            )
+        )
+        await sut.fetchInitialRate()
+        XCTAssertEqual(sut.rate, 150.0)
+
+        sut.evaluateGPSDetection(countryCode: "FR", currencyCode: "EUR")
+        sut.acceptSuggestion()
+        XCTAssertEqual(sut.toCurrency, "EUR")
+
+        try await Task.sleep(for: .milliseconds(AppConstants.Timing.conversionDebounceMilliseconds * 2))
+
+        XCTAssertEqual(sut.rate, 0.9, "GPS提案を受け入れたら新しいペアのレートが表示されるべき")
+        XCTAssertNil(sut.convertedAmount)
     }
 
     // MARK: - swapCurrencies
@@ -296,12 +363,67 @@ final class ConvertViewModelTests: XCTestCase {
         let store = InMemoryConversionStateStore()
         let fresh = ConvertViewModel(modelContainer: container, stateStore: store)
 
-        let region = Locale.current.region?.identifier ?? "US"
-        let home = Locale.currencyCode(forRegionCode: region)
-
-        XCTAssertEqual(fresh.toCurrency, home)
-        XCTAssertEqual(fresh.fromCurrency, home == "USD" ? "EUR" : "USD")
+        // Wiring check only: an empty store must reach the region-fallback
+        // path and produce *some* resolvable, non-identity pair. The
+        // fallback formula itself is verified directly and deterministically
+        // in testRegionFallbackForJapanIsUSDToJPY /
+        // testRegionFallbackForUnitedStatesIsEURToUSD below, which inject
+        // the region instead of depending on the simulator's locale (the
+        // old version of this test built its expectation with the exact
+        // same formula as the implementation, so it couldn't catch a wrong
+        // formula — only that *some* formula ran).
         XCTAssertNotEqual(fresh.fromCurrency, fresh.toCurrency)
+        XCTAssertNotNil(CurrencyService.currencyByCode[fresh.fromCurrency])
+        XCTAssertNotNil(CurrencyService.currencyByCode[fresh.toCurrency])
+    }
+
+    // MARK: - A5 (M2): Region fallback is a pure, directly-testable function
+
+    /// Deviation from the plan: the plan asked for an *instance* method
+    /// taking `region` with a default argument of
+    /// `Locale.current.region?.identifier ?? "US"`. Implemented instead as
+    /// a `static` pure function (`ConvertViewModel.regionFallbackPair`)
+    /// with no default — `restoreCurrencyPair()` passes
+    /// `Locale.current.region?.identifier ?? "US"` explicitly at the call
+    /// site. Same testability goal (region is injectable, no `self`/state
+    /// needed), but avoids a method that reads global state unless you
+    /// remember to pass an argument.
+    func testRegionFallbackForJapanIsUSDToJPY() {
+        let pair = ConvertViewModel.regionFallbackPair(region: "JP")
+        XCTAssertEqual(pair, CurrencyPair(from: "USD", to: "JPY"))
+    }
+
+    func testRegionFallbackForUnitedStatesIsEURToUSD() {
+        let pair = ConvertViewModel.regionFallbackPair(region: "US")
+        XCTAssertEqual(pair, CurrencyPair(from: "EUR", to: "USD"))
+    }
+
+    // MARK: - A3 (M9): Restoring an unresolvable pair falls back to region default
+
+    func testRestoringUnknownCurrencyCodeFallsBackToRegionDefault() {
+        let store = InMemoryConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "USD", to: "XXX")
+        )
+        let sut = ConvertViewModel(modelContainer: container, stateStore: store)
+
+        let region = Locale.current.region?.identifier ?? "US"
+        let expected = ConvertViewModel.regionFallbackPair(region: region)
+
+        XCTAssertEqual(sut.fromCurrency, expected.from)
+        XCTAssertEqual(sut.toCurrency, expected.to, "解決できない通貨コードを復元しようとしたら地域由来の既定に戻るべき")
+    }
+
+    func testRestoringPairWithUnknownFromCurrencyFallsBackToRegionDefault() {
+        let store = InMemoryConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "XXX", to: "JPY")
+        )
+        let sut = ConvertViewModel(modelContainer: container, stateStore: store)
+
+        let region = Locale.current.region?.identifier ?? "US"
+        let expected = ConvertViewModel.regionFallbackPair(region: region)
+
+        XCTAssertEqual(sut.fromCurrency, expected.from)
+        XCTAssertEqual(sut.toCurrency, expected.to)
     }
 
     func testRestorationDoesNotClearSavedPair() {
@@ -322,12 +444,20 @@ final class ConvertViewModelTests: XCTestCase {
     /// task ran ~300ms later with `inputAmount == ""`, hit the early-return
     /// guard in `convert()`, and wiped the `rate` that `fetchInitialRate()`
     /// had just fetched — silently blanking `rateDescription` in the UI.
+    ///
+    /// Since A1 (I1), an early-return from `convert()` no longer wipes
+    /// `rate` — it re-fetches it instead. That means a stray restoration
+    /// task would now silently pass this test by re-fetching the same rate,
+    /// even if the `isBatchUpdate` suppression that's actually under test
+    /// regressed. The `fetchLatestRatesCallCount == 1` assertion below
+    /// closes that hole: it fails if a second (stray) fetch happens.
     func testRestorationDoesNotWipeInitialRate() async throws {
         let store = InMemoryConversionStateStore(
             lastCurrencyPair: CurrencyPair(from: "EUR", to: "GBP")
         )
+        let mock = MockCurrencyService(rates: ["GBP": 0.85])
         let sut = ConvertViewModel(
-            service: MockCurrencyService(rates: ["GBP": 0.85]),
+            service: mock,
             stateStore: store
         )
 
@@ -340,6 +470,7 @@ final class ConvertViewModelTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(debounceMs * 2))
 
         XCTAssertEqual(sut.rate, 0.85, "復元時に予約された変換タスクが取得済みレートを消してはいけない")
+        XCTAssertEqual(mock.fetchLatestRatesCallCount, 1, "復元時に予約された変換タスクが余分なフェッチを起こしてはいけない")
     }
 
     // MARK: - State Persistence
@@ -404,6 +535,61 @@ final class ConvertViewModelTests: XCTestCase {
         sut.inputAmount = "1234"
 
         XCTAssertTrue(store.writtenPairs.isEmpty, "金額の変更でペアを書き直す必要はない")
+    }
+
+    // MARK: - A2 (I2): In-flight conversions must not read stale live state
+    //
+    // `convert()` captures `fromCurrency`/`toCurrency` when it calls
+    // `service.convert(...)`, then awaits. If the user changes the pair
+    // while that await is in flight, the *result* still belongs to the
+    // pair it was requested for — but `autoSaveToHistory` /
+    // `WidgetDataService.saveConversion` used to re-read the (by-then
+    // changed) instance properties `fromCurrency`/`toCurrency`, mislabeling
+    // the recorded history entry with the new pair instead of the one that
+    // was actually converted.
+
+    func testInFlightConversionRecordsHistoryUnderRequestedPairNotChangedPair() async throws {
+        // Only USD→JPY resolves. If the stray conversion scheduled by the
+        // `toCurrency` mutation below (USD→GBP) reaches `convert()` before
+        // this assertion runs, it throws (no rate for GBP) and writes no
+        // history — so the count/labeling assertions are timing-independent
+        // rather than racing against the debounce window.
+        let mock = MockCurrencyService(rates: ["JPY": 150.0], convertDelayNanoseconds: 150_000_000)
+        let store = InMemoryConversionStateStore(lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY"))
+        let sut = ConvertViewModel(service: mock, stateStore: store)
+        sut.modelContext = container.mainContext
+        sut.inputAmount = "100"
+
+        // Call convert() directly (not through scheduleConversion) so this
+        // task's lifetime is controlled by us, not by the debounce/cancel
+        // machinery — isolates the "use the result's own currency codes"
+        // fix from the separate Task-cancellation fix below.
+        let convertTask = Task { await sut.convert() }
+        try await Task.sleep(for: .milliseconds(30))
+        sut.toCurrency = "GBP" // user changes the pair while USD→JPY is in flight
+
+        await convertTask.value
+
+        let entries = try container.mainContext.fetch(FetchDescriptor<ConversionHistory>())
+        XCTAssertEqual(entries.count, 1)
+        XCTAssertEqual(entries.first?.fromUnitSymbol, "USD")
+        XCTAssertEqual(entries.first?.toUnitSymbol, "JPY", "await中の通貨変更が、実際にリクエストしたペアのラベルを書き換えてはいけない")
+    }
+
+    func testCancelledConversionDoesNotOverwriteState() async throws {
+        let mock = MockCurrencyService(rates: ["JPY": 150.0], convertDelayNanoseconds: 50_000_000)
+        let store = InMemoryConversionStateStore(lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY"))
+        let sut = ConvertViewModel(service: mock, stateStore: store)
+        sut.inputAmount = "100"
+
+        let convertTask = Task { await sut.convert() }
+        try await Task.sleep(for: .milliseconds(10))
+        convertTask.cancel()
+        try await Task.sleep(for: .milliseconds(100)) // let the delayed mock result resolve
+
+        XCTAssertNil(sut.convertedAmount, "キャンセル後に届いた結果で状態を書き換えてはいけない")
+        XCTAssertNil(sut.rate)
+        XCTAssertEqual(mock.convertCallCount, 1, "想定外の2回目の変換が先に完了したのではなく、意図した1回がキャンセルされたことを確認する")
     }
 
     // MARK: - GPS Suggestion

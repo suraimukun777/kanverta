@@ -93,7 +93,8 @@ final class ConvertViewModel {
         restoreCurrencyPair()
     }
 
-    /// Restores the last-used pair, or derives a sensible default on first launch.
+    /// Restores the last-used pair, or derives a sensible default on first
+    /// launch or when the saved pair no longer resolves.
     ///
     /// This runs after `service`/`stateStore` are assigned, i.e. after
     /// `self` is fully initialized, so the `fromCurrency` / `toCurrency`
@@ -106,17 +107,35 @@ final class ConvertViewModel {
         isBatchUpdate = true
         defer { isBatchUpdate = false }
 
-        if let pair = stateStore.lastCurrencyPair {
+        // A3 (M9): don't trust the stored pair blindly. If either code was
+        // later removed from CurrencyData.json, restoring it would strand
+        // the user on an unresolvable pair every launch with no way out.
+        if let pair = stateStore.lastCurrencyPair,
+           CurrencyService.currencyByCode[pair.from] != nil,
+           CurrencyService.currencyByCode[pair.to] != nil {
             fromCurrency = pair.from
             toCurrency = pair.to
             return
         }
 
-        // First launch: convert a foreign currency into the device's home currency.
+        // First launch, or a stored pair that no longer resolves: convert a
+        // foreign currency into the device's home currency.
         let region = Locale.current.region?.identifier ?? "US"
+        let fallback = Self.regionFallbackPair(region: region)
+        fromCurrency = fallback.from
+        toCurrency = fallback.to
+    }
+
+    /// Derives a first-launch/fallback currency pair from a region code.
+    ///
+    /// Takes `region` explicitly rather than reading `Locale.current`
+    /// inline (A5/M2) so tests can verify both branches — home currency
+    /// JPY, home currency USD — deterministically, without depending on
+    /// the simulator's locale.
+    static func regionFallbackPair(region: String) -> CurrencyPair {
         let home = Locale.currencyCode(forRegionCode: region)
-        toCurrency = home
-        fromCurrency = (home == "USD") ? "EUR" : "USD"
+        let from = (home == "USD") ? "EUR" : "USD"
+        return CurrencyPair(from: from, to: home)
     }
 
     // MARK: - Cached Formatters
@@ -161,27 +180,40 @@ final class ConvertViewModel {
         scheduleConversion()
     }
 
-    // MARK: - Initial Rate Fetch
+    // MARK: - Rate Fetch
 
-    /// Fetch the rate on launch without requiring user input.
-    func fetchInitialRate() async {
-        guard rate == nil else { return }
+    /// Fetches the rate for the current pair without requiring an input amount.
+    ///
+    /// Changing the pair with an empty amount must still show the new
+    /// pair's rate (A1/I1) — clearing it would blank the rate line until
+    /// the user types something. Called both on launch (via
+    /// `fetchInitialRate()`) and from `convert()`'s early-return when there
+    /// is no valid amount to actually convert.
+    func refreshRate() async {
         if fromCurrency == toCurrency {
             rate = 1.0
+            isLoading = false
             return
         }
         isLoading = true
+        defer { isLoading = false }
         do {
             let rates = try await service.fetchLatestRates(base: fromCurrency)
+            guard !Task.isCancelled else { return }
             if let r = rates[toCurrency], r.isFinite, r > 0 {
                 rate = r
                 isOffline = service.isOffline
                 lastUpdated = service.lastUpdated
             }
         } catch {
-            logger.error("Initial rate fetch failed: \(error.localizedDescription)")
+            logger.error("Rate refresh failed: \(error.localizedDescription)")
         }
-        isLoading = false
+    }
+
+    /// Fetches the rate on launch without requiring user input.
+    func fetchInitialRate() async {
+        guard rate == nil else { return }
+        await refreshRate()
     }
 
     // MARK: - Actions
@@ -189,9 +221,12 @@ final class ConvertViewModel {
     func convert() async {
         let text = inputAmount.trimmingCharacters(in: .whitespaces)
         guard let amount = Double(text), amount > 0 else {
+            // A1 (I1): no amount to convert, but the pair's rate should
+            // still be visible — refreshRate() fetches it instead of
+            // wiping it. Changing currencies with an empty amount (e.g.
+            // via the GPS suggestion banner) must not blank the rate line.
             convertedAmount = nil
-            rate = nil
-            isLoading = false
+            await refreshRate()
             return
         }
 
@@ -205,20 +240,30 @@ final class ConvertViewModel {
 
         isLoading = true
         errorMessage = nil
+        defer { isLoading = false }
 
         do {
             let previousRate = rate
             let result = try await service.convert(
                 amount: amount, from: fromCurrency, to: toCurrency
             )
+            // A2 (I2): if the user changed the pair while this await was in
+            // flight, `scheduleConversion()` cancelled the task this is
+            // running in. Bail out rather than let a stale result overwrite
+            // state for the pair the user is now looking at.
+            guard !Task.isCancelled else { return }
             convertedAmount = result.toAmount
             rate = result.rate
             isOffline = service.isOffline
             lastUpdated = service.lastUpdated
-            autoSaveToHistory(amount: amount)
+            // Use the result's own currency codes, not the (possibly
+            // already-changed) instance properties, so an in-flight pair
+            // change can never mislabel the recorded history/widget data
+            // with a pair that wasn't actually converted.
+            autoSaveToHistory(amount: amount, from: result.fromCurrency, to: result.toCurrency)
             WidgetDataService.saveConversion(
-                from: fromCurrency,
-                to: toCurrency,
+                from: result.fromCurrency,
+                to: result.toCurrency,
                 rate: result.rate,
                 previousRate: previousRate
             )
@@ -231,8 +276,6 @@ final class ConvertViewModel {
             errorMessage = error.localizedDescription
             convertedAmount = nil
         }
-
-        isLoading = false
     }
 
     func swapCurrencies() {
@@ -264,7 +307,7 @@ final class ConvertViewModel {
     func saveToHistory(context: ModelContext) {
         guard let amount = Double(inputAmount),
               let converted = convertedAmount else { return }
-        persistHistory(amount: amount, converted: converted, context: context)
+        persistHistory(amount: amount, converted: converted, from: fromCurrency, to: toCurrency, context: context)
     }
 
     // MARK: - GPS Currency Suggestion
@@ -318,32 +361,41 @@ final class ConvertViewModel {
 
     // MARK: - Private Helpers
 
-    private func autoSaveToHistory(amount: Double) {
+    private func autoSaveToHistory(amount: Double, from: String, to: String) {
         guard let context = modelContext,
               let converted = convertedAmount else { return }
 
         // Skip duplicate
-        if fromCurrency == lastSavedFrom &&
-           toCurrency == lastSavedTo &&
+        if from == lastSavedFrom &&
+           to == lastSavedTo &&
            amount == lastSavedAmount { return }
 
-        persistHistory(amount: amount, converted: converted, context: context)
-        lastSavedFrom = fromCurrency
-        lastSavedTo = toCurrency
+        persistHistory(amount: amount, converted: converted, from: from, to: to, context: context)
+        lastSavedFrom = from
+        lastSavedTo = to
         lastSavedAmount = amount
     }
 
     /// Persists the pair only once it is settled, never mid-update.
     private func persistCurrencyPair() {
-        guard fromCurrency != toCurrency else { return }
+        guard fromCurrency != toCurrency else {
+            // A4 (M4): a same-currency pair (e.g. USD→USD identity
+            // conversion) is a valid session state but not a useful "last
+            // pair" to restore on next launch —
+            // UserDefaultsConversionStateStore's getter already rejects
+            // equal pairs on read, so writing one here would just be
+            // silently discarded later. Log it rather than staying silent.
+            logger.debug("Not persisting same-currency pair: \(self.fromCurrency)")
+            return
+        }
         stateStore.lastCurrencyPair = CurrencyPair(from: fromCurrency, to: toCurrency)
     }
 
-    private func persistHistory(amount: Double, converted: Double, context: ModelContext) {
+    private func persistHistory(amount: Double, converted: Double, from: String, to: String, context: ModelContext) {
         let entry = ConversionHistory(
             categoryKey: "currency",
-            from: fromCurrency,
-            to: toCurrency,
+            from: from,
+            to: to,
             fromValue: amount,
             toValue: converted,
             exchangeRate: rate,
@@ -352,7 +404,7 @@ final class ConvertViewModel {
         do {
             context.insert(entry)
             try context.save()
-            logger.info("Saved: \(amount) \(self.fromCurrency) -> \(converted) \(self.toCurrency)")
+            logger.info("Saved: \(amount) \(from) -> \(converted) \(to)")
         } catch {
             logger.error("Failed to save history: \(error.localizedDescription)")
         }
