@@ -181,6 +181,8 @@ struct DetectedLocation: Equatable {
 
 **通貨・単位検出のテストは移植しない** — その機能は DataScanner が担っており、`parseNumber` には無い。移植するのは数値解析のケースのみ。
 
+**実施結果（`.superpowers/sdd/fix-group-c-report.md` に詳細）**: 移植中に `parseNumber` の既存バグを2件発見した。`"1,234,567"`（コンマ3グループ以上・小数点なし）と `"1.234.567"`（ドットのみのグループ化・小数点なし）が、期待値ではなく `nil` を返す。コンマのみ分岐の曖昧判定が「桁区切りグループは1個だけ」を前提にしているため。実機の DataScanner 経路では、100万以上・小数点なしの価格タップが無言で失敗する実害がある。挙動保存の制約により**未修正**。特性テスト（`testParseNumberKnownBug*`、`NumberFormattingHelperTests.swift`）で現状を記録済み。**次ラウンドで対応すること。**
+
 ### C2（M3）テスト名が実際より広い保証を匂わせる
 
 `testAmountChangeDoesNotTouchStoredPair` は `inputAmount =`（非バッチ経路）しか叩いていないが、名前は `batchUpdate(amount:)` も含むように読める。`batchUpdate(amount:)` 経路のケースを追加するか、名前を実態に合わせる。
@@ -196,6 +198,8 @@ struct DetectedLocation: Equatable {
 `docs/superpowers/specs/2026-07-25-conversion-state-persistence-design.md:85` は今も「Swift のプロパティオブザーバは `init` 内の代入では発火しない」と書いている。これは `init` 内の**直接代入**にのみ当てはまり、`init` から呼んだメソッド内の代入では発火する（実装中に反証済み、commit `4b81ee5`）。
 
 逸脱1・2と同じ形式で、逸脱3として仕様と計画の両方に追記する。
+
+**実施時に判明した齟齬**: 逸脱1（`CurrencyPair` 1キー化）は実は仕様には記録されていなかった — 計画（`2026-07-25-conversion-state-persistence.md:13`）にはブロッククォートで記録されているが、仕様 §5.1 は今も旧2キー方式のプロトコル定義（`lastFromCurrency` / `lastToCurrency`）のままで未更新。逸脱2（`fromCurrency` ガード）は仕様・計画の両方にある。逸脱3は、実際に両方にある逸脱2のスタイルに倣った。**仕様 §5.1 の未更新はスコープ外として今回は放置**、次に仕様を読む人向けの申し送り。
 
 ### C5（M8）実機デバッグ署名が未達であることを明記
 
