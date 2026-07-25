@@ -341,4 +341,68 @@ final class ConvertViewModelTests: XCTestCase {
 
         XCTAssertEqual(sut.rate, 0.85, "復元時に予約された変換タスクが取得済みレートを消してはいけない")
     }
+
+    // MARK: - State Persistence
+
+    func testPickerChangePersistsPair() {
+        let store = InMemoryConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+        )
+        let sut = ConvertViewModel(modelContainer: container, stateStore: store)
+
+        sut.toCurrency = "EUR"
+
+        XCTAssertEqual(store.lastCurrencyPair, CurrencyPair(from: "USD", to: "EUR"))
+    }
+
+    func testBatchUpdatePersistsPair() {
+        let store = InMemoryConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+        )
+        let sut = ConvertViewModel(modelContainer: container, stateStore: store)
+
+        sut.batchUpdate(from: "GBP", to: "CHF", amount: "10")
+
+        XCTAssertEqual(store.lastCurrencyPair, CurrencyPair(from: "GBP", to: "CHF"))
+    }
+
+    func testSwapPersistsReversedPair() {
+        let store = InMemoryConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+        )
+        let sut = ConvertViewModel(modelContainer: container, stateStore: store)
+
+        sut.swapCurrencies()
+
+        XCTAssertEqual(store.lastCurrencyPair, CurrencyPair(from: "JPY", to: "USD"))
+    }
+
+    func testSwapPersistsExactlyOnce() {
+        // The ordering property: persisting at the end of the batch produces
+        // one write. Persisting inside both didSet observers would produce two,
+        // the first of which is the intermediate state.
+        let store = RecordingConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+        )
+        let sut = ConvertViewModel(modelContainer: container, stateStore: store)
+
+        sut.swapCurrencies()
+
+        XCTAssertEqual(store.writtenPairs.count, 1, "書き込みは1回であるべき: \(store.writtenPairs)")
+        XCTAssertFalse(
+            store.writtenPairs.contains { $0.from == $0.to },
+            "同一通貨ペアが保存された: \(store.writtenPairs)"
+        )
+    }
+
+    func testAmountChangeDoesNotTouchStoredPair() {
+        let store = RecordingConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+        )
+        let sut = ConvertViewModel(modelContainer: container, stateStore: store)
+
+        sut.inputAmount = "1234"
+
+        XCTAssertTrue(store.writtenPairs.isEmpty, "金額の変更でペアを書き直す必要はない")
+    }
 }

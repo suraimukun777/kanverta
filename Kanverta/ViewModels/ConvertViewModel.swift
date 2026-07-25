@@ -17,12 +17,14 @@ final class ConvertViewModel {
     var fromCurrency: String = "USD" {
         didSet {
             guard !isBatchUpdate, fromCurrency != oldValue else { return }
+            persistCurrencyPair()
             scheduleConversion()
         }
     }
     var toCurrency: String = "JPY" {
         didSet {
             guard !isBatchUpdate, toCurrency != oldValue else { return }
+            persistCurrencyPair()
             scheduleConversion()
         }
     }
@@ -151,6 +153,7 @@ final class ConvertViewModel {
         if let to { toCurrency = to }
         if let amount { inputAmount = amount }
         isBatchUpdate = false
+        persistCurrencyPair()
         scheduleConversion()
     }
 
@@ -250,6 +253,7 @@ final class ConvertViewModel {
         }
 
         isBatchUpdate = false
+        persistCurrencyPair()
         scheduleConversion()
     }
 
@@ -307,6 +311,12 @@ final class ConvertViewModel {
         lastSavedFrom = fromCurrency
         lastSavedTo = toCurrency
         lastSavedAmount = amount
+    }
+
+    /// Persists the pair only once it is settled, never mid-update.
+    private func persistCurrencyPair() {
+        guard fromCurrency != toCurrency else { return }
+        stateStore.lastCurrencyPair = CurrencyPair(from: fromCurrency, to: toCurrency)
     }
 
     private func persistHistory(amount: Double, converted: Double, context: ModelContext) {
