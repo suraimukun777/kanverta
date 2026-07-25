@@ -335,4 +335,19 @@ final class NumberFormattingHelperTests: XCTestCase {
         // U+2007 FIGURE SPACE
         XCTAssertEqual(NumberFormattingHelper.parseNumber("1\u{2007}234\u{2007}567"), 1234567)
     }
+
+    // MARK: - Newlines are not joined
+
+    /// A multi-line transcript is not a single number. Joining its lines would
+    /// turn an ambiguous blob into a confidently wrong value, so the parse must
+    /// fail and leave the camera tap a no-op.
+    func testParseNumberRejectsInteriorNewline() {
+        XCTAssertNil(NumberFormattingHelper.parseNumber("1,234\n56"))
+        XCTAssertNil(NumberFormattingHelper.parseNumber("1234\n5678"))
+    }
+
+    /// Leading and trailing newlines carry no such ambiguity.
+    func testParseNumberToleratesSurroundingNewlines() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("\n1234\n"), 1234)
+    }
 }

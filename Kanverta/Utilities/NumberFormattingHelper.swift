@@ -94,10 +94,23 @@ enum NumberFormattingHelper {
     /// Originally extracted from `CameraFullScreenView.parseNumber` (was a
     /// `private func` on the view, so it could not be unit tested).
     static func parseNumber(_ string: String) -> Double? {
-        // Strip all non-numeric characters except digits, commas, dots, spaces
+        // Strip all non-numeric characters except digits, commas, dots, spaces.
+        //
+        // Space-like separators are removed regardless of which Unicode space
+        // they are: French and other locales group thousands with U+00A0 or
+        // U+202F, not the ASCII space.
+        //
+        // Newlines are deliberately kept so they survive into `Double(_:)` and
+        // make it fail. A multi-line transcript is not a single number, and
+        // joining its lines would turn an ambiguous blob into a confidently
+        // wrong value — "1,234\n56" would read as 1.23456. Returning nil makes
+        // the tap a no-op instead, which is the safer failure.
+        // Surrounding newlines carry no such ambiguity, so they are trimmed first.
         let cleaned = string.replacingOccurrences(
             of: #"[^\d,.\s]"#, with: "", options: .regularExpression
-        ).filter { !$0.isWhitespace }
+        )
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .filter { !$0.isWhitespace || $0.isNewline }
         guard !cleaned.isEmpty, cleaned.contains(where: { $0.isNumber }) else { return nil }
 
         let commaCount = cleaned.filter { $0 == "," }.count
