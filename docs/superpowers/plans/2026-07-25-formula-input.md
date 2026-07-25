@@ -736,34 +736,46 @@ private func isValidInput(_ text: String) -> Bool {
         XCTAssertEqual(vm.formulaExpression, "12×3")
     }
 
+    /// `convert()` を呼ぶテストは MockCurrencyService を注入すること。
+    /// setUp の共有 `vm` は DIContainer 経由で実 CurrencyService を解決するため、
+    /// ネットワークに出て遅く不安定になる。とくに未完成の式は resolveAmount が
+    /// nil を返して early return し、そこから refreshRate() が走る。オフライン
+    /// では refreshRate() の catch が errorMessage を立てるので、
+    /// 「入力途中はエラーではない」の検証が実 サービスでは成立しない。
+    private func makeFormulaViewModel() -> ConvertViewModel {
+        ConvertViewModel(
+            service: MockCurrencyService(rates: ["JPY": 150.0]),
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            )
+        )
+    }
+
     func testFormulaProducesSubtotal() async {
-        vm.inputAmount = "120+35+48"
-        await vm.convert()
-        XCTAssertEqual(vm.formulaSubtotal ?? 0, 203, accuracy: 0.001)
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "120+35+48"
+        await sut.convert()
+        XCTAssertEqual(sut.formulaSubtotal ?? 0, 203, accuracy: 0.001)
     }
 
     func testUnfinishedFormulaProducesNoSubtotalAndNoError() async {
-        vm.inputAmount = "120+"
-        await vm.convert()
-        XCTAssertNil(vm.formulaSubtotal)
-        XCTAssertNil(vm.errorMessage, "入力途中はエラーではない")
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "120+"
+        await sut.convert()
+        XCTAssertNil(sut.formulaSubtotal)
+        XCTAssertNil(sut.errorMessage, "入力途中はエラーではない")
     }
 
     func testDivisionByZeroSetsErrorMessage() async {
-        vm.inputAmount = "120/0"
-        await vm.convert()
-        XCTAssertNil(vm.formulaSubtotal)
-        XCTAssertNotNil(vm.errorMessage, "ゼロ除算はキーパッドで防げないのでエラーを出す")
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "120/0"
+        await sut.convert()
+        XCTAssertNil(sut.formulaSubtotal)
+        XCTAssertNotNil(sut.errorMessage, "ゼロ除算はキーパッドで防げないのでエラーを出す")
     }
 
     func testSubtotalFeedsTheConversion() async {
-        let store = InMemoryConversionStateStore(
-            lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
-        )
-        let sut = ConvertViewModel(
-            service: MockCurrencyService(rates: ["JPY": 150.0]),
-            stateStore: store
-        )
+        let sut = makeFormulaViewModel()
         sut.inputAmount = "2+3"
         await sut.convert()
 
@@ -773,13 +785,7 @@ private func isValidInput(_ text: String) -> Bool {
 
     /// 履歴に残るのは式ではなく評価後の値。仕様 5.6。
     func testHistoryRecordsTheEvaluatedValueNotTheExpression() async throws {
-        let store = InMemoryConversionStateStore(
-            lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
-        )
-        let sut = ConvertViewModel(
-            service: MockCurrencyService(rates: ["JPY": 150.0]),
-            stateStore: store
-        )
+        let sut = makeFormulaViewModel()
         sut.modelContext = container.mainContext
         sut.inputAmount = "2+3"
         await sut.convert()
