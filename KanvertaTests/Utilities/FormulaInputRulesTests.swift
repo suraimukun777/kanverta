@@ -42,9 +42,22 @@ final class FormulaInputRulesTests: XCTestCase {
         XCTAssertEqual(FormulaInputRules.apply(.op(.multiply), to: "120+"), "120*")
     }
 
-    /// "1." のまま演算子を打たれたら 0 を補って式を壊さない。
-    func testOperatorAfterTrailingDecimalCompletesNumber() {
-        XCTAssertEqual(FormulaInputRules.apply(.op(.add), to: "1."), "1.0+")
+    /// "1." のまま演算子を打たれたら、末尾の "." を0で埋めて "1.0+" にしていた
+    /// (旧実装)。だがこれは数値としては "1." と同じものに1文字を無条件で
+    /// 追加する操作で、単一金額の15文字上限をちょうど跨ぐ瞬間にセグメントを
+    /// 実質1文字広げてしまう。広がった直後にバックスペースで演算子だけを
+    /// 消すと、15文字上限より長い単一金額が残り isValidExpression に拒否され、
+    /// しかもそれ以上バックスペースを押しても同じ文字列に戻り続けて
+    /// 抜け出せなくなる（詳細は下記 "契約の完全化" セクションのテスト参照）。
+    /// "." を0で埋めるのではなく落とすことで、"1." と "1" が同じ数値である
+    /// ことをそのまま活かし、文字列は広がらず縮む。見た目としても自然になる。
+    func testOperatorAfterTrailingDecimalDropsDotInsteadOfPaddingZero() {
+        XCTAssertEqual(FormulaInputRules.apply(.op(.add), to: "1."), "1+")
+    }
+
+    /// 先頭の "0." (空欄に小数点を打った結果) でも同様に "." を落とす。
+    func testOperatorAfterLeadingZeroDecimalDropsDot() {
+        XCTAssertEqual(FormulaInputRules.apply(.op(.add), to: "0."), "0+")
     }
 
     // MARK: - 削除
@@ -195,6 +208,90 @@ final class FormulaInputRulesTests: XCTestCase {
     /// 歯止め。
     func testNormalExpressionWithDecimalsIsStillValid() {
         XCTAssertTrue(FormulaInputRules.isValidExpression("120.50+35.25+48.75"))
+    }
+
+    // MARK: - 末尾小数点の扱いと契約の完全化
+
+    /// レビュアーが辿った17打鍵の再現: 14桁 (15文字上限の1つ手前) + "." で
+    /// ちょうど15文字上限に到達 → "+" で式モード(500文字上限)に切り替わり
+    /// セグメントが実質16文字相当に広がる (旧実装の "1.0+" 方式) → バック
+    /// スペースで "+" だけを消すと16文字の単一金額が残り、単一金額の15文字
+    /// 上限に照らして無効になる、という罠を固定する。
+    func testBackspaceAfterOperatorAtPlainLimitBoundaryStaysValid() {
+        var text = ""
+        for digit in "12345678901234" {
+            text = FormulaInputRules.apply(.digit(String(digit)), to: text)
+        }
+        text = FormulaInputRules.apply(.decimal, to: text)
+        text = FormulaInputRules.apply(.op(.add), to: text)
+        text = FormulaInputRules.apply(.backspace, to: text)
+
+        XCTAssertTrue(FormulaInputRules.isValidExpression(text))
+    }
+
+    /// 上と同じシーケンスを1手ごとに検証する。数字・小数点・演算子の適用は
+    /// applyIfValid が無効な候補を弾いて元の文字列を返す仕組みそのものにより
+    /// 構造的に無効化できない。この性質が実際に効くのは最後のバックスペース
+    /// だけ — バックスペースだけが無条件 (isValidExpression を経由しない) な
+    /// ので、契約が本当に試されるのはそこ一手のみである。
+    func testEachStepOfBoundaryCrossingSequenceStaysValid() {
+        var keys: [NumberKey] = "12345678901234".map { .digit(String($0)) }
+        keys.append(.decimal)
+        keys.append(.op(.add))
+        keys.append(.backspace)
+
+        var text = ""
+        for key in keys {
+            text = FormulaInputRules.apply(key, to: text)
+            XCTAssertTrue(FormulaInputRules.isValidExpression(text), "invalid after applying \(key): \"\(text)\"")
+        }
+    }
+
+    /// レビュアーが辿ったのは1事例に過ぎない。キーパッドで到達しうる
+    /// 「演算子なしの単一金額」の形 — 桁数と小数点の位置の組み合わせ全体
+    /// (15文字上限のもとで約130通り。実際の数字は妥当性判定に無関係なので
+    /// "1" に畳んで生成する) — に対して、演算子キーを打ってからバック
+    /// スペースを打っても常に有効であることを網羅的に確認する。同じクラスの
+    /// 罠が他に残っていないことの歯止め。
+    func testBackspaceAfterAnyOperatorFromAnyPlainModeStringStaysValid() {
+        for s in allPlainModeShapes() {
+            for op in Operator.allCases {
+                let afterOperator = FormulaInputRules.apply(.op(op), to: s)
+                let afterBackspace = FormulaInputRules.apply(.backspace, to: afterOperator)
+                XCTAssertTrue(
+                    FormulaInputRules.isValidExpression(afterBackspace),
+                    "op=\(op) s=\"\(s)\" afterOperator=\"\(afterOperator)\" afterBackspace=\"\(afterBackspace)\""
+                )
+            }
+        }
+    }
+
+    /// "." を追加ではなく落とす修正が安全であることの確認: "演算子+." という
+    /// 形 (キーパッド経由では作れないが、OCR等の外部由来の文字列として来る
+    /// 可能性がある形。isValidExpression 自体はこれを妥当と判定する) に演算子
+    /// を打つと、"." を落として演算子を追記した結果は演算子が連続してしまい
+    /// (isValidExpression が拒否)、applyIfValid が候補を弾いて元の文字列の
+    /// ままになる。文字列が壊れないことを固定する。
+    func testOperatorAfterOperatorThenDotIsRejectedNotCorrupted() {
+        XCTAssertEqual(FormulaInputRules.apply(.op(.add), to: "1+."), "1+.")
+    }
+
+    /// 演算子なしの単一金額として有効な形を全列挙する: 桁数0〜15、小数点は
+    /// 無し、またはその中の1箇所。実際の数字は判定に使われないため "1" で
+    /// 代表させる。約136通り。
+    private func allPlainModeShapes() -> [String] {
+        let maxLen = AppConstants.Limits.maxInputLength
+        var shapes: [String] = []
+        for digitCount in 0...maxLen {
+            shapes.append(String(repeating: "1", count: digitCount))
+            guard digitCount + 1 <= maxLen else { continue }
+            for dotPosition in 0...digitCount {
+                let before = String(repeating: "1", count: dotPosition)
+                let after = String(repeating: "1", count: digitCount - dotPosition)
+                shapes.append(before + "." + after)
+            }
+        }
+        return shapes
     }
 
     // MARK: - displayString

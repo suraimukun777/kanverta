@@ -142,7 +142,17 @@ enum FormulaInputRules {
             return String(text.dropLast()) + op.rawValue  // replace, so typos self-correct
         }
         if last == "." {
-            return text + "0" + op.rawValue  // "1." + "+" -> "1.0+"
+            // Drop the dot rather than pad it with a zero: "1." and "1" are the
+            // same number, and dropping shrinks the string instead of growing
+            // it. Growing here (the old "1." + "+" -> "1.0+" behavior) added a
+            // character to the segment at the exact moment the operator flips
+            // the applicable length limit from the tight plain-number budget to
+            // the looser expression budget — so a segment sitting right at the
+            // plain limit could cross into "invalid once the operator is
+            // removed again," trapping backspace in a state it could never
+            // shrink out of. Shrinking instead means the segment can never end
+            // up longer than what plain mode already allowed.
+            return String(text.dropLast()) + op.rawValue  // "1." + "+" -> "1+"
         }
         return text + op.rawValue
     }
