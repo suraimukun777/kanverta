@@ -997,4 +997,81 @@ final class ConvertViewModelTests: XCTestCase {
         XCTAssertNil(sut.lastUpdated, "レートを消したなら更新時刻も残してはいけない")
         XCTAssertFalse(sut.isOffline, "レートを消したならオフライン表示も残してはいけない")
     }
+
+    // MARK: - 数式入力
+
+    func testFormulaWithTwoDecimalsIsAccepted() {
+        // 旧 isValidInput は文字列全体で小数点1つまでだったのでこれを弾いた。
+        vm.inputAmount = "1.5+2.5"
+        XCTAssertEqual(vm.inputAmount, "1.5+2.5")
+    }
+
+    func testPlainNumberHasNoFormulaExpression() {
+        vm.inputAmount = "1234"
+        XCTAssertNil(vm.formulaExpression)
+    }
+
+    func testFormulaExpressionUsesDisplayOperators() {
+        vm.inputAmount = "12*3"
+        XCTAssertEqual(vm.formulaExpression, "12×3")
+    }
+
+    /// `convert()` を呼ぶテストは MockCurrencyService を注入すること。
+    /// setUp の共有 `vm` は DIContainer 経由で実 CurrencyService を解決するため、
+    /// ネットワークに出て遅く不安定になる。とくに未完成の式は resolveAmount が
+    /// nil を返して early return し、そこから refreshRate() が走る。オフライン
+    /// では refreshRate() の catch が errorMessage を立てるので、
+    /// 「入力途中はエラーではない」の検証が実 サービスでは成立しない。
+    private func makeFormulaViewModel() -> ConvertViewModel {
+        ConvertViewModel(
+            service: MockCurrencyService(rates: ["JPY": 150.0]),
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            )
+        )
+    }
+
+    func testFormulaProducesSubtotal() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "120+35+48"
+        await sut.convert()
+        XCTAssertEqual(sut.formulaSubtotal ?? 0, 203, accuracy: 0.001)
+    }
+
+    func testUnfinishedFormulaProducesNoSubtotalAndNoError() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "120+"
+        await sut.convert()
+        XCTAssertNil(sut.formulaSubtotal)
+        XCTAssertNil(sut.errorMessage, "入力途中はエラーではない")
+    }
+
+    func testDivisionByZeroSetsErrorMessage() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "120/0"
+        await sut.convert()
+        XCTAssertNil(sut.formulaSubtotal)
+        XCTAssertNotNil(sut.errorMessage, "ゼロ除算はキーパッドで防げないのでエラーを出す")
+    }
+
+    func testSubtotalFeedsTheConversion() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "2+3"
+        await sut.convert()
+
+        XCTAssertEqual(sut.formulaSubtotal ?? 0, 5, accuracy: 0.001)
+        XCTAssertEqual(sut.convertedAmount ?? 0, 750, accuracy: 0.001, "5 USD が換算に流れる")
+    }
+
+    /// 履歴に残るのは式ではなく評価後の値。仕様 5.6。
+    func testHistoryRecordsTheEvaluatedValueNotTheExpression() async throws {
+        let sut = makeFormulaViewModel()
+        sut.modelContext = container.mainContext
+        sut.inputAmount = "2+3"
+        await sut.convert()
+
+        let entries = try container.mainContext.fetch(FetchDescriptor<ConversionHistory>())
+        XCTAssertEqual(entries.count, 1)
+        XCTAssertEqual(entries.first?.fromValue ?? 0, 5, accuracy: 0.001)
+    }
 }

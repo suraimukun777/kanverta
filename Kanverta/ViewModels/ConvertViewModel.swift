@@ -36,6 +36,9 @@ final class ConvertViewModel {
 
     private(set) var convertedAmount: Double?
     private(set) var rate: Double?
+    /// The value a formula evaluates to. nil when the input is a plain number
+    /// or the expression is still unfinished.
+    private(set) var formulaSubtotal: Double?
     var isLoading = false
     var errorMessage: String?
     var isOffline = false
@@ -149,7 +152,20 @@ final class ConvertViewModel {
     }
 
     var formattedInput: String {
-        NumberFormattingHelper.formatInputDisplay(inputAmount)
+        // With a formula the big slot shows what it evaluates to; the raw
+        // expression appears on its own line above.
+        if let subtotal = formulaSubtotal {
+            return NumberFormattingHelper.formatAmount(subtotal, currencyCode: fromCurrency)
+        }
+        return NumberFormattingHelper.formatInputDisplay(inputAmount)
+    }
+
+    /// The expression as typed, rewritten for display (`*` becomes `×`).
+    /// nil when the input is a plain number, so the formula line stays hidden
+    /// during ordinary use.
+    var formulaExpression: String? {
+        guard FormulaInputRules.containsOperator(inputAmount) else { return nil }
+        return FormulaInputRules.displayString(inputAmount)
     }
 
     var rateDescription: String? {
@@ -299,7 +315,8 @@ final class ConvertViewModel {
 
     func convert() async {
         let text = inputAmount.trimmingCharacters(in: .whitespaces)
-        guard let amount = Double(text), amount > 0 else {
+        let amountOrNil = await resolveAmount(text)
+        guard let amount = amountOrNil, amount > 0 else {
             // A1 (I1): no amount to convert, but the pair's rate should
             // still be visible — refreshRate() fetches it instead of
             // wiping it. Changing currencies with an empty amount (e.g.
@@ -362,6 +379,30 @@ final class ConvertViewModel {
             errorMessage = error.localizedDescription
             convertedAmount = nil
             rate = nil
+        }
+    }
+
+    /// Resolves the input to a number, running the formula pipeline only when
+    /// the input actually contains an operator.
+    ///
+    /// A failure here usually means the expression is unfinished ("120+"), which
+    /// is not an error worth showing — the user is mid-keystroke. Division by
+    /// zero is the exception: the keypad cannot prevent it, the syntax is valid,
+    /// and it only fails at evaluation, so it gets a message.
+    private func resolveAmount(_ text: String) async -> Double? {
+        formulaSubtotal = nil
+        guard !text.isEmpty else { return nil }
+        guard FormulaInputRules.containsOperator(text) else { return Double(text) }
+
+        do {
+            let value = try await FormulaEvaluator.evaluate(text)
+            formulaSubtotal = value
+            return value
+        } catch FormulaError.divisionByZero {
+            errorMessage = FormulaError.divisionByZero.errorDescription
+            return nil
+        } catch {
+            return nil
         }
     }
 
@@ -453,15 +494,8 @@ final class ConvertViewModel {
 
     // MARK: - Input Validation
 
-    private static let allowedInputCharacters = CharacterSet(charactersIn: "0123456789.")
-
     private func isValidInput(_ text: String) -> Bool {
-        if text.isEmpty { return true }
-        if text.count > AppConstants.Limits.maxInputLength { return false }
-        guard text.unicodeScalars.allSatisfy({ Self.allowedInputCharacters.contains($0) }) else { return false }
-        let dotCount = text.filter { $0 == "." }.count
-        if dotCount > 1 { return false }
-        return true
+        FormulaInputRules.isValidExpression(text)
     }
 
     // MARK: - Private Helpers
