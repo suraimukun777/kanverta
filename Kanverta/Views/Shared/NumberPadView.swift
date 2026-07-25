@@ -39,6 +39,8 @@ struct NumberPadView: View {
             if !text.isEmpty {
                 text.removeLast()
             }
+        case .op:
+            break  // no operator keys on this pad yet; Task 3 wires this up
         }
     }
 
@@ -46,12 +48,6 @@ struct NumberPadView: View {
         HapticManager.play(.medium)
         text = ""
     }
-}
-
-private enum NumberKey: Hashable {
-    case digit(String)
-    case decimal
-    case backspace
 }
 
 private struct NumberKeyButton: View {
@@ -78,6 +74,8 @@ private struct NumberKeyButton: View {
                 case .backspace:
                     Image(systemName: "delete.backward")
                         .font(.title2)
+                case .op:
+                    EmptyView()  // no operator keys on this pad yet; Task 3 wires this up
                 }
             }
             .frame(maxWidth: .infinity)
@@ -116,6 +114,8 @@ private struct NumberKeyButton: View {
             "numpad.dot"
         case .backspace:
             "numpad.delete"
+        case .op:
+            "numpad.op"  // no operator keys on this pad yet; Task 3 wires this up
         }
     }
 
@@ -127,6 +127,8 @@ private struct NumberKeyButton: View {
             Text(String(localized: "accessibility.decimal"))
         case .backspace:
             Text(String(localized: "accessibility.delete"))
+        case .op:
+            Text(verbatim: "")  // no operator keys on this pad yet; Task 3 wires this up
         }
     }
 }

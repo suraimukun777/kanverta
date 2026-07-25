@@ -40,6 +40,7 @@
 		5211C983EC22CC2A93E0D86F /* TipCalculatorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D909998C67AD18B99B71F27 /* TipCalculatorService.swift */; };
 		534F558DF54A5C2B0ACD1672 /* CurrencyData.json in Resources */ = {isa = PBXBuildFile; fileRef = FA8E01A43A667EC0FB2FD8A1 /* CurrencyData.json */; };
 		5760BC71FB34C2ABFA7B03EB /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D990F6F482942BC65BEB64 /* AppError.swift */; };
+		5DF51F3547B0FEC304398507 /* FormulaInputRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AA45010BCB1229A38F27A71 /* FormulaInputRules.swift */; };
 		5FF18B839DC53A1EFD2A4210 /* CurrencyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFAA8A7FE67A0470E950872 /* CurrencyService.swift */; };
 		68BE45DB79A280A08A4CF355 /* ContextPresetPills.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DCC6E05FA3A32639F8D109 /* ContextPresetPills.swift */; };
 		6BDBA91051D2844E14D72B3A /* KanvertaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE3E17E530330A1C697ADC5F /* KanvertaUITests.swift */; };
@@ -73,6 +74,7 @@
 		9F556A3E3E0E2143FE1F8C89 /* CurrencyPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5CB41198785D4038EB6AC9D /* CurrencyPickerSheet.swift */; };
 		A3D10768BFC5580C98ECBE5C /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A8C7E7174C87580B3E4E50 /* AppDelegate.swift */; };
 		A3E9A0ED0B9B8458AE45EF3D /* SchemaVersions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C4854E44D165E97F652C503 /* SchemaVersions.swift */; };
+		A45BED8856560690219F9897 /* FormulaInputRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 995435052DA84DADAFEFA2FC /* FormulaInputRulesTests.swift */; };
 		A65FB9400A7ACC49D42A9863 /* FormulaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AAA3F1719BCFF94E32D1851 /* FormulaModels.swift */; };
 		AAB31278457CFD18A9B7ED43 /* KanvertaWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 865E24A64205EF89A28947F3 /* KanvertaWidgets.swift */; };
 		AC639B233DB794FF2DA75A7D /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 732F9E874BEEE6ED27C7919E /* LocationService.swift */; };
@@ -167,6 +169,7 @@
 		18A8C7E7174C87580B3E4E50 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		18F8AC53A8847D15C376F5F4 /* KanvertaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KanvertaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		197A70457B1614B4B94D6C48 /* TipCultureData.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = TipCultureData.json; sourceTree = "<group>"; };
+		1AA45010BCB1229A38F27A71 /* FormulaInputRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaInputRules.swift; sourceTree = "<group>"; };
 		1D91220AD1582DEB6B53E59C /* ConstantsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConstantsTests.swift; sourceTree = "<group>"; };
 		207805F0A9F611083CFB10AB /* PulseIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseIndicator.swift; sourceTree = "<group>"; };
 		22DCC6E05FA3A32639F8D109 /* ContextPresetPills.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextPresetPills.swift; sourceTree = "<group>"; };
@@ -225,6 +228,7 @@
 		9050DBDD006125C0218E841D /* DIContainerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DIContainerTests.swift; sourceTree = "<group>"; };
 		93869E685E156FE08DBE809E /* Configuration.storekit */ = {isa = PBXFileReference; path = Configuration.storekit; sourceTree = "<group>"; };
 		98A547FF169B60457A122C0F /* KanvertaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanvertaApp.swift; sourceTree = "<group>"; };
+		995435052DA84DADAFEFA2FC /* FormulaInputRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaInputRulesTests.swift; sourceTree = "<group>"; };
 		A0DB754C73A44F337B0868A9 /* CachedExchangeRate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedExchangeRate.swift; sourceTree = "<group>"; };
 		A51DD30D39CE51707A0E4F6A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		A525179C91002AC7C56D1F71 /* FavoritesWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesWidget.swift; sourceTree = "<group>"; };
@@ -300,6 +304,7 @@
 				B0D990F6F482942BC65BEB64 /* AppError.swift */,
 				D01464DD85FFE2D0FBBA10F1 /* Constants.swift */,
 				08C668CB4BF96F15E4EEEE2C /* DIContainer.swift */,
+				1AA45010BCB1229A38F27A71 /* FormulaInputRules.swift */,
 				5FEA130578BCFD192F125019 /* HapticManager.swift */,
 				05D5EF3AF6E0A6EDD5CA2F29 /* Logger.swift */,
 				5E02CE5B758FF53FC099105E /* NumberFormattingHelper.swift */,
@@ -563,6 +568,7 @@
 			children = (
 				1D91220AD1582DEB6B53E59C /* ConstantsTests.swift */,
 				9050DBDD006125C0218E841D /* DIContainerTests.swift */,
+				995435052DA84DADAFEFA2FC /* FormulaInputRulesTests.swift */,
 				F990D7D98D63D8D3572FB67A /* NumberFormattingHelperExtendedTests.swift */,
 				AD77770468DA9C50CFB339AB /* NumberFormattingHelperTests.swift */,
 			);
@@ -818,6 +824,7 @@
 				1743092BA5711BA613D2AAD5 /* FavoritesSheet.swift in Sources */,
 				7BB7069A69DD8C4A17F21375 /* FeeCalculatorView.swift in Sources */,
 				992D8BF12304435DACC66798 /* FormulaBarView.swift in Sources */,
+				5DF51F3547B0FEC304398507 /* FormulaInputRules.swift in Sources */,
 				A65FB9400A7ACC49D42A9863 /* FormulaModels.swift in Sources */,
 				E683438172FD20F9C8891379 /* GlassCard.swift in Sources */,
 				056AF85E0DAC4387726275D0 /* HapticManager.swift in Sources */,
@@ -879,6 +886,7 @@
 				F8AC6FB46DFC9C0D3C0E525F /* EvaluatorTests.swift in Sources */,
 				4CB1C7FA7950675D5FEB3DFA /* ExportServiceExtendedTests.swift in Sources */,
 				2695C2FE72870F7DC54E7F2A /* ExportServiceTests.swift in Sources */,
+				A45BED8856560690219F9897 /* FormulaInputRulesTests.swift in Sources */,
 				ED8060EE04F0CE3CF62D0A7C /* FormulaIntegrationTests.swift in Sources */,
 				FF10D11412C806EE5E089AB0 /* FormulaModelsTests.swift in Sources */,
 				E5366CE2A92AFBE35E7ECCA2 /* HistoricalRateServiceTests.swift in Sources */,

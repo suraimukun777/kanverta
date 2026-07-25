@@ -1,0 +1,124 @@
+import Foundation
+
+/// A key on the conversion keypad.
+///
+/// Lives here rather than in `NumberPadView` so `FormulaInputRules` can take it
+/// as a parameter and be tested without going through the view.
+enum NumberKey: Hashable {
+    case digit(String)
+    case decimal
+    case backspace
+    case op(Operator)
+}
+
+/// Applies keypad input to the expression string.
+///
+/// The rules keep the string in a state the parser can always handle: either a
+/// complete expression or one that is merely unfinished. Malformed input — a
+/// leading operator, two operators in a row, two dots in one number — is
+/// prevented at the keypad instead of being reported afterwards. That is how
+/// calculators behave, and it means a half-typed expression never produces an
+/// error message.
+enum FormulaInputRules {
+
+    // MARK: - Applying a key
+
+    static func apply(_ key: NumberKey, to text: String) -> String {
+        switch key {
+        case .digit(let digit):
+            return text + digit
+        case .decimal:
+            return applyDecimal(to: text)
+        case .backspace:
+            return text.isEmpty ? text : String(text.dropLast())
+        case .op(let op):
+            return applyOperator(op, to: text)
+        }
+    }
+
+    // MARK: - Inspecting
+
+    static func containsOperator(_ text: String) -> Bool {
+        text.contains(where: isOperatorCharacter)
+    }
+
+    /// The numbers between the operators. A trailing operator yields a trailing
+    /// empty segment, which is how "unfinished" is represented.
+    static func numberSegments(of text: String) -> [String] {
+        var segments: [String] = []
+        var current = ""
+        for character in text {
+            if isOperatorCharacter(character) {
+                segments.append(current)
+                current = ""
+            } else {
+                current.append(character)
+            }
+        }
+        segments.append(current)
+        return segments
+    }
+
+    /// Whether the string is something this keypad could have produced.
+    ///
+    /// An unfinished expression ("120+") is valid — the user is still typing.
+    /// Only shapes the keypad cannot produce are rejected.
+    static func isValidExpression(_ text: String) -> Bool {
+        if text.isEmpty { return true }
+        guard text.count <= AppConstants.Limits.maxInputLength else { return false }
+        guard text.allSatisfy({ $0.isNumber || $0 == "." || isOperatorCharacter($0) }) else {
+            return false
+        }
+        if let first = text.first, isOperatorCharacter(first) { return false }
+
+        var previousWasOperator = false
+        for character in text {
+            let isOperator = isOperatorCharacter(character)
+            if isOperator && previousWasOperator { return false }
+            previousWasOperator = isOperator
+        }
+
+        return numberSegments(of: text).allSatisfy { segment in
+            segment.filter { $0 == "." }.count <= 1
+        }
+    }
+
+    /// Rewrites the stored expression for display. The string handed to the
+    /// tokenizer uses `*` `/` `-`; the screen shows `×` `÷` `−`.
+    static func displayString(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: Operator.multiply.rawValue, with: "×")
+            .replacingOccurrences(of: Operator.divide.rawValue, with: "÷")
+            .replacingOccurrences(of: Operator.subtract.rawValue, with: "−")
+    }
+
+    // MARK: - Private
+
+    private static func isOperatorCharacter(_ character: Character) -> Bool {
+        Operator(rawValue: String(character)) != nil
+    }
+
+    /// The number currently being edited: everything after the last operator.
+    private static func currentNumberSegment(of text: String) -> String {
+        numberSegments(of: text).last ?? ""
+    }
+
+    private static func applyDecimal(to text: String) -> String {
+        let current = currentNumberSegment(of: text)
+        if current.contains(".") { return text }
+        // "." alone reads as 0.something, and so does "120+." — insert the zero
+        // so the tokenizer never sees a bare dot.
+        return current.isEmpty ? text + "0." : text + "."
+    }
+
+    private static func applyOperator(_ op: Operator, to text: String) -> String {
+        guard let last = text.last else { return text }  // leading operator: ignore
+        if isOperatorCharacter(last) {
+            return String(text.dropLast()) + op.rawValue  // replace, so typos self-correct
+        }
+        if last == "." {
+            return text + "0" + op.rawValue  // "1." + "+" -> "1.0+"
+        }
+        return text + op.rawValue
+    }
+}
