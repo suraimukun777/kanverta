@@ -54,20 +54,39 @@ private struct ConvertContent: View {
         NavigationStack {
             GeometryReader { geo in
                 let compact = geo.size.height < 700
-                VStack(spacing: compact ? 6 : 10) {
-                    fromCard
-                    swapButton
-                    toCard
-                    multiCurrencySection
-                    rateInfoSection
-                    Spacer(minLength: 0)
+                // The keypad is pinned; only the information above it scrolls.
+                //
+                // At default text sizes nothing scrolls — the content fits and
+                // this lays out exactly as a plain VStack would. At accessibility
+                // sizes the cards and rate line outgrow the screen, and without a
+                // scroll region they pushed the keypad's bottom row (0 / . / ⌫)
+                // out of reach entirely on an iPhone SE.
+                //
+                // Scrolling the keypad along with the content was the obvious
+                // alternative and is the wrong trade: a keypad is a spatial
+                // target, and a digit that moves is worse than one that is
+                // merely small. iOS's own Calculator pins its keypad too.
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(spacing: compact ? 6 : 10) {
+                            fromCard
+                            swapButton
+                            toCard
+                            multiCurrencySection
+                            rateInfoSection
+                        }
+                        .padding(.top, 4)
+                    }
+                    // Don't bounce when everything already fits, so the screen
+                    // feels identical to before at default text sizes.
+                    .scrollBounceBehavior(.basedOnSize)
+
                     numberPad
                     if AdManager.shared.isAdFree {
                         Spacer(minLength: 0)
                     }
                 }
                 .padding(.horizontal, 12)
-                .padding(.top, 4)
                 .padding(.bottom, 4)
             }
             .navigationTitle(String(localized: "nav.convert"))
@@ -335,8 +354,8 @@ private struct ConvertContent: View {
     // MARK: - Currency Selector
 
     private func currencySelector(code: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            let info = CurrencyService.currencyInfo(for: code)
+        let info = CurrencyService.currencyInfo(for: code)
+        return Button(action: action) {
             HStack(spacing: 8) {
                 Text(info.flagEmoji)
                     .font(.title2)
@@ -354,6 +373,7 @@ private struct ConvertContent: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("\(info.code), \(info.name)")
     }
 
     // MARK: - GPS Indicator
@@ -547,6 +567,18 @@ private struct ConvertContent: View {
     private var numberPad: some View {
         NumberPadView(text: $viewModel.inputAmount)
             .padding(.top, 4)
+            // A keypad is a spatial target, not text to read. Letting it grow
+            // with Dynamic Type pushed the bottom row (0 / . / ⌫) off screen on
+            // an iPhone SE at accessibility sizes — measured, with the keys
+            // unreachable. iOS's own Calculator and Phone keypads don't scale
+            // for the same reason: the digit you reach for has to stay where
+            // your thumb expects it.
+            //
+            // This must sit at the call site, not inside NumberPadView's body:
+            // its `@ScaledMetric buttonHeight` resolves against the environment
+            // NumberPadView is *placed* in, so a modifier applied inside its own
+            // body only reaches the labels and leaves the height uncapped.
+            .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
     // MARK: - Loading Placeholder
