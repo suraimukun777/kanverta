@@ -56,6 +56,7 @@ final class ConvertViewModel {
     // MARK: - Private
 
     private let service: CurrencyServiceProtocol
+    private let stateStore: ConversionStateStoring
     private var conversionTask: Task<Void, Never>?
     private let logger = Logger.conversion
     private var isBatchUpdate = false
@@ -67,13 +68,41 @@ final class ConvertViewModel {
 
     // MARK: - Init
 
-    init(modelContainer: ModelContainer) {
+    init(
+        modelContainer: ModelContainer,
+        stateStore: ConversionStateStoring = UserDefaultsConversionStateStore()
+    ) {
         self.service = DIContainer.shared.resolveOptional(CurrencyServiceProtocol.self)
             ?? CurrencyService(modelContainer: modelContainer)
+        self.stateStore = stateStore
+        restoreCurrencyPair()
     }
 
-    init(service: CurrencyServiceProtocol) {
+    init(
+        service: CurrencyServiceProtocol,
+        stateStore: ConversionStateStoring = UserDefaultsConversionStateStore()
+    ) {
         self.service = service
+        self.stateStore = stateStore
+        restoreCurrencyPair()
+    }
+
+    /// Restores the last-used pair, or derives a sensible default on first launch.
+    ///
+    /// Property observers do not fire during initialization, so assigning
+    /// `fromCurrency` / `toCurrency` here does not schedule a conversion.
+    private func restoreCurrencyPair() {
+        if let pair = stateStore.lastCurrencyPair {
+            fromCurrency = pair.from
+            toCurrency = pair.to
+            return
+        }
+
+        // First launch: convert a foreign currency into the device's home currency.
+        let region = Locale.current.region?.identifier ?? "US"
+        let home = Locale.currencyCode(forRegionCode: region)
+        toCurrency = home
+        fromCurrency = (home == "USD") ? "EUR" : "USD"
     }
 
     // MARK: - Cached Formatters

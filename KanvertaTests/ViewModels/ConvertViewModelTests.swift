@@ -21,7 +21,12 @@ final class ConvertViewModelTests: XCTestCase {
         ])
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
         container = try ModelContainer(for: schema, configurations: [config])
-        vm = ConvertViewModel(modelContainer: container)
+        vm = ConvertViewModel(
+            modelContainer: container,
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            )
+        )
     }
 
     override func tearDown() async throws {
@@ -273,5 +278,38 @@ final class ConvertViewModelTests: XCTestCase {
 
         // JPY is zero-decimal
         XCTAssertEqual(vm.formattedResult, "1,500")
+    }
+
+    // MARK: - State Restoration
+
+    func testRestoresSavedCurrencyPair() {
+        let store = InMemoryConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "EUR", to: "GBP")
+        )
+        let restored = ConvertViewModel(modelContainer: container, stateStore: store)
+
+        XCTAssertEqual(restored.fromCurrency, "EUR")
+        XCTAssertEqual(restored.toCurrency, "GBP")
+    }
+
+    func testFallsBackToRegionWhenStoreIsEmpty() {
+        let store = InMemoryConversionStateStore()
+        let fresh = ConvertViewModel(modelContainer: container, stateStore: store)
+
+        let region = Locale.current.region?.identifier ?? "US"
+        let home = Locale.currencyCode(forRegionCode: region)
+
+        XCTAssertEqual(fresh.toCurrency, home)
+        XCTAssertEqual(fresh.fromCurrency, home == "USD" ? "EUR" : "USD")
+        XCTAssertNotEqual(fresh.fromCurrency, fresh.toCurrency)
+    }
+
+    func testRestorationDoesNotClearSavedPair() {
+        let store = InMemoryConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "CHF", to: "SEK")
+        )
+        _ = ConvertViewModel(modelContainer: container, stateStore: store)
+
+        XCTAssertEqual(store.lastCurrencyPair, CurrencyPair(from: "CHF", to: "SEK"))
     }
 }
