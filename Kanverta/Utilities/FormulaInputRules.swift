@@ -65,8 +65,13 @@ enum FormulaInputRules {
     /// Only shapes the keypad cannot produce are rejected.
     static func isValidExpression(_ text: String) -> Bool {
         if text.isEmpty { return true }
-        guard text.count <= AppConstants.Limits.maxInputLength else { return false }
-        guard text.allSatisfy({ $0.isNumber || $0 == "." || isOperatorCharacter($0) }) else {
+        // An expression (has an operator) shares the parser's own limit; a plain
+        // amount keeps the tighter single-number limit it always had.
+        let limit = containsOperator(text)
+            ? AppConstants.FormulaParser.maxInputLength
+            : AppConstants.Limits.maxInputLength
+        guard text.count <= limit else { return false }
+        guard text.allSatisfy({ isASCIIDigit($0) || $0 == "." || isOperatorCharacter($0) }) else {
             return false
         }
         if let first = text.first, isOperatorCharacter(first) { return false }
@@ -96,6 +101,13 @@ enum FormulaInputRules {
 
     private static func isOperatorCharacter(_ character: Character) -> Bool {
         Operator(rawValue: String(character)) != nil
+    }
+
+    /// ASCII `0`-`9` only. `Character.isNumber` also accepts full-width digits,
+    /// Arabic-Indic digits, and symbols like `½`/`Ⅳ` — none of which the keypad
+    /// can type or `Double()` can parse, so they must not pass validation.
+    private static func isASCIIDigit(_ character: Character) -> Bool {
+        character.isASCII && character.isNumber
     }
 
     /// The number currently being edited: everything after the last operator.

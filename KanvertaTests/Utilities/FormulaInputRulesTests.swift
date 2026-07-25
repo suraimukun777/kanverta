@@ -109,6 +109,43 @@ final class FormulaInputRulesTests: XCTestCase {
         XCTAssertFalse(FormulaInputRules.isValidExpression("120EUR"))
     }
 
+    /// 演算子を含む式には `Limits.maxInputLength`(15) ではなく
+    /// `FormulaParser.maxInputLength`(500) を適用する。18文字の3口の式が
+    /// この機能の主目的（ホテル代+電車代+夕食代）そのものなので、単一金額用の
+    /// 制限で弾かれてはいけない。
+    func testExpressionWithOperatorsOverPlainLimitIsValid() {
+        XCTAssertTrue(FormulaInputRules.isValidExpression("120.50+35.25+48.75"))
+    }
+
+    /// 演算子を含まない単一金額は引き続き `Limits.maxInputLength`(15) で弾く。
+    func testPlainNumberOverLimitIsInvalid() {
+        XCTAssertFalse(FormulaInputRules.isValidExpression("1234567890123456"))
+    }
+
+    func testExpressionAtFormulaParserLimitIsValid() {
+        let expression = String(repeating: "1+", count: 250)
+        XCTAssertEqual(expression.count, AppConstants.FormulaParser.maxInputLength)
+        XCTAssertTrue(FormulaInputRules.isValidExpression(expression))
+    }
+
+    func testExpressionOverFormulaParserLimitIsInvalid() {
+        let expression = String(repeating: "1+", count: 250) + "1"
+        XCTAssertEqual(expression.count, AppConstants.FormulaParser.maxInputLength + 1)
+        XCTAssertFalse(FormulaInputRules.isValidExpression(expression))
+    }
+
+    /// `Character.isNumber` は全角数字も true を返すが、テンキーからは入力できず
+    /// `Double()` にも通らないので弾く。以前の `isValidInput` の ASCII 限定の
+    /// 挙動を踏襲する。
+    func testFullWidthDigitIsInvalid() {
+        XCTAssertFalse(FormulaInputRules.isValidExpression("１２３"))
+    }
+
+    /// `Character.isNumber` は分数記号(½)も true を返すが、同様の理由で弾く。
+    func testFractionCharacterIsInvalid() {
+        XCTAssertFalse(FormulaInputRules.isValidExpression("½"))
+    }
+
     // MARK: - displayString
 
     /// 内部表現は Tokenizer が読める * / - だが、画面には × ÷ − を出す。
