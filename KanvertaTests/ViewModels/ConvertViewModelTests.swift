@@ -446,6 +446,16 @@ final class ConvertViewModelTests: XCTestCase {
         XCTAssertNil(sut.suggestedCurrency)
     }
 
+    func testDoesNotSuggestWhenCurrencyMatchesSourceCurrency() {
+        let (sut, _) = makeViewModel(pair: CurrencyPair(from: "JPY", to: "USD"))
+
+        sut.evaluateGPSDetection(countryCode: "JP", currencyCode: "JPY")
+
+        XCTAssertNil(sut.suggestedCurrency, "変換元と同じ通貨を提案すると JPY→JPY になってしまう")
+        XCTAssertNil(sut.suggestedCountryCode)
+        XCTAssertEqual(sut.gpsDetectedCurrency, "JPY", "提案しない場合でも検出結果自体は記録する")
+    }
+
     func testAcceptingSuggestionSwitchesAndRecordsCountry() {
         let (sut, store) = makeViewModel()
         sut.evaluateGPSDetection(countryCode: "FR", currencyCode: "EUR")

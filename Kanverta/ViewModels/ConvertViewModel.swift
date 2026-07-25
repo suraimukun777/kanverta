@@ -277,7 +277,7 @@ final class ConvertViewModel {
         gpsDetectedCurrency = currencyCode
 
         guard countryCode != stateStore.lastSuggestedCountryCode else { return }
-        guard currencyCode != toCurrency else { return }
+        guard currencyCode != toCurrency, currencyCode != fromCurrency else { return }
 
         suggestedCountryCode = countryCode
         suggestedCurrency = currencyCode
