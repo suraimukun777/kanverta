@@ -7,7 +7,6 @@
 "nav.history" = "Historial";
 "nav.favorites" = "Favoritos";
 "nav.settings" = "Ajustes";
-"nav.rateAlerts" = "Alertas de tasa de cambio";
 "nav.travelTools" = "Herramientas de viaje";
 "nav.addFavorite" = "Añadir favorito";
 "nav.selectCurrency" = "Seleccionar moneda";
@@ -21,9 +20,9 @@
 "onboarding.scan.title" = "Escanea y convierte";
 "onboarding.scan.description" = "Apunta la cámara a etiquetas de precios, menús\no carteles para convertir al instante.";
 "onboarding.rates.title" = "Sigue los tipos";
-"onboarding.rates.description" = "Consulta las tendencias de tipos de cambio\ny configura alertas para tus objetivos.";
-"onboarding.widgets.title" = "Widgets y actividad en vivo";
-"onboarding.widgets.description" = "Añade widgets en la pantalla de inicio y sigue\nlos tipos en vivo en la pantalla de bloqueo.";
+"onboarding.rates.description" = "Consulta las tendencias de tipos de cambio\ncon gráficos históricos detallados.";
+"onboarding.widgets.title" = "Widgets de pantalla de inicio";
+"onboarding.widgets.description" = "Añade widgets en la pantalla de inicio\ny consulta tus tipos favoritos de un vistazo.";
 
 /* Botones */
 "button.done" = "Listo";
@@ -34,8 +33,6 @@
 
 /* Pantalla de conversión */
 "convert.chart" = "Gráfico";
-"convert.alert" = "Alerta";
-"convert.live" = "En vivo";
 "convert.offline" = "Sin conexión";
 "convert.loadingPlaceholder" = "0.00";
 "convert.updated %@" = "Actualizado %@";
@@ -64,23 +61,6 @@
 "favorites.from" = "Desde";
 "favorites.to" = "Hasta";
 
-/* Alertas de tipo */
-"alerts.empty.title" = "Sin alertas";
-"alerts.empty.description" = "Establece un tipo objetivo y recibe una notificación cuando se alcance.";
-"alerts.addAlert" = "Añadir alerta";
-"alerts.newAlert" = "Nueva alerta";
-"alerts.pair" = "Par";
-"alerts.targetRate" = "Tipo objetivo";
-"alerts.direction" = "Dirección";
-"alerts.above" = "Por encima";
-"alerts.below" = "Por debajo";
-"alerts.createAlert" = "Crear alerta";
-"alerts.currentPair %@ %@" = "Par actual — %@/%@";
-"alerts.otherPairs" = "Otros pares";
-"alerts.triggered" = "Activada";
-"alerts.inactive" = "Inactiva";
-"alerts.notificationHint" = "Activa las notificaciones en Ajustes para recibir alertas.";
-
 /* Ajustes */
 "settings.title" = "Ajustes";
 "settings.decimalPlaces" = "Decimales";
@@ -90,9 +70,6 @@
 "settings.appearance.system" = "Sistema";
 "settings.appearance.light" = "Claro";
 "settings.appearance.dark" = "Oscuro";
-"settings.notifications" = "Notificaciones";
-"settings.rateAlerts" = "Alertas de tipo";
-"settings.rateAlertsHint" = "Se te notificará cuando un par de monedas alcance tu tipo objetivo.";
 "settings.data" = "Datos";
 "settings.clearCache" = "Borrar caché";
 "settings.clearHistory" = "Borrar historial";
@@ -242,10 +219,6 @@
 "error.formula.tooManyTokens %lld" = "Expresión demasiado compleja (máx. %lld tokens).";
 "error.formula.numberTooLong %@" = "Número demasiado largo: %@";
 
-/* Notificaciones */
-"notification.rateAlert.title" = "Alerta de tipo";
-"notification.rateAlert.body %@ %@ %@ %@ %@" = "%@/%@ alcanzó %@ (objetivo: %@ %@)";
-
 /* Compartir */
 "share.rate %@" = "Tipo: %@";
 
@@ -292,16 +265,14 @@
 "help.camera.body" = "Pulsa el botón de cámara para abrir el escáner. Apunta a etiquetas de precios, menús, recibos o carteles: la app detecta los números automáticamente.\n\nPulsa un valor detectado para usarlo como importe de entrada. Compatible con reconocimiento de texto en 9 idiomas.";
 "help.chart.title" = "Gráficos de tasas";
 "help.chart.body" = "Pulsa el icono de gráfico en la pantalla de conversión para ver el historial de tasas de cambio. Puedes cambiar entre períodos: 1 semana, 1 mes, 3 meses, 1 año, 2 años y 5 años.\n\nUsa los gráficos para detectar tendencias y decidir el mejor momento para cambiar.";
-"help.alerts.title" = "Alertas de tasa";
-"help.alerts.body" = "Establece una tasa objetivo y recibe una notificación cuando se alcance. Pulsa el icono de campana en la pantalla de conversión para crear una alerta.\n\nElige si deseas ser notificado cuando la tasa suba o baje de tu objetivo. Asegúrate de tener las notificaciones activadas en los Ajustes del dispositivo.";
 "help.favorites.title" = "Favoritos";
 "help.favorites.body" = "Guarda tus pares de divisas más usados para acceso rápido. Pulsa el icono de estrella para abrir tu lista de favoritos.\n\nPuedes añadir hasta 50 favoritos. Pulsa un favorito para cargar ese par de divisas al instante. Los pares más usados se ordenan automáticamente arriba.";
 "help.history.title" = "Historial y exportación";
 "help.history.body" = "Todas las conversiones se guardan automáticamente (hasta 1.000 entradas). Pulsa el icono de historial para navegar por conversiones pasadas, filtradas por fecha o código de divisa.\n\nPuedes exportar tu historial en formato CSV o JSON mediante el botón de compartir, ideal para controlar gastos en viajes.";
 "help.travel.title" = "Herramientas de viaje";
 "help.travel.body" = "La pestaña Viaje ofrece tres herramientas esenciales:\n\n- Calculadora de propinas — Selecciona un país para ver las costumbres locales de propina (más de 25 países). Ajusta el porcentaje o usa las cantidades sugeridas.\n\n- Calculadora de impuestos — Añade o extrae IVA/impuestos. Selecciona tu país para aplicar la tasa local.\n\n- Dividir cuenta — Introduce el total, número de personas y propina opcional para calcular la parte de cada uno.";
-"help.widgets.title" = "Widgets y actividad en vivo";
-"help.widgets.body" = "Añade widgets a tu pantalla de inicio o pantalla de bloqueo para ver tasas de un vistazo. 5 tipos disponibles: Conversión rápida, Seguimiento de tasa, Favoritos, Pantalla de bloqueo y Actividad en vivo.\n\nPara añadir un widget, mantén pulsada la pantalla de inicio y pulsa el botón +. La actividad en vivo muestra tasas en tiempo real en la pantalla de bloqueo y la Dynamic Island.";
+"help.widgets.title" = "Widgets";
+"help.widgets.body" = "Añade widgets a tu pantalla de inicio o pantalla de bloqueo para ver tasas de un vistazo. 4 tipos disponibles: Conversión rápida, Seguimiento de tasa, Favoritos y Pantalla de bloqueo.\n\nPara añadir un widget, mantén pulsada la pantalla de inicio y pulsa el botón +.";
 "help.gps.title" = "Detección GPS de divisa";
 "help.gps.body" = "Si permites el acceso a la ubicación, la app detecta la moneda local según dónde estés.\n\nCuando llegues a un país nuevo y abras la app, te propondrá una sola vez cambiar la moneda de destino; nunca lo hace por su cuenta. Puedes activarlo en Ajustes > Privacidad > Localización.";
 "help.offline.title" = "Modo sin conexión";
@@ -424,11 +395,6 @@
 /* Descripciones de modo de impuesto */
 "tax.mode.add.description" = "Agregar impuesto al precio sin impuesto";
 "tax.mode.extract.description" = "Extraer impuesto del precio con impuesto incluido";
-
-/* Alerta de tasa */
-"alert.reset" = "Restablecer";
-"alert.status.waiting" = "En espera";
-"alert.status.triggered" = "Activada";
 
 /* Pantalla de inicio */
 "splash.tapToSkip" = "Toca para omitir";

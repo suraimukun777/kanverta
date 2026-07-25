@@ -7,7 +7,6 @@
 "nav.history" = "历史记录";
 "nav.favorites" = "收藏";
 "nav.settings" = "设置";
-"nav.rateAlerts" = "汇率提醒";
 "nav.travelTools" = "旅行工具";
 "nav.addFavorite" = "添加收藏";
 "nav.selectCurrency" = "选择货币";
@@ -21,9 +20,9 @@
 "onboarding.scan.title" = "扫描换算";
 "onboarding.scan.description" = "将相机对准价格标签、菜单或标志，\n即可自动换算。";
 "onboarding.rates.title" = "追踪汇率";
-"onboarding.rates.description" = "查看汇率走势，\n设置目标汇率提醒。";
-"onboarding.widgets.title" = "小组件与实时活动";
-"onboarding.widgets.description" = "在主屏幕添加小组件，\n在锁定屏幕实时追踪汇率。";
+"onboarding.rates.description" = "查看汇率走势，\n浏览详细的历史图表。";
+"onboarding.widgets.title" = "主屏幕小组件";
+"onboarding.widgets.description" = "在主屏幕添加小组件，\n随时查看常用汇率。";
 
 /* 按钮 */
 "button.done" = "完成";
@@ -34,8 +33,6 @@
 
 /* 换算页面 */
 "convert.chart" = "图表";
-"convert.alert" = "提醒";
-"convert.live" = "实时";
 "convert.offline" = "离线";
 "convert.loadingPlaceholder" = "0.00";
 "convert.updated %@" = "%@ 更新";
@@ -64,23 +61,6 @@
 "favorites.from" = "源货币";
 "favorites.to" = "目标货币";
 
-/* 汇率提醒 */
-"alerts.empty.title" = "暂无提醒";
-"alerts.empty.description" = "设置目标汇率，达到时获得通知。";
-"alerts.addAlert" = "添加提醒";
-"alerts.newAlert" = "新建提醒";
-"alerts.pair" = "货币对";
-"alerts.targetRate" = "目标汇率";
-"alerts.direction" = "方向";
-"alerts.above" = "高于";
-"alerts.below" = "低于";
-"alerts.createAlert" = "创建提醒";
-"alerts.currentPair %@ %@" = "当前货币对 — %@/%@";
-"alerts.otherPairs" = "其他货币对";
-"alerts.triggered" = "已触发";
-"alerts.inactive" = "未启用";
-"alerts.notificationHint" = "请在设置中开启通知以接收提醒。";
-
 /* 设置 */
 "settings.title" = "设置";
 "settings.decimalPlaces" = "小数位数";
@@ -90,9 +70,6 @@
 "settings.appearance.system" = "跟随系统";
 "settings.appearance.light" = "浅色";
 "settings.appearance.dark" = "深色";
-"settings.notifications" = "通知";
-"settings.rateAlerts" = "汇率提醒";
-"settings.rateAlertsHint" = "当货币对达到目标汇率时将通知您。";
 "settings.data" = "数据";
 "settings.clearCache" = "清除缓存";
 "settings.clearHistory" = "清除历史";
@@ -242,10 +219,6 @@
 "error.formula.tooManyTokens %lld" = "表达式过于复杂（最多 %lld 个标记）。";
 "error.formula.numberTooLong %@" = "数字过长: %@";
 
-/* 通知 */
-"notification.rateAlert.title" = "汇率提醒";
-"notification.rateAlert.body %@ %@ %@ %@ %@" = "%@/%@ 已达到 %@（目标: %@ %@）";
-
 /* 分享 */
 "share.rate %@" = "汇率: %@";
 
@@ -292,16 +265,14 @@
 "help.camera.body" = "点击相机按钮打开扫描器。将相机对准价格标签、菜单、收据或标牌，应用会自动检测数字。\n\n点击检测到的数值即可用作换算的输入金额。支持9种语言的文字识别。";
 "help.chart.title" = "汇率图表";
 "help.chart.body" = "点击换算页面的图表图标，查看汇率历史走势。可切换时间段：1周、1个月、3个月、1年、2年和5年。\n\n通过图表发现趋势，选择最佳换汇时机。";
-"help.alerts.title" = "汇率提醒";
-"help.alerts.body" = "设置目标汇率，达到时接收通知。点击换算页面的铃铛图标创建提醒。\n\n可选择在汇率高于或低于目标值时通知。请确保在设备设置中已启用通知。";
 "help.favorites.title" = "收藏夹";
 "help.favorites.body" = "保存常用货币对以便快速访问。点击星标图标打开收藏列表。\n\n最多可添加50个收藏。点击收藏项即可立即加载该货币对。常用货币对会自动排在前面。";
 "help.history.title" = "历史记录与导出";
 "help.history.body" = "所有换算记录自动保存（最多1,000条）。点击历史图标，可按日期或货币代码筛选查看。\n\n通过分享按钮可导出为CSV或JSON格式，方便旅行中的费用管理。";
 "help.travel.title" = "旅行工具";
 "help.travel.body" = "旅行标签页提供三个实用工具：\n\n・小费计算器 — 选择国家查看当地小费习惯（支持25+国家）。可调整百分比或参考建议金额。\n\n・税费计算器 — 添加或提取增值税/消费税。选择国家自动应用当地税率。\n\n・AA制 — 输入总金额、人数和可选小费，计算每人应付金额。";
-"help.widgets.title" = "小组件与实时活动";
-"help.widgets.body" = "将小组件添加到主屏幕或锁定屏幕，随时查看汇率。提供5种小组件：快速换算、汇率追踪、收藏夹、锁屏和实时活动。\n\n添加小组件：长按主屏幕后点击+按钮。实时活动可在锁屏和灵动岛显示实时汇率。";
+"help.widgets.title" = "小组件";
+"help.widgets.body" = "将小组件添加到主屏幕或锁定屏幕，随时查看汇率。提供4种小组件：快速换算、汇率追踪、收藏夹和锁屏。\n\n添加小组件：长按主屏幕后点击+按钮。";
 "help.gps.title" = "GPS货币自动检测";
 "help.gps.body" = "允许访问位置信息后，应用会根据您所在的位置检测当地货币。\n\n当您抵达新的国家并打开应用时，它会提示一次是否切换目标货币，绝不会自动切换。可在“设置”>“隐私”>“定位服务”中启用。";
 "help.offline.title" = "离线模式";
@@ -424,11 +395,6 @@
 /* 税计算模式描述 */
 "tax.mode.add.description" = "将税金加到税前价格";
 "tax.mode.extract.description" = "从含税价格中提取税额";
-
-/* 汇率提醒 */
-"alert.reset" = "重置";
-"alert.status.waiting" = "等待中";
-"alert.status.triggered" = "已触发";
 
 /* 启动画面 */
 "splash.tapToSkip" = "点击跳过";

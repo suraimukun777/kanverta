@@ -27,7 +27,6 @@ struct ConvertScreen: View {
                 locationService = locService
                 locService.requestLocationDetection()
 
-                vm.liveActivityService.restoreExistingActivity()
                 await vm.fetchInitialRate()
             }
         }
@@ -47,10 +46,8 @@ private struct ConvertContent: View {
     @State private var showSettings = false
     @State private var showHistory = false
     @State private var showChart = false
-    @State private var showAlerts = false
     @State private var showFavorites = false
     @State private var showCamera = false
-    @State private var isLiveTracking = false
     @State private var resultScale: CGFloat = 1.0
 
     var body: some View {
@@ -138,13 +135,6 @@ private struct ConvertContent: View {
                 )
                 .presentationDetents([.large])
             }
-            .sheet(isPresented: $showAlerts) {
-                RateAlertSheet(
-                    fromCurrency: viewModel.fromCurrency,
-                    toCurrency: viewModel.toCurrency
-                )
-                .presentationDetents([.medium, .large])
-            }
             .sheet(isPresented: $showFavorites) {
                 FavoritesSheet { from, to in
                     viewModel.batchUpdate(from: from, to: to)
@@ -159,7 +149,6 @@ private struct ConvertContent: View {
                 }
             }
             .onAppear {
-                isLiveTracking = viewModel.liveActivityService.isTracking
                 // Catches GPS resolution that finished while this tab wasn't
                 // visible: the .onChange below only fires while the view is
                 // alive to observe the change, so switching tabs right after
@@ -423,46 +412,6 @@ private struct ConvertContent: View {
                             .padding(.vertical, 6)
                             .background(Capsule().fill(Color.kanvertaAccent.opacity(0.12)))
                             .foregroundStyle(Color.kanvertaAccent)
-                    }
-
-                    Button { showAlerts = true } label: {
-                        Label(String(localized: "convert.alert"), systemImage: "bell")
-                            .font(.caption.weight(.medium))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(Capsule().fill(Color.kanvertaAmber.opacity(0.12)))
-                            .foregroundStyle(Color.kanvertaAmber)
-                    }
-
-                    Button {
-                        Task {
-                            if isLiveTracking {
-                                await viewModel.liveActivityService.stopTracking()
-                                isLiveTracking = false
-                            } else {
-                                await viewModel.liveActivityService.startTracking(
-                                    from: viewModel.fromCurrency,
-                                    to: viewModel.toCurrency,
-                                    rate: viewModel.rate ?? 0,
-                                    previousRate: nil
-                                )
-                                isLiveTracking = true
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            if isLiveTracking {
-                                Circle()
-                                    .fill(Color.red)
-                                    .frame(width: 6, height: 6)
-                            }
-                            Label(String(localized: "convert.live"), systemImage: isLiveTracking ? "livephoto" : "livephoto.slash")
-                                .font(.caption.weight(.medium))
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(isLiveTracking ? Color.red.opacity(0.12) : Color.secondary.opacity(0.12)))
-                        .foregroundStyle(isLiveTracking ? Color.red : .secondary)
                     }
                 }
 

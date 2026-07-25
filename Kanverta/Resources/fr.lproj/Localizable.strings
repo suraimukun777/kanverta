@@ -7,7 +7,6 @@
 "nav.history" = "Historique";
 "nav.favorites" = "Favoris";
 "nav.settings" = "Réglages";
-"nav.rateAlerts" = "Alertes de taux";
 "nav.travelTools" = "Outils de voyage";
 "nav.addFavorite" = "Ajouter un favori";
 "nav.selectCurrency" = "Choisir une devise";
@@ -21,9 +20,9 @@
 "onboarding.scan.title" = "Scannez et convertissez";
 "onboarding.scan.description" = "Pointez l'appareil photo vers les étiquettes de prix,\nmenus ou panneaux pour une conversion instantanée.";
 "onboarding.rates.title" = "Suivez les taux";
-"onboarding.rates.description" = "Consultez les tendances des taux de change\net configurez des alertes pour vos objectifs.";
-"onboarding.widgets.title" = "Widgets et activité en direct";
-"onboarding.widgets.description" = "Ajoutez des widgets sur l'écran d'accueil et suivez\nles taux en direct sur l'écran de verrouillage.";
+"onboarding.rates.description" = "Consultez les tendances des taux de change\navec des graphiques historiques détaillés.";
+"onboarding.widgets.title" = "Widgets d'écran d'accueil";
+"onboarding.widgets.description" = "Ajoutez des widgets sur l'écran d'accueil\net consultez vos taux favoris en un coup d'œil.";
 
 /* Boutons */
 "button.done" = "Terminé";
@@ -34,8 +33,6 @@
 
 /* Écran de conversion */
 "convert.chart" = "Graphique";
-"convert.alert" = "Alerte";
-"convert.live" = "En direct";
 "convert.offline" = "Hors ligne";
 "convert.loadingPlaceholder" = "0,00";
 "convert.updated %@" = "Mis à jour %@";
@@ -64,23 +61,6 @@
 "favorites.from" = "De";
 "favorites.to" = "Vers";
 
-/* Alertes de taux */
-"alerts.empty.title" = "Aucune alerte";
-"alerts.empty.description" = "Définissez un taux cible et soyez notifié lorsqu'il est atteint.";
-"alerts.addAlert" = "Ajouter une alerte";
-"alerts.newAlert" = "Nouvelle alerte";
-"alerts.pair" = "Paire";
-"alerts.targetRate" = "Taux cible";
-"alerts.direction" = "Direction";
-"alerts.above" = "Au-dessus";
-"alerts.below" = "En dessous";
-"alerts.createAlert" = "Créer une alerte";
-"alerts.currentPair %@ %@" = "Paire actuelle — %@/%@";
-"alerts.otherPairs" = "Autres paires";
-"alerts.triggered" = "Déclenchée";
-"alerts.inactive" = "Inactive";
-"alerts.notificationHint" = "Activez les notifications dans Réglages pour recevoir des alertes.";
-
 /* Réglages */
 "settings.title" = "Réglages";
 "settings.decimalPlaces" = "Décimales";
@@ -90,9 +70,6 @@
 "settings.appearance.system" = "Système";
 "settings.appearance.light" = "Clair";
 "settings.appearance.dark" = "Sombre";
-"settings.notifications" = "Notifications";
-"settings.rateAlerts" = "Alertes de taux";
-"settings.rateAlertsHint" = "Vous serez notifié lorsqu'une paire de devises atteint votre taux cible.";
 "settings.data" = "Données";
 "settings.clearCache" = "Vider le cache";
 "settings.clearHistory" = "Effacer l'historique";
@@ -242,10 +219,6 @@
 "error.formula.tooManyTokens %lld" = "Expression trop complexe (max. %lld tokens).";
 "error.formula.numberTooLong %@" = "Nombre trop long : %@";
 
-/* Notifications */
-"notification.rateAlert.title" = "Alerte de taux";
-"notification.rateAlert.body %@ %@ %@ %@ %@" = "%@/%@ a atteint %@ (cible : %@ %@)";
-
 /* Partager */
 "share.rate %@" = "Taux : %@";
 
@@ -292,16 +265,14 @@
 "help.camera.body" = "Appuyez sur le bouton caméra pour ouvrir le scanner. Dirigez votre caméra vers des étiquettes de prix, menus, reçus ou panneaux — l'app détecte automatiquement les nombres.\n\nAppuyez sur une valeur détectée pour l'utiliser comme montant d'entrée. Reconnaissance de texte en 9 langues.";
 "help.chart.title" = "Graphiques de taux";
 "help.chart.body" = "Appuyez sur l'icône graphique sur l'écran de conversion pour voir l'historique des taux de change. Changez de période : 1 semaine, 1 mois, 3 mois, 1 an, 2 ans et 5 ans.\n\nUtilisez les graphiques pour repérer les tendances et choisir le meilleur moment pour changer.";
-"help.alerts.title" = "Alertes de taux";
-"help.alerts.body" = "Définissez un taux cible et recevez une notification lorsqu'il est atteint. Appuyez sur l'icône cloche sur l'écran de conversion pour créer une alerte.\n\nChoisissez d'être notifié quand le taux passe au-dessus ou en dessous de votre cible. Assurez-vous que les notifications sont activées dans les Réglages de l'appareil.";
 "help.favorites.title" = "Favoris";
 "help.favorites.body" = "Enregistrez vos paires de devises les plus utilisées pour un accès rapide. Appuyez sur l'icône étoile pour ouvrir votre liste de favoris.\n\nVous pouvez ajouter jusqu'à 50 favoris. Appuyez sur un favori pour charger instantanément cette paire de devises. Les paires les plus utilisées sont triées automatiquement en haut.";
 "help.history.title" = "Historique et exportation";
 "help.history.body" = "Toutes les conversions sont enregistrées automatiquement (jusqu'à 1 000 entrées). Appuyez sur l'icône historique pour parcourir les conversions passées, filtrées par date ou code de devise.\n\nExportez votre historique en format CSV ou JSON via le bouton de partage — idéal pour le suivi des dépenses en voyage.";
 "help.travel.title" = "Outils de voyage";
 "help.travel.body" = "L'onglet Voyage propose trois outils essentiels :\n\n- Calculateur de pourboire — Sélectionnez un pays pour voir les coutumes locales (plus de 25 pays). Ajustez le pourcentage ou utilisez les montants suggérés.\n\n- Calculateur de taxes — Ajoutez ou extrayez la TVA/taxes. Sélectionnez votre pays pour appliquer le taux local.\n\n- Partage de l'addition — Entrez le total, le nombre de personnes et le pourboire optionnel pour calculer la part de chacun.";
-"help.widgets.title" = "Widgets et activité en direct";
-"help.widgets.body" = "Ajoutez des widgets à votre écran d'accueil ou de verrouillage pour voir les taux d'un coup d'œil. 5 types disponibles : Conversion rapide, Suivi de taux, Favoris, Écran de verrouillage et Activité en direct.\n\nPour ajouter un widget, maintenez l'écran d'accueil et appuyez sur +. L'activité en direct affiche les taux en temps réel sur l'écran de verrouillage et la Dynamic Island.";
+"help.widgets.title" = "Widgets";
+"help.widgets.body" = "Ajoutez des widgets à votre écran d'accueil ou de verrouillage pour voir les taux d'un coup d'œil. 4 types disponibles : Conversion rapide, Suivi de taux, Favoris et Écran de verrouillage.\n\nPour ajouter un widget, maintenez l'écran d'accueil et appuyez sur +.";
 "help.gps.title" = "Détection GPS de devise";
 "help.gps.body" = "Si vous autorisez l'accès à la localisation, l'app détecte la devise locale selon l'endroit où vous êtes.\n\nÀ votre arrivée dans un nouveau pays, l'app propose une seule fois de changer la devise cible ; elle ne change jamais d'elle-même. Activez-le dans Réglages > Confidentialité > Service de localisation.";
 "help.offline.title" = "Mode hors ligne";
@@ -424,11 +395,6 @@
 /* Descriptions des modes de taxe */
 "tax.mode.add.description" = "Ajouter la taxe au prix hors taxe";
 "tax.mode.extract.description" = "Extraire la taxe du prix TTC";
-
-/* Alerte de taux */
-"alert.reset" = "Réinitialiser";
-"alert.status.waiting" = "En attente";
-"alert.status.triggered" = "Déclenchée";
 
 /* Écran de démarrage */
 "splash.tapToSkip" = "Appuyez pour passer";

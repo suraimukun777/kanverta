@@ -7,7 +7,6 @@
 "nav.history" = "Verlauf";
 "nav.favorites" = "Favoriten";
 "nav.settings" = "Einstellungen";
-"nav.rateAlerts" = "Kursalarme";
 "nav.travelTools" = "Reise-Tools";
 "nav.addFavorite" = "Favorit hinzufügen";
 "nav.selectCurrency" = "Währung auswählen";
@@ -21,9 +20,9 @@
 "onboarding.scan.title" = "Scannen & Umrechnen";
 "onboarding.scan.description" = "Richten Sie die Kamera auf Preisschilder, Menüs\noder Schilder für eine sofortige Umrechnung.";
 "onboarding.rates.title" = "Kurse verfolgen";
-"onboarding.rates.description" = "Wechselkurstrends beobachten\nund Alarme für Zielkurse einrichten.";
-"onboarding.widgets.title" = "Widgets & Live-Aktivität";
-"onboarding.widgets.description" = "Widgets zum Startbildschirm hinzufügen und\nKurse live auf dem Sperrbildschirm verfolgen.";
+"onboarding.rates.description" = "Wechselkurstrends beobachten\nmit detaillierten historischen Diagrammen.";
+"onboarding.widgets.title" = "Homescreen-Widgets";
+"onboarding.widgets.description" = "Fügen Sie Widgets zum Startbildschirm hinzu\nund sehen Sie Ihre Kurse auf einen Blick.";
 
 /* Buttons */
 "button.done" = "Fertig";
@@ -34,8 +33,6 @@
 
 /* Umrechnungsbildschirm */
 "convert.chart" = "Diagramm";
-"convert.alert" = "Alarm";
-"convert.live" = "Live";
 "convert.offline" = "Offline";
 "convert.loadingPlaceholder" = "0,00";
 "convert.updated %@" = "Aktualisiert %@";
@@ -64,23 +61,6 @@
 "favorites.from" = "Von";
 "favorites.to" = "Nach";
 
-/* Kursalarme */
-"alerts.empty.title" = "Keine Alarme";
-"alerts.empty.description" = "Legen Sie einen Zielkurs fest und werden Sie benachrichtigt, wenn er erreicht wird.";
-"alerts.addAlert" = "Alarm hinzufügen";
-"alerts.newAlert" = "Neuer Alarm";
-"alerts.pair" = "Paar";
-"alerts.targetRate" = "Zielkurs";
-"alerts.direction" = "Richtung";
-"alerts.above" = "Über";
-"alerts.below" = "Unter";
-"alerts.createAlert" = "Alarm erstellen";
-"alerts.currentPair %@ %@" = "Aktuelles Paar — %@/%@";
-"alerts.otherPairs" = "Andere Paare";
-"alerts.triggered" = "Ausgelöst";
-"alerts.inactive" = "Inaktiv";
-"alerts.notificationHint" = "Aktivieren Sie Benachrichtigungen in den Einstellungen, um Alarme zu erhalten.";
-
 /* Einstellungen */
 "settings.title" = "Einstellungen";
 "settings.decimalPlaces" = "Dezimalstellen";
@@ -90,9 +70,6 @@
 "settings.appearance.system" = "System";
 "settings.appearance.light" = "Hell";
 "settings.appearance.dark" = "Dunkel";
-"settings.notifications" = "Benachrichtigungen";
-"settings.rateAlerts" = "Kursalarme";
-"settings.rateAlertsHint" = "Sie werden benachrichtigt, wenn ein Währungspaar Ihren Zielkurs erreicht.";
 "settings.data" = "Daten";
 "settings.clearCache" = "Cache leeren";
 "settings.clearHistory" = "Verlauf löschen";
@@ -242,10 +219,6 @@
 "error.formula.tooManyTokens %lld" = "Ausdruck zu komplex (max. %lld Token).";
 "error.formula.numberTooLong %@" = "Zahl zu lang: %@";
 
-/* Benachrichtigungen */
-"notification.rateAlert.title" = "Kursalarm";
-"notification.rateAlert.body %@ %@ %@ %@ %@" = "%@/%@ hat %@ erreicht (Ziel: %@ %@)";
-
 /* Teilen */
 "share.rate %@" = "Kurs: %@";
 
@@ -292,16 +265,14 @@
 "help.camera.body" = "Tippen Sie auf die Kamera-Schaltfläche, um den Scanner zu öffnen. Richten Sie Ihre Kamera auf Preisschilder, Speisekarten, Quittungen oder Schilder — die App erkennt Zahlen automatisch.\n\nTippen Sie auf einen erkannten Wert, um ihn als Eingabebetrag zu verwenden. Texterkennung in 9 Sprachen.";
 "help.chart.title" = "Kursdiagramme";
 "help.chart.body" = "Tippen Sie auf das Diagramm-Symbol auf dem Umrechnungsbildschirm, um den Kursverlauf anzuzeigen. Wechseln Sie zwischen Zeiträumen: 1 Woche, 1 Monat, 3 Monate, 1 Jahr, 2 Jahre und 5 Jahre.\n\nNutzen Sie Diagramme, um Trends zu erkennen und den besten Zeitpunkt zum Wechseln zu bestimmen.";
-"help.alerts.title" = "Kursalarme";
-"help.alerts.body" = "Legen Sie einen Zielkurs fest und werden Sie benachrichtigt, wenn er erreicht wird. Tippen Sie auf das Glocken-Symbol, um einen Alarm zu erstellen.\n\nWählen Sie, ob Sie benachrichtigt werden möchten, wenn der Kurs über oder unter Ihr Ziel fällt. Stellen Sie sicher, dass Benachrichtigungen in den Geräteeinstellungen aktiviert sind.";
 "help.favorites.title" = "Favoriten";
 "help.favorites.body" = "Speichern Sie Ihre meistgenutzten Währungspaare für schnellen Zugriff. Tippen Sie auf das Stern-Symbol, um Ihre Favoritenliste zu öffnen.\n\nSie können bis zu 50 Favoriten hinzufügen. Tippen Sie auf einen Favoriten, um das Währungspaar sofort zu laden. Häufig verwendete Paare werden automatisch oben sortiert.";
 "help.history.title" = "Verlauf und Export";
 "help.history.body" = "Alle Umrechnungen werden automatisch gespeichert (bis zu 1.000 Einträge). Tippen Sie auf das Verlauf-Symbol, um vergangene Umrechnungen nach Datum oder Währungscode zu filtern.\n\nExportieren Sie Ihren Verlauf als CSV oder JSON über die Teilen-Schaltfläche — ideal für die Ausgabenverfolgung auf Reisen.";
 "help.travel.title" = "Reise-Tools";
 "help.travel.body" = "Der Reise-Tab bietet drei praktische Werkzeuge:\n\n- Trinkgeldrechner — Wählen Sie ein Land, um lokale Trinkgeldgewohnheiten zu sehen (über 25 Länder). Passen Sie den Prozentsatz an oder verwenden Sie Vorschläge.\n\n- Steuerrechner — MwSt./Steuern hinzufügen oder herausrechnen. Wählen Sie Ihr Land für den lokalen Steuersatz.\n\n- Rechnungsteiler — Geben Sie die Gesamtsumme, Personenanzahl und optionales Trinkgeld ein, um den Anteil pro Person zu berechnen.";
-"help.widgets.title" = "Widgets und Live-Aktivität";
-"help.widgets.body" = "Fügen Sie Widgets zu Ihrem Startbildschirm oder Sperrbildschirm hinzu, um Kurse auf einen Blick zu sehen. 5 Widget-Typen verfügbar: Schnellumrechnung, Kursverfolgung, Favoriten, Sperrbildschirm und Live-Aktivität.\n\nHalten Sie den Startbildschirm gedrückt und tippen Sie auf +. Die Live-Aktivität zeigt Echtzeitkurse auf dem Sperrbildschirm und der Dynamic Island.";
+"help.widgets.title" = "Widgets";
+"help.widgets.body" = "Fügen Sie Widgets zu Ihrem Startbildschirm oder Sperrbildschirm hinzu, um Kurse auf einen Blick zu sehen. 4 Widget-Typen verfügbar: Schnellumrechnung, Kursverfolgung, Favoriten und Sperrbildschirm.\n\nHalten Sie den Startbildschirm gedrückt und tippen Sie auf +.";
 "help.gps.title" = "GPS-Währungserkennung";
 "help.gps.body" = "Wenn Sie den Standortzugriff erlauben, erkennt die App anhand Ihres Aufenthaltsorts die lokale Währung.\n\nWenn Sie in einem neuen Land ankommen und die App öffnen, schlägt sie einmalig vor, die Zielwährung zu wechseln – sie wechselt nie von selbst. Aktivierbar unter Einstellungen > Datenschutz > Ortungsdienste.";
 "help.offline.title" = "Offline-Modus";
@@ -424,11 +395,6 @@
 /* Steuermodusbeschreibungen */
 "tax.mode.add.description" = "Steuer zum Nettopreis hinzufügen";
 "tax.mode.extract.description" = "Steuer aus dem Bruttopreis berechnen";
-
-/* Kursalarm */
-"alert.reset" = "Zurücksetzen";
-"alert.status.waiting" = "Wartend";
-"alert.status.triggered" = "Ausgelöst";
 
 /* Startbildschirm */
 "splash.tapToSkip" = "Zum Überspringen tippen";

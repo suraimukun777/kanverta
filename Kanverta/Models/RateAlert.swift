@@ -6,6 +6,14 @@ enum AlertDirection: String, Codable {
     case below
 }
 
+/// - Warning: Dead model. Rate alerts were removed (RateAlertSheet,
+///   RateAlertService, and the notification/scheduling glue that populated
+///   and read this model are all gone). Nothing reads or writes `RateAlert`
+///   anymore. Kept — and kept in `SchemaV1` — because `SchemaV1` is already
+///   shipped to the App Store and removing a model would require a
+///   `SchemaV2` migration stage, which is out of proportion to deleting a
+///   dead type. See `UserPreferences.baseCurrency` for the same pattern.
+///   Delete when SchemaV2 is introduced.
 @Model
 final class RateAlert {
     var id: UUID = UUID()

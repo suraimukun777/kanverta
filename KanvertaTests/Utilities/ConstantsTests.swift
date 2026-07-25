@@ -48,7 +48,6 @@ final class ConstantsTests: XCTestCase {
     func testLimitsValues() {
         XCTAssertEqual(AppConstants.Limits.maxFavorites, 50)
         XCTAssertEqual(AppConstants.Limits.maxHistoryItems, 1000)
-        XCTAssertEqual(AppConstants.Limits.maxAlerts, 20)
         XCTAssertEqual(AppConstants.Limits.defaultDecimalPlaces, 2)
         XCTAssertEqual(AppConstants.Limits.cacheExpirationHours, 1)
         XCTAssertEqual(AppConstants.Limits.maxInputLength, 15)

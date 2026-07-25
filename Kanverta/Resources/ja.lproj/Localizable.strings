@@ -7,7 +7,6 @@
 "nav.history" = "履歴";
 "nav.favorites" = "お気に入り";
 "nav.settings" = "設定";
-"nav.rateAlerts" = "レートアラート";
 "nav.travelTools" = "旅行ツール";
 "nav.addFavorite" = "お気に入り追加";
 "nav.selectCurrency" = "通貨を選択";
@@ -21,9 +20,9 @@
 "onboarding.scan.title" = "スキャンして換算";
 "onboarding.scan.description" = "値札やメニュー、看板にカメラを向けるだけで\n自動的に換算します。";
 "onboarding.rates.title" = "レートを追跡";
-"onboarding.rates.description" = "為替レートの推移をチェックし、\n目標レートのアラートを設定できます。";
-"onboarding.widgets.title" = "ウィジェット & ライブアクティビティ";
-"onboarding.widgets.description" = "ホーム画面にウィジェットを追加し、\nロック画面でレートをリアルタイム表示。";
+"onboarding.rates.description" = "為替レートの推移をチェックし、\n詳細な履歴チャートで確認できます。";
+"onboarding.widgets.title" = "ホーム画面ウィジェット";
+"onboarding.widgets.description" = "ホーム画面にウィジェットを追加して、\nお気に入りのレートをひと目で確認。";
 
 /* ボタン */
 "button.done" = "完了";
@@ -34,8 +33,6 @@
 
 /* 換算画面 */
 "convert.chart" = "チャート";
-"convert.alert" = "アラート";
-"convert.live" = "ライブ";
 "convert.offline" = "オフライン";
 "convert.loadingPlaceholder" = "0.00";
 "convert.updated %@" = "%@ 更新";
@@ -64,23 +61,6 @@
 "favorites.from" = "変換元";
 "favorites.to" = "変換先";
 
-/* レートアラート */
-"alerts.empty.title" = "アラートなし";
-"alerts.empty.description" = "目標レートを設定して通知を受け取りましょう。";
-"alerts.addAlert" = "アラート追加";
-"alerts.newAlert" = "新規アラート";
-"alerts.pair" = "通貨ペア";
-"alerts.targetRate" = "目標レート";
-"alerts.direction" = "方向";
-"alerts.above" = "以上";
-"alerts.below" = "以下";
-"alerts.createAlert" = "アラート作成";
-"alerts.currentPair %@ %@" = "現在のペア — %@/%@";
-"alerts.otherPairs" = "その他のペア";
-"alerts.triggered" = "発動済み";
-"alerts.inactive" = "無効";
-"alerts.notificationHint" = "設定から通知を有効にしてアラートを受け取れます。";
-
 /* 設定 */
 "settings.title" = "設定";
 "settings.decimalPlaces" = "小数点以下の桁数";
@@ -90,9 +70,6 @@
 "settings.appearance.system" = "システム";
 "settings.appearance.light" = "ライト";
 "settings.appearance.dark" = "ダーク";
-"settings.notifications" = "通知";
-"settings.rateAlerts" = "レートアラート";
-"settings.rateAlertsHint" = "通貨ペアが目標レートに達すると通知されます。";
 "settings.data" = "データ";
 "settings.clearCache" = "キャッシュを削除";
 "settings.clearHistory" = "履歴を削除";
@@ -239,10 +216,6 @@
 "error.formula.tooManyTokens %lld" = "式が複雑すぎます（最大%lldトークン）。";
 "error.formula.numberTooLong %@" = "数字が長すぎます: %@";
 
-/* 通知 */
-"notification.rateAlert.title" = "レートアラート";
-"notification.rateAlert.body %@ %@ %@ %@ %@" = "%@/%@ が %@ に到達 (目標: %@ %@)";
-
 /* 共有 */
 "share.rate %@" = "レート: %@";
 
@@ -292,16 +265,14 @@
 "help.camera.body" = "カメラボタンをタップしてスキャナーを起動します。値札、メニュー、レシート、看板にカメラを向けると、数字が自動的に検出されます。\n\n検出された値をタップすると、換算の入力金額として使用できます。9言語のテキスト認識に対応しています。";
 "help.chart.title" = "レートチャート";
 "help.chart.body" = "換算画面のチャートアイコンをタップすると、為替レートの推移グラフが表示されます。期間は1週間、1ヶ月、3ヶ月、1年、2年、5年から切り替えられます。\n\nトレンドを確認して、最適な換算タイミングの判断に活用できます。";
-"help.alerts.title" = "レートアラート";
-"help.alerts.body" = "目標レートを設定すると、到達時に通知を受け取れます。換算画面のベルアイコンをタップしてアラートを作成します。\n\nレートが目標値を上回った時・下回った時のどちらで通知するか選択できます。端末の設定で通知が有効になっていることを確認してください。";
 "help.favorites.title" = "お気に入り";
 "help.favorites.body" = "よく使う通貨ペアを保存して素早くアクセスできます。星アイコンをタップしてお気に入りリストを開きます。\n\n最大50件まで登録可能。お気に入りをタップすると、その通貨ペアが即座に読み込まれます。よく使うペアは自動的に上位に表示されます。";
 "help.history.title" = "履歴とエクスポート";
 "help.history.body" = "すべての換算は自動保存されます（最大1,000件）。履歴アイコンをタップすると、日付や通貨コードで絞り込んで過去の換算を確認できます。\n\n共有ボタンからCSVまたはJSON形式でエクスポートできます。旅行中の経費管理に便利です。";
 "help.travel.title" = "旅行ツール";
 "help.travel.body" = "旅行タブには3つの便利なツールがあります：\n\n・チップ計算 — 国を選ぶと現地のチップ文化が表示されます（25ヶ国以上対応）。パーセンテージの調整や推奨額の確認ができます。\n\n・税金計算 — 消費税・VATの加算または抽出。国を選ぶと現地の税率が適用されます。\n\n・割り勘 — 合計金額、人数、チップ（任意）を入力して一人あたりの金額を計算します。";
-"help.widgets.title" = "ウィジェットとライブアクティビティ";
-"help.widgets.body" = "ホーム画面やロック画面にウィジェットを追加して、レートをひと目で確認できます。クイック変換、レート追跡、お気に入り、ロック画面、ライブアクティビティの5種類があります。\n\nウィジェットを追加するには、ホーム画面を長押しして＋ボタンをタップします。ライブアクティビティはロック画面やDynamic Islandでリアルタイムレートを表示します。";
+"help.widgets.title" = "ウィジェット";
+"help.widgets.body" = "ホーム画面やロック画面にウィジェットを追加して、レートをひと目で確認できます。クイック変換、レート追跡、お気に入り、ロック画面の4種類があります。\n\nウィジェットを追加するには、ホーム画面を長押しして＋ボタンをタップします。";
 "help.gps.title" = "GPS通貨自動検出";
 "help.gps.body" = "位置情報のアクセスを許可すると、現在地に基づいて現地通貨が検出されます。\n\n新しい国に到着してアプリを開くと、変換先を現地通貨に切り替えるかどうかを1度だけ提案します。勝手に切り替わることはありません。設定 > プライバシー > 位置情報サービスで有効にできます。";
 "help.offline.title" = "オフラインモード";
@@ -424,11 +395,6 @@
 /* 税計算モード説明 */
 "tax.mode.add.description" = "税抜き価格に税を加算";
 "tax.mode.extract.description" = "税込み価格から税額を算出";
-
-/* レートアラート */
-"alert.reset" = "リセット";
-"alert.status.waiting" = "待機中";
-"alert.status.triggered" = "トリガー済み";
 
 /* スプラッシュ */
 "splash.tapToSkip" = "タップしてスキップ";

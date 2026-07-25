@@ -7,7 +7,6 @@
 "nav.history" = "History";
 "nav.favorites" = "Favorites";
 "nav.settings" = "Settings";
-"nav.rateAlerts" = "Rate Alerts";
 "nav.travelTools" = "Travel Tools";
 "nav.addFavorite" = "Add Favorite";
 "nav.selectCurrency" = "Select Currency";
@@ -21,9 +20,9 @@
 "onboarding.scan.title" = "Scan & Convert";
 "onboarding.scan.description" = "Point your camera at price tags, menus,\nor signs for instant conversion.";
 "onboarding.rates.title" = "Track Rates";
-"onboarding.rates.description" = "Monitor exchange rate trends\nand set alerts for target rates.";
-"onboarding.widgets.title" = "Widgets & Live Activity";
-"onboarding.widgets.description" = "Add home screen widgets and track\nrates live on your Lock Screen.";
+"onboarding.rates.description" = "Monitor exchange rate trends\nwith detailed historical charts.";
+"onboarding.widgets.title" = "Home Screen Widgets";
+"onboarding.widgets.description" = "Add home screen widgets to see\nyour favorite rates at a glance.";
 
 /* Buttons */
 "button.done" = "Done";
@@ -34,8 +33,6 @@
 
 /* Convert Screen */
 "convert.chart" = "Chart";
-"convert.alert" = "Alert";
-"convert.live" = "Live";
 "convert.offline" = "Offline";
 "convert.loadingPlaceholder" = "0.00";
 "convert.updated %@" = "Updated %@";
@@ -64,23 +61,6 @@
 "favorites.from" = "From";
 "favorites.to" = "To";
 
-/* Rate Alerts */
-"alerts.empty.title" = "No Alerts";
-"alerts.empty.description" = "Set a target rate and get notified when it's reached.";
-"alerts.addAlert" = "Add Alert";
-"alerts.newAlert" = "New Alert";
-"alerts.pair" = "Pair";
-"alerts.targetRate" = "Target Rate";
-"alerts.direction" = "Direction";
-"alerts.above" = "Above";
-"alerts.below" = "Below";
-"alerts.createAlert" = "Create Alert";
-"alerts.currentPair %@ %@" = "Current Pair — %@/%@";
-"alerts.otherPairs" = "Other Pairs";
-"alerts.triggered" = "Triggered";
-"alerts.inactive" = "Inactive";
-"alerts.notificationHint" = "Enable notifications in Settings to receive alerts.";
-
 /* Settings */
 "settings.title" = "Settings";
 "settings.decimalPlaces" = "Decimal Places";
@@ -90,9 +70,6 @@
 "settings.appearance.system" = "System";
 "settings.appearance.light" = "Light";
 "settings.appearance.dark" = "Dark";
-"settings.notifications" = "Notifications";
-"settings.rateAlerts" = "Rate Alerts";
-"settings.rateAlertsHint" = "You'll be notified when a currency pair reaches your target rate.";
 "settings.data" = "Data";
 "settings.clearCache" = "Clear Cache";
 "settings.clearHistory" = "Clear History";
@@ -242,10 +219,6 @@
 "error.formula.tooManyTokens %lld" = "Expression too complex (max %lld tokens).";
 "error.formula.numberTooLong %@" = "Number too long: %@";
 
-/* Notifications */
-"notification.rateAlert.title" = "Rate Alert";
-"notification.rateAlert.body %@ %@ %@ %@ %@" = "%@/%@ reached %@ (target: %@ %@)";
-
 /* Share */
 "share.rate %@" = "Rate: %@";
 
@@ -292,16 +265,14 @@
 "help.camera.body" = "Tap the camera button to open the scanner. Point your camera at price tags, menus, receipts, or signs — the app detects numbers automatically.\n\nTap a detected value to use it as the input amount for conversion. Supports 9 languages for text recognition.";
 "help.chart.title" = "Rate Charts";
 "help.chart.body" = "Tap the chart icon on the conversion screen to view exchange rate history. You can switch between periods: 1 week, 1 month, 3 months, 1 year, 2 years, and 5 years.\n\nUse charts to spot trends and decide the best time to exchange.";
-"help.alerts.title" = "Rate Alerts";
-"help.alerts.body" = "Set a target exchange rate and get notified when it's reached. Tap the bell icon on the conversion screen to create an alert.\n\nChoose whether to be notified when the rate goes above or below your target. Make sure notifications are enabled in your device Settings.";
 "help.favorites.title" = "Favorites";
 "help.favorites.body" = "Save your most-used currency pairs for quick access. Tap the star icon to open your favorites list.\n\nYou can add up to 50 favorites. Tap a favorite to instantly load that currency pair. Frequently used pairs are automatically sorted to the top.";
 "help.history.title" = "History & Export";
 "help.history.body" = "All conversions are saved automatically (up to 1,000 entries). Tap the history icon to browse past conversions, filtered by date or currency code.\n\nYou can export your history as CSV or JSON via the share button — useful for expense tracking during travel.";
 "help.travel.title" = "Travel Tools";
 "help.travel.body" = "The Travel tab provides three essential tools:\n\n• Tip Calculator — Select a country to see local tipping customs (25+ countries). Adjust the percentage or use suggested amounts.\n\n• Tax Calculator — Add or extract VAT/sales tax. Select your country to use the local tax rate.\n\n• Bill Split — Enter the total, number of people, and optional tip to calculate each person's share.";
-"help.widgets.title" = "Widgets & Live Activity";
-"help.widgets.body" = "Add widgets to your Home Screen or Lock Screen for at-a-glance rates. 5 widget types are available: Quick Convert, Rate Tracker, Favorites, Lock Screen, and Live Activity.\n\nTo add a widget, long-press your Home Screen and tap the + button. Live Activity shows real-time rates on your Lock Screen and Dynamic Island.";
+"help.widgets.title" = "Widgets";
+"help.widgets.body" = "Add widgets to your Home Screen or Lock Screen for at-a-glance rates. 4 widget types are available: Quick Convert, Rate Tracker, Favorites, and Lock Screen.\n\nTo add a widget, long-press your Home Screen and tap the + button.";
 "help.gps.title" = "GPS Currency Detection";
 "help.gps.body" = "When you allow location access, the app detects the local currency based on where you are.\n\nWhen you arrive in a new country and open the app, it offers once to switch your target currency — it never switches on its own. You can enable this in Settings > Privacy > Location Services.";
 "help.offline.title" = "Offline Mode";
@@ -424,11 +395,6 @@
 /* Tax mode descriptions */
 "tax.mode.add.description" = "Add tax to pre-tax price";
 "tax.mode.extract.description" = "Extract tax from tax-inclusive price";
-
-/* Rate alert */
-"alert.reset" = "Reset";
-"alert.status.waiting" = "Waiting";
-"alert.status.triggered" = "Triggered";
 
 /* Splash */
 "splash.tapToSkip" = "Tap to skip";

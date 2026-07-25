@@ -40,7 +40,6 @@ struct SettingsSheet: View {
             Form {
                 removeAdsSection
                 displaySection
-                notificationsSection
                 privacySection
                 dataSection
                 helpSection
@@ -170,18 +169,6 @@ struct SettingsSheet: View {
             }
         } header: {
             Label(String(localized: "settings.display"), systemImage: "textformat.size")
-        }
-    }
-
-    // MARK: - Notifications Section
-
-    private var notificationsSection: some View {
-        Section {
-            Text(String(localized: "settings.rateAlertsHint"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        } header: {
-            Label(String(localized: "settings.notifications"), systemImage: "bell")
         }
     }
 

@@ -15,10 +15,6 @@ enum AppConstants {
         static let removeAdsProductID = "com.kanverta.app.removeads"
     }
 
-    enum BackgroundTask {
-        static let rateCheckIdentifier = "com.kanverta.ratecheck"
-    }
-
     enum Ads {
         #if DEBUG
         static let bannerAdUnitID = "ca-app-pub-3940256099942544/2934735716"
@@ -30,7 +26,6 @@ enum AppConstants {
     enum Limits {
         static let maxFavorites = 50
         static let maxHistoryItems = 1000
-        static let maxAlerts = 20
         static let defaultDecimalPlaces = 2
         static let cacheExpirationHours = 1
         static let historicalCacheCleanupDays = 2000

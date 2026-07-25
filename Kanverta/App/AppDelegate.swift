@@ -1,70 +1,34 @@
 import UIKit
 import UserNotifications
 import BackgroundTasks
-import WidgetKit
 import OSLog
 
-final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+final class AppDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        UNUserNotificationCenter.current().delegate = self
-        registerBackgroundTasks()
+        cleanUpLegacyAlertAndLiveActivityScheduling()
         return true
     }
 
-    // MARK: - Background Tasks
+    // MARK: - Legacy Cleanup
 
-    private func registerBackgroundTasks() {
-        BGTaskScheduler.shared.register(
-            forTaskWithIdentifier: AppConstants.BackgroundTask.rateCheckIdentifier,
-            using: nil
-        ) { task in
-            guard let refreshTask = task as? BGAppRefreshTask else { return }
-            self.handleRateCheckTask(refreshTask)
-        }
-    }
-
-    func scheduleRateCheckTask() {
-        let request = BGAppRefreshTaskRequest(identifier: AppConstants.BackgroundTask.rateCheckIdentifier)
-        request.earliestBeginDate = Date(timeIntervalSinceNow: AppConstants.Timing.backgroundRefreshIntervalSeconds)
-        do {
-            try BGTaskScheduler.shared.submit(request)
-            Logger.network.info("Scheduled background rate check task")
-        } catch {
-            Logger.network.error("Failed to schedule rate check: \(error.localizedDescription)")
-        }
-    }
-
-    private func handleRateCheckTask(_ task: BGAppRefreshTask) {
-        scheduleRateCheckTask() // Reschedule
-
-        let fetchTask = Task { @MainActor in
-            do {
-                let service = DIContainer.shared.resolveOptional(CurrencyServiceProtocol.self)
-                if let service = service as? CurrencyService {
-                    _ = try await service.fetchLatestRates(base: "USD")
-                }
-                // Check alerts if service is available
-                if let alertService = DIContainer.shared.resolveOptional(RateAlertService.self) {
-                    Logger.network.debug("Alert service available for background check: \(String(describing: alertService))")
-                }
-                WidgetCenter.shared.reloadAllTimelines()
-                task.setTaskCompleted(success: true)
-            } catch {
-                Logger.network.error("Background rate check failed: \(error.localizedDescription)")
-                task.setTaskCompleted(success: false)
-            }
-        }
-        task.expirationHandler = { fetchTask.cancel() }
-    }
-
-    // MARK: - Notification Delegate
-
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound, .badge]
-    }
-
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        Logger.data.info("Notification tapped: \(response.notification.request.identifier)")
+    /// Upgrade shim for users coming from a version that had rate alerts and
+    /// Live Activity. Those features scheduled real system-level work —
+    /// `UNUserNotificationCenter` notification requests (`RateAlertService`)
+    /// and a `BGAppRefreshTask` (`AppConstants.BackgroundTask.rateCheckIdentifier`,
+    /// registered here) — that the system holds onto independently of the
+    /// app's code. Deleting the Swift code that created them does not cancel
+    /// them: a user who set an alert on the shipped version would still get
+    /// "the rate reached ¥150" notifications firing for a feature that no
+    /// longer exists in the app.
+    ///
+    /// Both calls are idempotent (cancelling nothing is a no-op) and there is
+    /// no other notification or background-task feature in the app, so this
+    /// runs unconditionally on every launch rather than gating it behind a
+    /// version check. Safe to delete once the pre-removal version is no
+    /// longer meaningfully in the wild.
+    private func cleanUpLegacyAlertAndLiveActivityScheduling() {
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        BGTaskScheduler.shared.cancelAllTaskRequests()
     }
 }

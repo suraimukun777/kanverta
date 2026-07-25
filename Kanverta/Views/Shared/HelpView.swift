@@ -15,7 +15,6 @@ struct HelpView: View {
         HelpSection(titleKey: "help.formula.title", bodyKey: "help.formula.body", icon: "function"),
         HelpSection(titleKey: "help.camera.title", bodyKey: "help.camera.body", icon: "camera.viewfinder"),
         HelpSection(titleKey: "help.chart.title", bodyKey: "help.chart.body", icon: "chart.line.uptrend.xyaxis"),
-        HelpSection(titleKey: "help.alerts.title", bodyKey: "help.alerts.body", icon: "bell.badge"),
         HelpSection(titleKey: "help.favorites.title", bodyKey: "help.favorites.body", icon: "star"),
         HelpSection(titleKey: "help.history.title", bodyKey: "help.history.body", icon: "clock.arrow.circlepath"),
         HelpSection(titleKey: "help.travel.title", bodyKey: "help.travel.body", icon: "airplane.departure"),

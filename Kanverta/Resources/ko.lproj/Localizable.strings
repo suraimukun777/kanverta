@@ -7,7 +7,6 @@
 "nav.history" = "기록";
 "nav.favorites" = "즐겨찾기";
 "nav.settings" = "설정";
-"nav.rateAlerts" = "환율 알림";
 "nav.travelTools" = "여행 도구";
 "nav.addFavorite" = "즐겨찾기 추가";
 "nav.selectCurrency" = "통화 선택";
@@ -21,9 +20,9 @@
 "onboarding.scan.title" = "스캔하여 환산";
 "onboarding.scan.description" = "가격표, 메뉴, 간판에 카메라를 비추면\n자동으로 환산됩니다.";
 "onboarding.rates.title" = "환율 추적";
-"onboarding.rates.description" = "환율 추이를 확인하고\n목표 환율 알림을 설정하세요.";
-"onboarding.widgets.title" = "위젯 & 라이브 액티비티";
-"onboarding.widgets.description" = "홈 화면에 위젯을 추가하고\n잠금 화면에서 환율을 실시간 확인하세요.";
+"onboarding.rates.description" = "환율 추이를 확인하고\n상세한 히스토리 차트를 살펴보세요.";
+"onboarding.widgets.title" = "홈 화면 위젯";
+"onboarding.widgets.description" = "홈 화면에 위젯을 추가하고\n자주 쓰는 환율을 한눈에 확인하세요.";
 
 /* 버튼 */
 "button.done" = "완료";
@@ -34,8 +33,6 @@
 
 /* 환산 화면 */
 "convert.chart" = "차트";
-"convert.alert" = "알림";
-"convert.live" = "실시간";
 "convert.offline" = "오프라인";
 "convert.loadingPlaceholder" = "0.00";
 "convert.updated %@" = "%@ 업데이트";
@@ -64,23 +61,6 @@
 "favorites.from" = "원래 통화";
 "favorites.to" = "대상 통화";
 
-/* 환율 알림 */
-"alerts.empty.title" = "알림 없음";
-"alerts.empty.description" = "목표 환율을 설정하고 도달 시 알림을 받으세요.";
-"alerts.addAlert" = "알림 추가";
-"alerts.newAlert" = "새 알림";
-"alerts.pair" = "통화 쌍";
-"alerts.targetRate" = "목표 환율";
-"alerts.direction" = "방향";
-"alerts.above" = "이상";
-"alerts.below" = "이하";
-"alerts.createAlert" = "알림 생성";
-"alerts.currentPair %@ %@" = "현재 쌍 — %@/%@";
-"alerts.otherPairs" = "다른 통화 쌍";
-"alerts.triggered" = "발동됨";
-"alerts.inactive" = "비활성";
-"alerts.notificationHint" = "알림을 받으려면 설정에서 알림을 활성화하세요.";
-
 /* 설정 */
 "settings.title" = "설정";
 "settings.decimalPlaces" = "소수점 자릿수";
@@ -90,9 +70,6 @@
 "settings.appearance.system" = "시스템";
 "settings.appearance.light" = "라이트";
 "settings.appearance.dark" = "다크";
-"settings.notifications" = "알림";
-"settings.rateAlerts" = "환율 알림";
-"settings.rateAlertsHint" = "통화 쌍이 목표 환율에 도달하면 알림을 보냅니다.";
 "settings.data" = "데이터";
 "settings.clearCache" = "캐시 삭제";
 "settings.clearHistory" = "기록 삭제";
@@ -242,10 +219,6 @@
 "error.formula.tooManyTokens %lld" = "수식이 너무 복잡합니다 (최대 %lld개 토큰).";
 "error.formula.numberTooLong %@" = "숫자가 너무 깁니다: %@";
 
-/* 알림 */
-"notification.rateAlert.title" = "환율 알림";
-"notification.rateAlert.body %@ %@ %@ %@ %@" = "%@/%@가 %@에 도달 (목표: %@ %@)";
-
 /* 공유 */
 "share.rate %@" = "환율: %@";
 
@@ -292,16 +265,14 @@
 "help.camera.body" = "카메라 버튼을 탭하여 스캐너를 엽니다. 가격표, 메뉴, 영수증, 간판에 카메라를 향하면 숫자가 자동으로 감지됩니다.\n\n감지된 값을 탭하면 변환 입력 금액으로 사용됩니다. 9개 언어의 텍스트 인식을 지원합니다.";
 "help.chart.title" = "환율 차트";
 "help.chart.body" = "변환 화면의 차트 아이콘을 탭하면 환율 변동 추이를 확인할 수 있습니다. 기간 전환: 1주, 1개월, 3개월, 1년, 2년, 5년.\n\n차트로 추세를 파악하고 최적의 환전 시기를 판단하세요.";
-"help.alerts.title" = "환율 알림";
-"help.alerts.body" = "목표 환율을 설정하면 도달 시 알림을 받을 수 있습니다. 변환 화면의 벨 아이콘을 탭하여 알림을 생성하세요.\n\n환율이 목표를 상회하거나 하회할 때 알림을 받을지 선택할 수 있습니다. 기기 설정에서 알림이 활성화되어 있는지 확인하세요.";
 "help.favorites.title" = "즐겨찾기";
 "help.favorites.body" = "자주 사용하는 통화 쌍을 저장하여 빠르게 접근할 수 있습니다. 별 아이콘을 탭하여 즐겨찾기 목록을 엽니다.\n\n최대 50개까지 등록 가능합니다. 즐겨찾기를 탭하면 해당 통화 쌍이 즉시 로드됩니다. 자주 사용하는 쌍은 자동으로 상위에 표시됩니다.";
 "help.history.title" = "기록 및 내보내기";
 "help.history.body" = "모든 변환은 자동 저장됩니다(최대 1,000건). 기록 아이콘을 탭하여 날짜 또는 통화 코드로 필터링하여 확인할 수 있습니다.\n\n공유 버튼으로 CSV 또는 JSON 형식으로 내보낼 수 있습니다. 여행 중 경비 관리에 유용합니다.";
 "help.travel.title" = "여행 도구";
 "help.travel.body" = "여행 탭에는 세 가지 유용한 도구가 있습니다:\n\n・팁 계산기 — 국가를 선택하면 현지 팁 문화를 확인할 수 있습니다(25개국 이상 지원). 퍼센트 조정 및 추천 금액 확인이 가능합니다.\n\n・세금 계산기 — 부가세/소비세를 추가하거나 추출합니다. 국가를 선택하면 현지 세율이 적용됩니다.\n\n・더치페이 — 총 금액, 인원수, 선택적 팁을 입력하여 1인당 금액을 계산합니다.";
-"help.widgets.title" = "위젯 및 라이브 활동";
-"help.widgets.body" = "홈 화면이나 잠금 화면에 위젯을 추가하여 환율을 한눈에 확인하세요. 빠른 변환, 환율 추적, 즐겨찾기, 잠금 화면, 라이브 활동 등 5종류의 위젯이 있습니다.\n\n위젯 추가: 홈 화면을 길게 누른 후 + 버튼을 탭합니다. 라이브 활동은 잠금 화면과 다이나믹 아일랜드에서 실시간 환율을 표시합니다.";
+"help.widgets.title" = "위젯";
+"help.widgets.body" = "홈 화면이나 잠금 화면에 위젯을 추가하여 환율을 한눈에 확인하세요. 빠른 변환, 환율 추적, 즐겨찾기, 잠금 화면 등 4종류의 위젯이 있습니다.\n\n위젯 추가: 홈 화면을 길게 누른 후 + 버튼을 탭합니다.";
 "help.gps.title" = "GPS 통화 자동 감지";
 "help.gps.body" = "위치 접근을 허용하면 현재 위치를 기준으로 현지 통화를 감지합니다.\n\n새로운 국가에 도착해 앱을 열면 대상 통화를 전환할지 한 번만 제안하며, 임의로 바꾸지 않습니다. 설정 > 개인정보 보호 > 위치 서비스에서 켤 수 있습니다.";
 "help.offline.title" = "오프라인 모드";
@@ -424,11 +395,6 @@
 /* 세금 계산 모드 설명 */
 "tax.mode.add.description" = "세전 가격에 세금 추가";
 "tax.mode.extract.description" = "세금 포함 가격에서 세액 추출";
-
-/* 환율 알림 */
-"alert.reset" = "초기화";
-"alert.status.waiting" = "대기 중";
-"alert.status.triggered" = "트리거됨";
 
 /* 스플래시 */
 "splash.tapToSkip" = "탭하여 건너뛰기";

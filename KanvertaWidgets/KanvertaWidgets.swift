@@ -15,6 +15,5 @@ struct KanvertaWidgetsBundle: WidgetBundle {
         FavoritesWidget()
         RateTrackerWidget()
         LockScreenWidget()
-        RateTrackingLiveActivity()
     }
 }

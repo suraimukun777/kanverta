@@ -1,4 +1,3 @@
-import ActivityKit
 import Foundation
 import SwiftData
 import OSLog
@@ -7,10 +6,6 @@ import WidgetKit
 @MainActor
 @Observable
 final class ConvertViewModel {
-
-    // MARK: - Live Activity
-
-    let liveActivityService = LiveActivityService()
 
     // MARK: - State
 
@@ -352,9 +347,6 @@ final class ConvertViewModel {
                 previousRate: previousRate
             )
             WidgetCenter.shared.reloadAllTimelines()
-            if liveActivityService.isTracking {
-                await liveActivityService.updateTracking(rate: result.rate, previousRate: previousRate)
-            }
         } catch {
             logger.error("Conversion error: \(error.localizedDescription)")
             // Same guard as the success path above, for the same reason: a
