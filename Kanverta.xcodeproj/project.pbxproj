@@ -97,11 +97,13 @@
 		DB5B8007ED112FA2A75200A9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4F8E2992289FD01A8FAC176A /* Assets.xcassets */; };
 		DDC4F4340077A2C2A6D61DBD /* SplashScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0CA1FED9B744FA9E2B7FFE /* SplashScreenView.swift */; };
 		E306D0299AD3F612B6E5052E /* TaxCalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C207A0EAB5A7F7979C433333 /* TaxCalculatorView.swift */; };
+		E385B54EE21D16EFB04B5FAF /* FormulaEvaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D92677346FB5458BBC50AC58 /* FormulaEvaluator.swift */; };
 		E5366CE2A92AFBE35E7ECCA2 /* HistoricalRateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ACE97650967A45C8DA2EFE6 /* HistoricalRateServiceTests.swift */; };
 		E5866573313190290461D51E /* DIContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08C668CB4BF96F15E4EEEE2C /* DIContainer.swift */; };
 		E635D44732F74B85AD0D94B9 /* ConvertScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36A33FEF414F73D2E58CB943 /* ConvertScreen.swift */; };
 		E683438172FD20F9C8891379 /* GlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8416BA6CE5BF412940A420 /* GlassCard.swift */; };
 		E9AD4B57FD35C8C0067ACC83 /* Tokenizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C028E30B81D5342C7B629AF9 /* Tokenizer.swift */; };
+		E9FE8970F1A68ED3538BE65C /* FormulaEvaluatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5599F1BF1AFE28D9D94DAD14 /* FormulaEvaluatorTests.swift */; };
 		EA4CEC0A4CD6AEF5A730EE0D /* ConversionStateStoreMocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40DE38BB1736A5537E2976A2 /* ConversionStateStoreMocks.swift */; };
 		EB17226C2BF0FF6C1CADD730 /* PulseIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 207805F0A9F611083CFB10AB /* PulseIndicator.swift */; };
 		EB81F61B9FE2EC066601CBFC /* AdManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EA4C8EF2CF4C4F7F010805 /* AdManager.swift */; };
@@ -200,6 +202,7 @@
 		4C2AD97262EF0C36137491CA /* TravelScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelScreen.swift; sourceTree = "<group>"; };
 		4CAF015BEDEFA2D59DF43898 /* HistorySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistorySheet.swift; sourceTree = "<group>"; };
 		4F8E2992289FD01A8FAC176A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5599F1BF1AFE28D9D94DAD14 /* FormulaEvaluatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaEvaluatorTests.swift; sourceTree = "<group>"; };
 		5C4854E44D165E97F652C503 /* SchemaVersions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchemaVersions.swift; sourceTree = "<group>"; };
 		5C9D5B431626559C0BA5D502 /* NumberPadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberPadView.swift; sourceTree = "<group>"; };
 		5E02CE5B758FF53FC099105E /* NumberFormattingHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberFormattingHelper.swift; sourceTree = "<group>"; };
@@ -267,6 +270,7 @@
 		D6697D16C2DC9A4A1B303CFE /* ConvertViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertViewModel.swift; sourceTree = "<group>"; };
 		D7E0B1B26F96DDC097FC0F9E /* KanvertaWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KanvertaWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D90EF3EFB9BCD17F874720E5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D92677346FB5458BBC50AC58 /* FormulaEvaluator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaEvaluator.swift; sourceTree = "<group>"; };
 		DA4EAE67A040576DFE12EBF3 /* UserPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserPreferences.swift; sourceTree = "<group>"; };
 		DACF3E6B6CB954309F8119D8 /* CameraFAB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraFAB.swift; sourceTree = "<group>"; };
 		DB3E3094C619AF471CAFCA31 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -412,6 +416,7 @@
 				CF711DB42D5B1D2EB7F097F2 /* ConversionStateStoreTests.swift */,
 				FF563BB4A361932EA8D08291 /* ExportServiceExtendedTests.swift */,
 				CE8140ADE5A9FB9FADD47DB7 /* ExportServiceTests.swift */,
+				5599F1BF1AFE28D9D94DAD14 /* FormulaEvaluatorTests.swift */,
 				8ACE97650967A45C8DA2EFE6 /* HistoricalRateServiceTests.swift */,
 				868A5BDED73F3AB65BB9A43D /* ServiceTests.swift */,
 				859369F15B34C8B44CE5451B /* SharingServiceTests.swift */,
@@ -584,6 +589,7 @@
 				45BEC4C1FBCBA68A50B4DD99 /* ConversionStateStore.swift */,
 				0EFAA8A7FE67A0470E950872 /* CurrencyService.swift */,
 				7B98CE6C42374ACFB81E0A38 /* ExportService.swift */,
+				D92677346FB5458BBC50AC58 /* FormulaEvaluator.swift */,
 				DC83BBCA46C9225C77417B1B /* HistoricalRateService.swift */,
 				732F9E874BEEE6ED27C7919E /* LocationService.swift */,
 				A93033244017A0E4DA3AD36E /* NetworkMonitor.swift */,
@@ -824,6 +830,7 @@
 				1743092BA5711BA613D2AAD5 /* FavoritesSheet.swift in Sources */,
 				7BB7069A69DD8C4A17F21375 /* FeeCalculatorView.swift in Sources */,
 				992D8BF12304435DACC66798 /* FormulaBarView.swift in Sources */,
+				E385B54EE21D16EFB04B5FAF /* FormulaEvaluator.swift in Sources */,
 				5DF51F3547B0FEC304398507 /* FormulaInputRules.swift in Sources */,
 				A65FB9400A7ACC49D42A9863 /* FormulaModels.swift in Sources */,
 				E683438172FD20F9C8891379 /* GlassCard.swift in Sources */,
@@ -886,6 +893,7 @@
 				F8AC6FB46DFC9C0D3C0E525F /* EvaluatorTests.swift in Sources */,
 				4CB1C7FA7950675D5FEB3DFA /* ExportServiceExtendedTests.swift in Sources */,
 				2695C2FE72870F7DC54E7F2A /* ExportServiceTests.swift in Sources */,
+				E9FE8970F1A68ED3538BE65C /* FormulaEvaluatorTests.swift in Sources */,
 				A45BED8856560690219F9897 /* FormulaInputRulesTests.swift in Sources */,
 				ED8060EE04F0CE3CF62D0A7C /* FormulaIntegrationTests.swift in Sources */,
 				FF10D11412C806EE5E089AB0 /* FormulaModelsTests.swift in Sources */,
