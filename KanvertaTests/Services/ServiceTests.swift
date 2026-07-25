@@ -61,7 +61,8 @@ final class CurrencyServiceStaticTests: XCTestCase {
 
     func testCurrencyRegionsHasPopularGroup() {
         let regions = CurrencyService.currencyRegions
-        let popular = regions.first(where: { $0.name == "Popular" })
+        let popularName = String(localized: "region.popular")
+        let popular = regions.first(where: { $0.name == popularName })
         XCTAssertNotNil(popular, "currencyRegions should have a 'Popular' group")
         if let popular {
             XCTAssertFalse(popular.codes.isEmpty, "Popular group should have currency codes")

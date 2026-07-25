@@ -201,8 +201,6 @@
 "accessibility.statusLive" = "실시간 환율";
 "accessibility.statusOffline" = "오프라인 모드";
 "accessibility.formulaBar %@" = "수식: %@";
-"accessibility.ocrDetectedValue %@" = "감지된 값: %@";
-"accessibility.ocrDetectedValue.hint" = "탭하여 이 값을 사용";
 
 /* 프리미엄 / 광고 */
 "settings.premium" = "프리미엄";

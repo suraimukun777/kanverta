@@ -201,8 +201,6 @@
 "accessibility.statusLive" = "Taux en direct";
 "accessibility.statusOffline" = "Mode hors ligne";
 "accessibility.formulaBar %@" = "Formule : %@";
-"accessibility.ocrDetectedValue %@" = "Valeur détectée : %@";
-"accessibility.ocrDetectedValue.hint" = "Touchez pour utiliser cette valeur";
 
 /* Premium / Publicités */
 "settings.premium" = "Premium";

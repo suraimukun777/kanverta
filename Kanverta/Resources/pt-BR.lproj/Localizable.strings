@@ -201,8 +201,6 @@
 "accessibility.statusLive" = "Taxas ao vivo";
 "accessibility.statusOffline" = "Modo offline";
 "accessibility.formulaBar %@" = "Fórmula: %@";
-"accessibility.ocrDetectedValue %@" = "Valor detectado: %@";
-"accessibility.ocrDetectedValue.hint" = "Toque para usar este valor";
 
 /* Premium / Anúncios */
 "settings.premium" = "Premium";

@@ -201,8 +201,6 @@
 "accessibility.statusLive" = "Tipos en vivo";
 "accessibility.statusOffline" = "Modo sin conexión";
 "accessibility.formulaBar %@" = "Fórmula: %@";
-"accessibility.ocrDetectedValue %@" = "Valor detectado: %@";
-"accessibility.ocrDetectedValue.hint" = "Toca para usar este valor";
 
 /* Premium / Anuncios */
 "settings.premium" = "Premium";

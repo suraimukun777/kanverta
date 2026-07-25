@@ -201,8 +201,6 @@
 "accessibility.statusLive" = "Live rates";
 "accessibility.statusOffline" = "Offline mode";
 "accessibility.formulaBar %@" = "Formula: %@";
-"accessibility.ocrDetectedValue %@" = "Detected value: %@";
-"accessibility.ocrDetectedValue.hint" = "Tap to use this value";
 
 /* Premium / Ads */
 "settings.premium" = "Premium";

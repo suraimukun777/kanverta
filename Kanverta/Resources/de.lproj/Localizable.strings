@@ -201,8 +201,6 @@
 "accessibility.statusLive" = "Live-Kurse";
 "accessibility.statusOffline" = "Offline-Modus";
 "accessibility.formulaBar %@" = "Formel: %@";
-"accessibility.ocrDetectedValue %@" = "Erkannter Wert: %@";
-"accessibility.ocrDetectedValue.hint" = "Tippen, um diesen Wert zu verwenden";
 
 /* Premium / Werbung */
 "settings.premium" = "Premium";

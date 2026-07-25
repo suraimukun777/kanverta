@@ -198,8 +198,6 @@
 "accessibility.statusLive" = "リアルタイムレート";
 "accessibility.statusOffline" = "オフラインモード";
 "accessibility.formulaBar %@" = "計算式: %@";
-"accessibility.ocrDetectedValue %@" = "検出された値: %@";
-"accessibility.ocrDetectedValue.hint" = "タップしてこの値を使用";
 
 /* プレミアム / 広告 */
 "settings.premium" = "プレミアム";
