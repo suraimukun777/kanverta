@@ -90,9 +90,6 @@
 "settings.appearance.system" = "Système";
 "settings.appearance.light" = "Clair";
 "settings.appearance.dark" = "Sombre";
-"settings.currency" = "Devise";
-"settings.baseCurrency" = "Devise de base";
-"settings.secondaryCurrency" = "Devise secondaire";
 "settings.notifications" = "Notifications";
 "settings.rateAlerts" = "Alertes de taux";
 "settings.rateAlertsHint" = "Vous serez notifié lorsqu'une paire de devises atteint votre taux cible.";
@@ -308,7 +305,7 @@
 "help.widgets.title" = "Widgets et activité en direct";
 "help.widgets.body" = "Ajoutez des widgets à votre écran d'accueil ou de verrouillage pour voir les taux d'un coup d'œil. 5 types disponibles : Conversion rapide, Suivi de taux, Favoris, Écran de verrouillage et Activité en direct.\n\nPour ajouter un widget, maintenez l'écran d'accueil et appuyez sur +. L'activité en direct affiche les taux en temps réel sur l'écran de verrouillage et la Dynamic Island.";
 "help.gps.title" = "Détection GPS de devise";
-"help.gps.body" = "Lorsque l'accès à la localisation est activé, l'app détecte automatiquement la devise locale en fonction de votre position.\n\nParticulièrement utile en voyage — la devise cible se met à jour en arrivant dans un nouveau pays. Activez-le dans Réglages > Confidentialité > Service de localisation.";
+"help.gps.body" = "Si vous autorisez l'accès à la localisation, l'app détecte la devise locale selon l'endroit où vous êtes.\n\nÀ votre arrivée dans un nouveau pays, l'app propose une seule fois de changer la devise cible ; elle ne change jamais d'elle-même. Activez-le dans Réglages > Confidentialité > Service de localisation.";
 "help.offline.title" = "Mode hors ligne";
 "help.offline.body" = "Sans connexion internet, l'app continue de fonctionner avec les taux de change en cache. Une bannière hors ligne apparaît en haut de l'écran.\n\nLes taux en cache sont valides pendant 1 heure, mais même les taux expirés sont utilisés comme secours hors ligne pour que vous puissiez toujours convertir.";
 

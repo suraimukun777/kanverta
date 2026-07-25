@@ -90,9 +90,6 @@
 "settings.appearance.system" = "Sistema";
 "settings.appearance.light" = "Claro";
 "settings.appearance.dark" = "Escuro";
-"settings.currency" = "Moeda";
-"settings.baseCurrency" = "Moeda base";
-"settings.secondaryCurrency" = "Moeda secundária";
 "settings.notifications" = "Notificações";
 "settings.rateAlerts" = "Alertas de câmbio";
 "settings.rateAlertsHint" = "Você será notificado quando um par de moedas atingir sua taxa-alvo.";
@@ -308,7 +305,7 @@
 "help.widgets.title" = "Widgets e atividade ao vivo";
 "help.widgets.body" = "Adicione widgets à tela inicial ou de bloqueio para ver taxas rapidamente. 5 tipos disponíveis: Conversão rápida, Rastreamento de taxa, Favoritos, Tela de bloqueio e Atividade ao vivo.\n\nPara adicionar, mantenha a tela inicial pressionada e toque em +. A atividade ao vivo mostra taxas em tempo real na tela de bloqueio e na Dynamic Island.";
 "help.gps.title" = "Detecção GPS de moeda";
-"help.gps.body" = "Quando o acesso à localização está ativado, o app detecta automaticamente a moeda local com base na sua posição.\n\nEspecialmente útil em viagens — a moeda de destino é atualizada ao chegar em um novo país. Ative em Ajustes > Privacidade > Serviços de Localização.";
+"help.gps.body" = "Ao permitir o acesso à localização, o app detecta a moeda local com base em onde você está.\n\nQuando você chega a um novo país e abre o app, ele sugere uma única vez trocar a moeda de destino — nunca troca sozinho. Ative em Ajustes > Privacidade > Serviços de Localização.";
 "help.offline.title" = "Modo offline";
 "help.offline.body" = "Sem conexão com a internet, o app continua funcionando com taxas de câmbio em cache. Um banner offline aparece no topo da tela.\n\nAs taxas em cache são válidas por 1 hora, mas mesmo taxas expiradas são usadas como reserva offline para que você sempre possa converter.";
 

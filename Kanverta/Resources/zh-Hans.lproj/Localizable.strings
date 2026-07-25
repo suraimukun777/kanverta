@@ -90,9 +90,6 @@
 "settings.appearance.system" = "跟随系统";
 "settings.appearance.light" = "浅色";
 "settings.appearance.dark" = "深色";
-"settings.currency" = "货币";
-"settings.baseCurrency" = "基础货币";
-"settings.secondaryCurrency" = "次要货币";
 "settings.notifications" = "通知";
 "settings.rateAlerts" = "汇率提醒";
 "settings.rateAlertsHint" = "当货币对达到目标汇率时将通知您。";
@@ -308,7 +305,7 @@
 "help.widgets.title" = "小组件与实时活动";
 "help.widgets.body" = "将小组件添加到主屏幕或锁定屏幕，随时查看汇率。提供5种小组件：快速换算、汇率追踪、收藏夹、锁屏和实时活动。\n\n添加小组件：长按主屏幕后点击+按钮。实时活动可在锁屏和灵动岛显示实时汇率。";
 "help.gps.title" = "GPS货币自动检测";
-"help.gps.body" = "启用位置访问后，应用会根据当前位置自动检测当地货币。\n\n旅行时特别方便——到达新国家后，目标货币会自动切换。可在设置 > 隐私 > 定位服务中启用。";
+"help.gps.body" = "允许访问位置信息后，应用会根据您所在的位置检测当地货币。\n\n当您抵达新的国家并打开应用时，它会提示一次是否切换目标货币，绝不会自动切换。可在“设置”>“隐私”>“定位服务”中启用。";
 "help.offline.title" = "离线模式";
 "help.offline.body" = "断网时，应用使用缓存汇率继续换算。屏幕顶部会显示离线横幅。\n\n缓存有效期为1小时，但离线时即使过期的汇率也会作为备用使用，确保随时可以换算。";
 

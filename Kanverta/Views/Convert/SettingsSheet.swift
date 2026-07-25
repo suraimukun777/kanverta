@@ -27,8 +27,6 @@ struct SettingsSheet: View {
 
     private let decimalOptions = [0, 2, 4, 6]
 
-    private let currencies: [CurrencyInfo] = CurrencyService.allCurrencies
-
     private var appVersion: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
@@ -42,7 +40,6 @@ struct SettingsSheet: View {
             Form {
                 removeAdsSection
                 displaySection
-                currencySection
                 notificationsSection
                 privacySection
                 dataSection
@@ -173,42 +170,6 @@ struct SettingsSheet: View {
             }
         } header: {
             Label(String(localized: "settings.display"), systemImage: "textformat.size")
-        }
-    }
-
-    // MARK: - Currency Section
-
-    private var currencySection: some View {
-        Section {
-            Picker(String(localized: "settings.baseCurrency"), selection: Binding(
-                get: { preferences.baseCurrency },
-                set: { preferences.baseCurrency = $0 }
-            )) {
-                ForEach(currencies) { currency in
-                    HStack {
-                        Text(currency.flagEmoji)
-                        Text("\(currency.code) — \(currency.name)")
-                    }
-                    .tag(currency.code)
-                }
-            }
-            .pickerStyle(.navigationLink)
-
-            Picker(String(localized: "settings.secondaryCurrency"), selection: Binding(
-                get: { preferences.secondaryCurrency },
-                set: { preferences.secondaryCurrency = $0 }
-            )) {
-                ForEach(currencies) { currency in
-                    HStack {
-                        Text(currency.flagEmoji)
-                        Text("\(currency.code) — \(currency.name)")
-                    }
-                    .tag(currency.code)
-                }
-            }
-            .pickerStyle(.navigationLink)
-        } header: {
-            Label(String(localized: "settings.currency"), systemImage: "dollarsign.circle")
         }
     }
 
