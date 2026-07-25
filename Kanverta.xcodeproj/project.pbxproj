@@ -743,20 +743,20 @@
 				TargetAttributes = {
 					3F252C02D3BB153541F5FE4E = {
 						DevelopmentTeam = N9DQ8RB7VC;
-						ProvisioningStyle = Automatic;
+						ProvisioningStyle = Manual;
 					};
 					819CD6EF809007632BC52D00 = {
 						DevelopmentTeam = N9DQ8RB7VC;
-						ProvisioningStyle = Automatic;
+						ProvisioningStyle = Manual;
 						TestTargetID = C3185BEEE728E9FBB71DB9F3;
 					};
 					86CD93EEC977FBD8E033043D = {
 						DevelopmentTeam = N9DQ8RB7VC;
-						ProvisioningStyle = Automatic;
+						ProvisioningStyle = Manual;
 					};
 					C3185BEEE728E9FBB71DB9F3 = {
 						DevelopmentTeam = N9DQ8RB7VC;
-						ProvisioningStyle = Automatic;
+						ProvisioningStyle = Manual;
 					};
 				};
 			};
@@ -1177,7 +1177,8 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 23;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -1255,7 +1256,8 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 23;
 				DEBUG_INFORMATION_FORMAT = dwarf;
