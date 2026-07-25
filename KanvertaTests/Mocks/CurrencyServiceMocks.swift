@@ -1,5 +1,5 @@
-@testable import Kanverta
 import Foundation
+@testable import Kanverta
 
 /// Configurable stub for `CurrencyServiceProtocol`. Returns rates from an
 /// in-memory dictionary instead of hitting the network / SwiftData, so
