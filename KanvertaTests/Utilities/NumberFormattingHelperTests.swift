@@ -289,4 +289,50 @@ final class NumberFormattingHelperTests: XCTestCase {
     func testParseNumberAmbiguousSingleCommaKeepsCurrentBehavior() {
         XCTAssertEqual(NumberFormattingHelper.parseNumber("1,23"), 1.23)
     }
+
+    // MARK: - parseNumber: Unicode whitespace grouping (fixed)
+    //
+    // French and several other European locales group thousands with a
+    // non-breaking space (U+00A0) or narrow no-break space (U+202F), not an
+    // ASCII space (U+0020). The old cleaning step only stripped the ASCII
+    // space, so those separators survived into the string handed to
+    // `Double(_:)`, which rejected it — a French price tag like
+    // "1 234 567 €" scanned via DataScanner silently failed (nil return,
+    // `CameraFullScreenView.handleTappedText` treats nil as a no-op: no
+    // haptic, no value inserted, no error shown). `parseNumber` now filters
+    // every Unicode whitespace character (`Character.isWhitespace`, which
+    // follows the Unicode White_Space property) instead of stripping only
+    // U+0020.
+    //
+    // Escapes are used instead of pasting the literal separator characters
+    // because several of them (U+00A0, U+202F, U+2009) are visually
+    // indistinguishable from an ASCII space in source, and a future editor
+    // or formatter could silently normalize a pasted one away.
+
+    func testParseNumberNoBreakSpaceGrouping() {
+        // U+00A0 NO-BREAK SPACE
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1\u{00A0}234\u{00A0}567"), 1234567)
+    }
+
+    func testParseNumberNarrowNoBreakSpaceGrouping() {
+        // U+202F NARROW NO-BREAK SPACE
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1\u{202F}234\u{202F}567"), 1234567)
+    }
+
+    func testParseNumberThinSpaceGrouping() {
+        // U+2009 THIN SPACE
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1\u{2009}234\u{2009}567"), 1234567)
+    }
+
+    // The motivating case: a French price tag scanned by DataScanner, with
+    // the currency symbol still attached (stripped by the leading cleanup
+    // step) and non-breaking-space grouping.
+    func testParseNumberFrenchPriceWithNoBreakSpaceGrouping() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1\u{00A0}234\u{00A0}567 €"), 1234567)
+    }
+
+    func testParseNumberFigureSpaceGrouping() {
+        // U+2007 FIGURE SPACE
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1\u{2007}234\u{2007}567"), 1234567)
+    }
 }

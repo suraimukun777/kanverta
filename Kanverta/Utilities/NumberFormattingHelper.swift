@@ -97,8 +97,7 @@ enum NumberFormattingHelper {
         // Strip all non-numeric characters except digits, commas, dots, spaces
         let cleaned = string.replacingOccurrences(
             of: #"[^\d,.\s]"#, with: "", options: .regularExpression
-        ).trimmingCharacters(in: .whitespaces)
-            .replacingOccurrences(of: " ", with: "")
+        ).filter { !$0.isWhitespace }
         guard !cleaned.isEmpty, cleaned.contains(where: { $0.isNumber }) else { return nil }
 
         let commaCount = cleaned.filter { $0 == "," }.count
