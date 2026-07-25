@@ -197,6 +197,130 @@ final class ConvertViewModelTests: XCTestCase {
         XCTAssertNil(sut.convertedAmount)
     }
 
+    // MARK: - C1: refreshRate() must never leave a stale pair's rate on
+    // screen under a new pair's label. Second-pass review found that A1/I1's
+    // fix only assigned `rate` on success — every failure path (thrown
+    // error, missing key for the new pair, a race with a pair change)
+    // left the *previous* pair's rate in place while `rateDescription`
+    // rebuilds its label from the *current* from/to. Concretely: USD→JPY
+    // shows "1 USD = 150.00 JPY", switch to XAU with no amount typed, and
+    // the screen reads "1 USD = 150.00 XAU" with no error, no spinner —
+    // gold is nowhere near 150 XAU per USD. None of this needed a network
+    // failure; `fetchLatestRates` simply doesn't serve XAU (it's fiat-only;
+    // `CurrencyService.convert` is what routes specialCodes to CoinGecko),
+    // so the missing key alone reproduces it deterministically.
+
+    func testChangingToXAUWithEmptyInputClearsRateInsteadOfShowingStalePair() async throws {
+        // No "XAU" entry — mirrors fetchLatestRates's fiat-only response,
+        // which is exactly what refreshRate() used to call directly.
+        let mock = MockCurrencyService(rates: ["JPY": 150.0])
+        let sut = ConvertViewModel(
+            service: mock,
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            )
+        )
+
+        await sut.fetchInitialRate()
+        XCTAssertEqual(sut.rate, 150.0)
+
+        sut.toCurrency = "XAU"
+        try await Task.sleep(for: .milliseconds(AppConstants.Timing.conversionDebounceMilliseconds * 2))
+
+        XCTAssertNil(sut.rate, "レートが取得できていないペアで、前のペアのレートを「1 USD = 150.00 XAU」のように誤表示してはいけない")
+        XCTAssertNil(sut.rateDescription, "取得できていない値からラベルを組み立ててはいけない")
+    }
+
+    func testThrowingServiceClearsStaleRateInsteadOfLeavingItVisible() async throws {
+        // USD succeeds once (so `rate` has a stale value to leak), then the
+        // pair the user switches to fails outright — the silent-failure
+        // sibling of the XAU case above (both rate APIs down, or any other
+        // throw). The old `catch { logger.error(...) }` only logged; it
+        // never cleared `rate`, so this is completely silent to the user,
+        // unlike `convert()`'s catch which at least sets `errorMessage`.
+        let mock = MockCurrencyService(
+            ratesByBase: ["USD": ["JPY": 150.0]],
+            throwingBases: ["EUR"]
+        )
+        let sut = ConvertViewModel(
+            service: mock,
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            )
+        )
+
+        await sut.fetchInitialRate()
+        XCTAssertEqual(sut.rate, 150.0)
+
+        sut.fromCurrency = "EUR"
+        try await Task.sleep(for: .milliseconds(AppConstants.Timing.conversionDebounceMilliseconds * 2))
+
+        XCTAssertNil(sut.rate, "取得が失敗したら前のペアのレートを残してはいけない")
+        XCTAssertNil(sut.rateDescription)
+    }
+
+    // MARK: - I-A: refreshRate() reads the pair across an await, same
+    // defect A2/I2 fixed in convert(). `Task.isCancelled` doesn't protect
+    // this entry point — nothing in the repo cancels the `.task` that runs
+    // `fetchInitialRate()` — so capturing the pair at entry and comparing
+    // it to the live properties on return is what actually has to do the
+    // work.
+
+    func testPairChangeDuringInFlightRefreshRateDoesNotAssignStaleResult() async throws {
+        // Genuinely different rates per base — a mock that ignores `base`
+        // (the pre-fix `MockCurrencyService`) couldn't tell "fetched for
+        // the old base" apart from "fetched for the new one".
+        let mock = MockCurrencyService(
+            ratesByBase: ["EUR": ["GBP": 0.85], "USD": ["GBP": 0.75]],
+            convertDelayNanoseconds: 100_000_000,
+            fetchLatestRatesDelayNanoseconds: 100_000_000
+        )
+        let sut = ConvertViewModel(
+            service: mock,
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "EUR", to: "GBP")
+            )
+        )
+
+        // Call refreshRate() directly (not through scheduleConversion) so
+        // this task's lifetime is controlled by us, isolating the "capture
+        // the pair, don't trust a live re-read after the await" fix from
+        // the separate (and here irrelevant) scheduleConversion/cancel
+        // machinery.
+        let task = Task { await sut.refreshRate() }
+        try await Task.sleep(for: .milliseconds(30))
+        sut.fromCurrency = "USD" // pair changes while EUR→GBP is in flight
+
+        await task.value
+
+        XCTAssertNil(sut.rate, "await中にペアが変わったら、捕捉時のペアの結果を新しいペアのラベルで表示してはいけない")
+    }
+
+    // MARK: - I-B: pair restoration made crypto/metal launch pairs reach
+    // refreshRate() for the first time. Calling `fetchLatestRates` directly
+    // bypasses `CurrencyService.convert`'s `specialCodes` routing to
+    // CoinGecko entirely, so a user whose last pair was e.g. BTC→JPY would
+    // launch with no rate line until they typed an amount.
+
+    func testCryptoPairResolvesAtLaunchThroughConvertRouting() async {
+        let mock = MockCurrencyService(rates: ["JPY": 6_500_000.0])
+        let sut = ConvertViewModel(
+            service: mock,
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "BTC", to: "JPY")
+            )
+        )
+
+        await sut.fetchInitialRate()
+
+        XCTAssertEqual(sut.rate, 6_500_000.0, "起動時、暗号通貨ペアでもレートが取得されるべき")
+        XCTAssertEqual(
+            mock.convertCallCount, 1,
+            "specialCodes を含みうるペアは fetchLatestRates ではなく convert(amount:from:to:) を経由すべき"
+        )
+        XCTAssertEqual(mock.fetchLatestRatesCallCount, 0)
+    }
+
     // MARK: - swapCurrencies
 
     func testSwapCurrencies() {
@@ -449,8 +573,21 @@ final class ConvertViewModelTests: XCTestCase {
     /// `rate` — it re-fetches it instead. That means a stray restoration
     /// task would now silently pass this test by re-fetching the same rate,
     /// even if the `isBatchUpdate` suppression that's actually under test
-    /// regressed. The `fetchLatestRatesCallCount == 1` assertion below
-    /// closes that hole: it fails if a second (stray) fetch happens.
+    /// regressed. The call-count assertions below close that hole: they
+    /// fail if a second (stray) fetch happens.
+    ///
+    /// C1 changed which call-count catches that: `refreshRate()` used to
+    /// call `service.fetchLatestRates(base:)` directly, so this asserted
+    /// `fetchLatestRatesCallCount == 1`. The C1 fix routes it through
+    /// `service.convert(amount: 1, ...)` instead (so that specialCodes
+    /// pairs resolve — see I-B), which made that assertion fail here even
+    /// though nothing about restoration regressed: `fetchLatestRates` is
+    /// simply never called on this path anymore. Updated to
+    /// `convertCallCount == 1`, the same "no stray second call" intent
+    /// pointed at the counter that now actually moves, plus
+    /// `fetchLatestRatesCallCount == 0` so this stays strictly as
+    /// discriminating as before (it still fails if either path is ever
+    /// invoked more than expected).
     func testRestorationDoesNotWipeInitialRate() async throws {
         let store = InMemoryConversionStateStore(
             lastCurrencyPair: CurrencyPair(from: "EUR", to: "GBP")
@@ -470,7 +607,8 @@ final class ConvertViewModelTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(debounceMs * 2))
 
         XCTAssertEqual(sut.rate, 0.85, "復元時に予約された変換タスクが取得済みレートを消してはいけない")
-        XCTAssertEqual(mock.fetchLatestRatesCallCount, 1, "復元時に予約された変換タスクが余分なフェッチを起こしてはいけない")
+        XCTAssertEqual(mock.convertCallCount, 1, "復元時に予約された変換タスクが余分な変換を起こしてはいけない")
+        XCTAssertEqual(mock.fetchLatestRatesCallCount, 0, "このパスでは fetchLatestRates を呼んではいけない（C1: specialCodes 対応のため convert 経由に変更）")
     }
 
     // MARK: - State Persistence

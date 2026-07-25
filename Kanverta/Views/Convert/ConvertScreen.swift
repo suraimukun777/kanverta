@@ -548,9 +548,24 @@ private struct ConvertContent: View {
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
             .background(
+                // M-A: this banner is an `.overlay` on toCard (see above),
+                // which draws it on top of rateInfoSection's rate line and,
+                // when an amount is present, multiCurrencySection's
+                // disclosure header. A filled `.background` shape still
+                // takes hit-testing across its whole area, so without this
+                // the banner would swallow taps meant for whatever it's
+                // currently covering. `.allowsHitTesting(false)` here
+                // applies only to this background shape, not to the HStack
+                // above it — the flag/text/switch/dismiss controls stay
+                // hittable, and taps that land in the space around them
+                // (where nothing but this fill used to catch them) now pass
+                // through to what's underneath. Verified by inspection
+                // (allowsHitTesting has no unit-testable surface); not
+                // covered by an automated test.
                 RoundedRectangle(cornerRadius: 8)
                     .fill(Color.kanvertaAccent.opacity(0.1))
                     .strokeBorder(Color.kanvertaAccent.opacity(0.3), lineWidth: 0.5)
+                    .allowsHitTesting(false)
             )
             .transition(.opacity.combined(with: .move(edge: .top)))
         }

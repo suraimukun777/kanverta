@@ -189,24 +189,69 @@ final class ConvertViewModel {
     /// the user types something. Called both on launch (via
     /// `fetchInitialRate()`) and from `convert()`'s early-return when there
     /// is no valid amount to actually convert.
+    ///
+    /// C1: the invariant this maintains is that `rate` never holds a value
+    /// that was not fetched for the pair currently on screen (the one
+    /// derived exception is `swapCurrencies()`'s optimistic `1 / prevRate`,
+    /// which is a value computed *from* the just-displayed pair's own
+    /// fetch, not a different pair's stale value). The pair is captured at
+    /// entry; every path that doesn't end in a confirmed-fresh rate for
+    /// *that* pair — a thrown error, a non-finite/non-positive rate, or the
+    /// pair having changed underneath this call while it awaited — clears
+    /// `rate` rather than leaving whatever was there before mislabeled
+    /// under whatever pair is now displayed. `Task.isCancelled` cannot do
+    /// this job here the way it does in `convert()`: nothing in the repo
+    /// ever cancels the `.task` that drives `fetchInitialRate()`, so the
+    /// pair comparison is the only real guard.
+    ///
+    /// Also routes through `service.convert(amount: 1, ...)` instead of
+    /// calling `fetchLatestRates` directly (I-B): `fetchLatestRates` only
+    /// understands fiat, so a pair involving `CurrencyService.specialCodes`
+    /// (crypto/metals) silently produced no rate here even though
+    /// `convert` already knows how to route those to CoinGecko. `convert`'s
+    /// result also carries the pair it was actually computed for, the same
+    /// reason `convert()` below uses `result.fromCurrency`/`toCurrency`
+    /// instead of re-reading the instance properties.
     func refreshRate() async {
-        if fromCurrency == toCurrency {
+        let capturedFrom = fromCurrency
+        let capturedTo = toCurrency
+
+        if capturedFrom == capturedTo {
             rate = 1.0
             isLoading = false
             return
         }
+
         isLoading = true
         defer { isLoading = false }
+
         do {
-            let rates = try await service.fetchLatestRates(base: fromCurrency)
-            guard !Task.isCancelled else { return }
-            if let r = rates[toCurrency], r.isFinite, r > 0 {
-                rate = r
-                isOffline = service.isOffline
-                lastUpdated = service.lastUpdated
+            let result = try await service.convert(amount: 1, from: capturedFrom, to: capturedTo)
+            let pairStillDisplayed = capturedFrom == fromCurrency && capturedTo == toCurrency
+            guard pairStillDisplayed, result.rate.isFinite, result.rate > 0 else {
+                // Either the pair moved on while this awaited, or the
+                // service handed back something unusable — in both cases
+                // this result must not be shown as the current pair's rate.
+                rate = nil
+                isOffline = false
+                lastUpdated = nil
+                return
             }
+            rate = result.rate
+            isOffline = service.isOffline
+            lastUpdated = service.lastUpdated
         } catch {
             logger.error("Rate refresh failed: \(error.localizedDescription)")
+            rate = nil
+            isOffline = false
+            lastUpdated = nil
+            // Only attribute the error to what's currently on screen if
+            // this fetch was actually for that pair — an abandoned request
+            // for a pair the user has since left shouldn't surface a
+            // message about it.
+            if capturedFrom == fromCurrency, capturedTo == toCurrency {
+                errorMessage = error.localizedDescription
+            }
         }
     }
 
@@ -273,8 +318,19 @@ final class ConvertViewModel {
             }
         } catch {
             logger.error("Conversion error: \(error.localizedDescription)")
+            // Same guard as the success path above, for the same reason: a
+            // cancelled/superseded task must not touch state for whatever
+            // pair the user has since moved to.
+            guard !Task.isCancelled else { return }
+            // C1: this failed to produce a rate for the pair just
+            // requested, so — same invariant `refreshRate()` enforces —
+            // `rate` must not keep showing whatever the previous pair's
+            // value was under this pair's label. Before this fix only
+            // `convertedAmount` was cleared here, which left the rate line
+            // as confidently wrong as the bug `refreshRate()` had.
             errorMessage = error.localizedDescription
             convertedAmount = nil
+            rate = nil
         }
     }
 
