@@ -61,7 +61,6 @@ private struct ConvertContent: View {
                     fromCard
                     swapButton
                     toCard
-                    gpsSuggestionBanner
                     multiCurrencySection
                     rateInfoSection
                     Spacer(minLength: 0)
@@ -114,11 +113,10 @@ private struct ConvertContent: View {
                     viewModel.toCurrency = code
                 }
             }
-            .onChange(of: locationService?.detectedCurrencyCode) { _, newValue in
-                guard let currency = newValue,
-                      let country = locationService?.detectedCountryCode else { return }
+            .onChange(of: locationService?.detectedLocation) { _, newValue in
+                guard let newValue else { return }
                 withAnimation(.snappy) {
-                    viewModel.evaluateGPSDetection(countryCode: country, currencyCode: currency)
+                    viewModel.evaluateGPSDetection(countryCode: newValue.countryCode, currencyCode: newValue.currencyCode)
                 }
             }
             .sheet(isPresented: $showSettings) {
@@ -162,6 +160,18 @@ private struct ConvertContent: View {
             }
             .onAppear {
                 isLiveTracking = viewModel.liveActivityService.isTracking
+                // Catches GPS resolution that finished while this tab wasn't
+                // visible: the .onChange below only fires while the view is
+                // alive to observe the change, so switching tabs right after
+                // launch and back can otherwise miss the one-shot detection
+                // entirely for the rest of the session. evaluateGPSDetection
+                // is a no-op for a country already suggested, so re-running
+                // it here on every appearance is safe.
+                if let location = locationService?.detectedLocation {
+                    withAnimation(.snappy) {
+                        viewModel.evaluateGPSDetection(countryCode: location.countryCode, currencyCode: location.currencyCode)
+                    }
+                }
             }
             .onChange(of: viewModel.fromCurrency) { _, newValue in
                 sharedConversion.fromCurrency = newValue
@@ -228,9 +238,9 @@ private struct ConvertContent: View {
                     )
                     .accessibilityIdentifier("convertTo")
 
-                    if let countryCode = locationService?.detectedCountryCode,
+                    if let location = locationService?.detectedLocation,
                        viewModel.gpsDetectedCurrency != nil {
-                        gpsIndicator(countryCode: countryCode)
+                        gpsIndicator(countryCode: location.countryCode)
                     }
                 }
 
@@ -261,6 +271,19 @@ private struct ConvertContent: View {
             .padding(.vertical, 12)
         }
         .accessibilityElement(children: .combine)
+        // The suggestion banner hangs below toCard as an overlay rather than a
+        // VStack member: as a VStack member it measurably pushed the number
+        // pad's bottom row off screen — iPhone SE 3rd gen, default (medium)
+        // Dynamic Type, numpad.0 maxY 674.5pt vs a 667pt window, not hittable.
+        // An overlay never changes toCard's reported size, so it can never
+        // shove numberPad out of the visible area.
+        // `.zIndex(1)` keeps it drawn above multiCurrencySection/rateInfoSection,
+        // which follow toCard in the VStack and would otherwise paint over it.
+        .overlay(alignment: .bottom) {
+            gpsSuggestionBanner
+                .alignmentGuide(.bottom) { dimensions in dimensions[.top] - 6 }
+        }
+        .zIndex(1)
     }
 
     // MARK: - Multi Currency Section
@@ -508,6 +531,7 @@ private struct ConvertContent: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Color.kanvertaAccent)
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("gps.suggestion.switch")
 
                 Button {
                     withAnimation(.snappy) { viewModel.dismissSuggestion() }
@@ -517,6 +541,7 @@ private struct ConvertContent: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("gps.suggestion.dismiss")
                 .accessibilityLabel(String(localized: "gps.suggestion.dismiss"))
             }
             .padding(.horizontal, 12)
