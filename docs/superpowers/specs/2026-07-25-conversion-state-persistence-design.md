@@ -115,6 +115,9 @@ Swift のプロパティオブザーバは `init` 内の代入では発火しな
 **発火条件（すべて満たすとき）**:
 - 検出国コード ≠ `store.lastSuggestedCountryCode`
 - 検出通貨 ≠ 現在の `toCurrency`
+- 検出通貨 ≠ 現在の `fromCurrency`
+
+最後の条件は実装時に追加。これが無いと、例えば `JPY → USD` で使用中に日本を検出したとき提案が出てしまい、承諾すると `JPY → JPY` という同一通貨ペアになる。さらに `persistCurrencyPair()` の `from != to` ガードに弾かれて保存も黙って失敗する。
 
 **提案 UI**: 既存の `offlineBanner`（`ConvertScreen.swift:458-484`）と同じスタイルの一時バナー。条件付き表示のため常駐せず、画面の過密を悪化させない。
 

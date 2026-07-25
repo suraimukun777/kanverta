@@ -756,7 +756,10 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
         gpsDetectedCurrency = currencyCode
 
         guard countryCode != stateStore.lastSuggestedCountryCode else { return }
-        guard currencyCode != toCurrency else { return }
+        // 変換元と同じ通貨を提案すると、承諾時に from == to の無意味なペアになり、
+        // persistCurrencyPair のガードに弾かれて保存も黙って失敗する。
+        // 例: JPY→USD で使用中に日本を検出 → 承諾すると JPY→JPY
+        guard currencyCode != toCurrency, currencyCode != fromCurrency else { return }
 
         suggestedCountryCode = countryCode
         suggestedCurrency = currencyCode
