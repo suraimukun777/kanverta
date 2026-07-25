@@ -49,6 +49,19 @@ final class ConversionStateStoreTests: XCTestCase {
         XCTAssertNil(store.lastCurrencyPair)
     }
 
+    func testSameCurrencyPairIsIgnoredOnWrite() {
+        // C3 (M7): the setter is now symmetric with the getter, which
+        // already rejects `from == to` on read (see
+        // testIdenticalPairIsRejectedOnRead). Writing a same-currency pair
+        // must not clobber whatever valid pair was previously stored.
+        let store = UserDefaultsConversionStateStore(defaults: defaults)
+        store.lastCurrencyPair = CurrencyPair(from: "EUR", to: "GBP")
+        store.lastCurrencyPair = CurrencyPair(from: "USD", to: "USD")
+
+        let reopened = UserDefaultsConversionStateStore(defaults: defaults)
+        XCTAssertEqual(reopened.lastCurrencyPair, CurrencyPair(from: "EUR", to: "GBP"))
+    }
+
     func testMalformedStoredValueIsRejected() {
         defaults.set(["EUR"], forKey: SharedConstants.StateKey.lastCurrencyPair)
         let store = UserDefaultsConversionStateStore(defaults: defaults)

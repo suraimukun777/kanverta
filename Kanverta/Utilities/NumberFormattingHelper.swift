@@ -81,6 +81,48 @@ enum NumberFormattingHelper {
         }
     }
 
+    // MARK: - Number Parsing
+
+    /// Parses OCR/DataScanner transcript text into a `Double`, disambiguating
+    /// US notation (`1,234.56`) from EU notation (`1.234,56`) by the relative
+    /// position of the last comma and last dot.
+    ///
+    /// Extracted from `CameraFullScreenView.parseNumber` (was a `private
+    /// func` on the view, so it could not be unit tested). Moved as-is —
+    /// this function reads no `self` and its logic is unchanged.
+    static func parseNumber(_ string: String) -> Double? {
+        // Strip all non-numeric characters except digits, commas, dots, spaces
+        let cleaned = string.replacingOccurrences(
+            of: #"[^\d,.\s]"#, with: "", options: .regularExpression
+        ).trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: " ", with: "")
+        guard !cleaned.isEmpty, cleaned.contains(where: { $0.isNumber }) else { return nil }
+
+        let lastComma = cleaned.lastIndex(of: ",")
+        let lastDot = cleaned.lastIndex(of: ".")
+        var normalized = cleaned
+
+        if let lc = lastComma, let ld = lastDot {
+            if lc > ld {
+                // European: 1.234,56
+                normalized = cleaned.replacingOccurrences(of: ".", with: "")
+                    .replacingOccurrences(of: ",", with: ".")
+            } else {
+                // US: 1,234.56
+                normalized = cleaned.replacingOccurrences(of: ",", with: "")
+            }
+        } else if lastComma != nil {
+            let parts = cleaned.split(separator: ",")
+            if parts.count == 2, parts[1].count == 3 {
+                normalized = cleaned.replacingOccurrences(of: ",", with: "")
+            } else {
+                normalized = cleaned.replacingOccurrences(of: ",", with: ".")
+            }
+        }
+
+        return Double(normalized)
+    }
+
     // MARK: - Cached Formatters
 
     private static let amountFormatter0: NumberFormatter = {

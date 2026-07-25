@@ -526,7 +526,13 @@ final class ConvertViewModelTests: XCTestCase {
         )
     }
 
-    func testAmountChangeDoesNotTouchStoredPair() {
+    // C2 (M3): renamed from `testAmountChangeDoesNotTouchStoredPair` — that
+    // name read as covering both amount-change paths, but it only exercised
+    // the non-batch `inputAmount =` setter. `inputAmount`'s `didSet` only
+    // calls `scheduleConversion()`, never `persistCurrencyPair()`, so this
+    // path truly never touches the store. `batchUpdate(amount:)` is
+    // different (see below) — it does write, redundantly but harmlessly.
+    func testInputAmountDidSetDoesNotTouchStoredPair() {
         let store = RecordingConversionStateStore(
             lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
         )
@@ -535,6 +541,28 @@ final class ConvertViewModelTests: XCTestCase {
         sut.inputAmount = "1234"
 
         XCTAssertTrue(store.writtenPairs.isEmpty, "金額の変更でペアを書き直す必要はない")
+    }
+
+    // C2 (M3): `batchUpdate(amount:)` unconditionally calls
+    // `persistCurrencyPair()` at its tail, even when only `amount` was
+    // passed and `from`/`to` are unchanged. This is a same-value re-write —
+    // triaged in final-review.md (M3) as harmless, since a `UserDefaults`
+    // `set` with an unchanged value doesn't fire observers or notify
+    // observers of change. This test documents that the write happens
+    // (unlike the non-batch path above) while confirming it doesn't
+    // corrupt the stored pair.
+    func testBatchUpdateAmountOnlyRewritesSamePairRedundantly() {
+        let store = RecordingConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+        )
+        let sut = ConvertViewModel(modelContainer: container, stateStore: store)
+
+        sut.batchUpdate(amount: "1234")
+
+        XCTAssertEqual(
+            store.writtenPairs, [CurrencyPair(from: "USD", to: "JPY")],
+            "batchUpdate(amount:) は同じペアを冗長に書き直すが、値は変わらないはず"
+        )
     }
 
     // MARK: - A2 (I2): In-flight conversions must not read stale live state

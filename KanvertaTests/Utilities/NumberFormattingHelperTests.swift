@@ -147,4 +147,121 @@ final class NumberFormattingHelperTests: XCTestCase {
         let result = NumberFormattingHelper.formatInputDisplay("123.40")
         XCTAssertEqual(result, "123.40")
     }
+
+    // MARK: - parseNumber
+    //
+    // `parseNumber` was extracted from `CameraFullScreenView` (a `private
+    // func` on the view, untestable where it sat) for the live DataScanner
+    // OCR path (I3). It is a pure function of its parameter — moved as-is,
+    // no logic changes.
+    //
+    // Cases below marked "ported" carry over the US/EU number-parsing
+    // assertions from the deleted `OCRServiceTests` / `OCRServiceExtendedTests`
+    // (git c408e4f^). Only the numeric-parsing assertion is kept — the
+    // original tests also asserted `detectedUnit`/`category`, which came
+    // from `OCRService.extractConvertibleValues`'s regex/currency-detection
+    // pipeline, not from `parseNumber`. `parseNumber` does not do currency
+    // or unit detection, so porting those assertions would recreate the
+    // "tests for behaviour that does not exist" problem the OCR cleanup
+    // fixed. Deliberately NOT ported: detectedUnit/category assertions,
+    // `recognizedCurrencyCodes`, bounding-box math, and multi-value
+    // extraction — all of those tested the deleted regex pipeline.
+
+    // Ported from OCRServiceTests.testExtractUSFormattedNumber.
+    func testParseNumberUSFormatWithThousandsAndDecimal() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("$1,234.56"), 1234.56)
+    }
+
+    // Ported from OCRServiceExtendedTests.testExtractUSFormattedLargeNumber.
+    func testParseNumberUSFormatLargeNumber() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("$10,000.00"), 10000.0)
+    }
+
+    // Ported from OCRServiceExtendedTests.testExtractUSFormattedMillions.
+    func testParseNumberUSFormatMultipleThousandsGroups() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("$1,234,567.89"), 1234567.89)
+    }
+
+    // Ported from OCRServiceTests.testExtractEuropeanFormattedNumber. The
+    // original was a conditional assertion (`if let first, first.detectedUnit
+    // == "EUR"`) because the old regex pipeline wasn't guaranteed to match
+    // European format at all. Testing `parseNumber` directly removes that
+    // ambiguity, so this becomes an unconditional assertion — a test
+    // improvement, not a behaviour change.
+    func testParseNumberEuropeanFormatWithThousandsAndDecimal() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("€1.234,56"), 1234.56)
+    }
+
+    // Ported from OCRServiceExtendedTests.testExtractPlainDecimalNumber.
+    func testParseNumberPlainDecimal() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("3.14"), 3.14)
+    }
+
+    // Ported from OCRServiceExtendedTests.testExtractLargeInteger.
+    func testParseNumberLargeInteger() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("999999"), 999999)
+    }
+
+    // Ported from OCRServiceExtendedTests.testExtractSingleDigit.
+    func testParseNumberSingleDigit() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("7"), 7)
+    }
+
+    // Ported from OCRServiceTests.testExtractPlainNumber.
+    func testParseNumberPlainInteger() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("42"), 42)
+    }
+
+    // New — not from the deleted suites. `parseNumber`'s comma-only branch
+    // (no dot present) disambiguates a thousands separator from a decimal
+    // comma by checking for exactly 2 groups with a 3-digit second group.
+    // This exercises both sides of that branch, which no deleted test
+    // covered directly.
+    func testParseNumberCommaOnlyThousandsSeparator() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1,234"), 1234)
+    }
+
+    func testParseNumberCommaOnlyDecimalSeparator() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("12,5"), 12.5)
+    }
+
+    // New — nil-returning inputs.
+    func testParseNumberEmptyStringReturnsNil() {
+        XCTAssertNil(NumberFormattingHelper.parseNumber(""))
+    }
+
+    func testParseNumberNonNumericTextReturnsNil() {
+        XCTAssertNil(NumberFormattingHelper.parseNumber("Hello World"))
+    }
+
+    // MARK: - parseNumber: known bugs (characterization, not fixed)
+    //
+    // Found while porting the US/EU cases above. Per the fix-group-c task
+    // constraints, `parseNumber` must be moved behaviour-preserving, not
+    // improved — these two cases document the current (broken) output
+    // rather than the desired one. Reported separately; not fixed here.
+    //
+    // The comma-only branch's ambiguity check (`parts.count == 2`) only
+    // handles a *single* thousands group. With 2+ comma groups and no
+    // decimal point, it falls into the "comma is a decimal separator"
+    // branch, replacing every comma with a dot and producing a string with
+    // multiple dots that `Double(_:)` rejects — so the function silently
+    // returns nil instead of the intended value. On the live DataScanner
+    // path this means tapping a plain (no-decimal) price of 1,000,000 or
+    // more — e.g. a ¥1,234,567 price tag — silently does nothing: no
+    // haptic, no value inserted, no error shown.
+
+    func testParseNumberKnownBugThreeCommaGroupsReturnsNil() {
+        // Expected value would be 1234567; actual behaviour is nil.
+        XCTAssertNil(NumberFormattingHelper.parseNumber("1,234,567"))
+    }
+
+    // Same root cause, dot-grouped EU style with no decimal comma at all
+    // (e.g. a round EU price like "1.234.567"). Neither the comma branch
+    // nor the comma+dot branch fires, so the string is passed to
+    // `Double(_:)` unmodified and rejected for having multiple dots.
+    func testParseNumberKnownBugMultiDotGroupingWithoutDecimalReturnsNil() {
+        // Expected value would be 1234567; actual behaviour is nil.
+        XCTAssertNil(NumberFormattingHelper.parseNumber("1.234.567"))
+    }
 }

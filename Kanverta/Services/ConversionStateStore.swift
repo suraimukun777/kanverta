@@ -55,6 +55,15 @@ final class UserDefaultsConversionStateStore: ConversionStateStoring {
                 defaults.removeObject(forKey: SharedConstants.StateKey.lastCurrencyPair)
                 return
             }
+            // C3 (M7): symmetric with the getter, which rejects `from ==
+            // to` on read. Without this, a same-currency pair would
+            // silently overwrite (and lose) whatever valid pair was
+            // previously stored, only for the getter to then reject it and
+            // return nil on the next read — a worse outcome than simply
+            // ignoring the write. `ConvertViewModel.persistCurrencyPair()`
+            // already guards against calling this with `from == to`, so in
+            // practice this only protects future callers.
+            guard newValue.from != newValue.to else { return }
             defaults.set([newValue.from, newValue.to], forKey: SharedConstants.StateKey.lastCurrencyPair)
         }
     }
