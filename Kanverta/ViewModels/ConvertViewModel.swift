@@ -49,7 +49,11 @@ final class ConvertViewModel {
     // MARK: - GPS Detection
 
     private(set) var gpsDetectedCurrency: String?
-    private var hasManuallySelectedCurrency = false
+
+    /// Currency proposed to the user, awaiting accept or dismiss.
+    private(set) var suggestedCurrency: String?
+    /// Country the pending suggestion came from.
+    private(set) var suggestedCountryCode: String?
 
     // MARK: - Context (set from View layer)
 
@@ -263,24 +267,40 @@ final class ConvertViewModel {
         persistHistory(amount: amount, converted: converted, context: context)
     }
 
-    // MARK: - GPS Currency Detection
+    // MARK: - GPS Currency Suggestion
 
-    /// Apply a GPS-detected currency to the "to" field.
-    /// Only auto-switches if the user hasn't manually selected a currency this session.
-    func applyGPSDetectedCurrency(_ currencyCode: String) {
+    /// Evaluates a GPS reading and raises a suggestion at most once per country.
+    ///
+    /// The currency is never switched automatically — the user decides via
+    /// `acceptSuggestion()` or `dismissSuggestion()`.
+    func evaluateGPSDetection(countryCode: String, currencyCode: String) {
         gpsDetectedCurrency = currencyCode
-        guard !hasManuallySelectedCurrency else {
-            // ユーザーが手動で選択済みなので上書きしない
-            return
-        }
-        guard currencyCode != fromCurrency,
-              currencyCode != toCurrency else { return }
-        toCurrency = currencyCode
+
+        guard countryCode != stateStore.lastSuggestedCountryCode else { return }
+        guard currencyCode != toCurrency else { return }
+
+        suggestedCountryCode = countryCode
+        suggestedCurrency = currencyCode
     }
 
-    /// Mark that the user has manually selected a currency.
-    func markManualCurrencySelection() {
-        hasManuallySelectedCurrency = true
+    /// Applies the pending suggestion and stops proposing for that country.
+    func acceptSuggestion() {
+        guard let currency = suggestedCurrency else { return }
+        finishSuggestion()
+        toCurrency = currency
+    }
+
+    /// Discards the pending suggestion and stops proposing for that country.
+    func dismissSuggestion() {
+        finishSuggestion()
+    }
+
+    private func finishSuggestion() {
+        if let country = suggestedCountryCode {
+            stateStore.lastSuggestedCountryCode = country
+        }
+        suggestedCurrency = nil
+        suggestedCountryCode = nil
     }
 
     // MARK: - Input Validation

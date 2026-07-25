@@ -105,19 +105,19 @@ private struct ConvertContent: View {
             }
             .sheet(isPresented: $showFromPicker) {
                 CurrencyPickerSheet(selectedCode: viewModel.fromCurrency) { code in
-                    viewModel.markManualCurrencySelection()
                     viewModel.fromCurrency = code
                 }
             }
             .sheet(isPresented: $showToPicker) {
                 CurrencyPickerSheet(selectedCode: viewModel.toCurrency) { code in
-                    viewModel.markManualCurrencySelection()
                     viewModel.toCurrency = code
                 }
             }
             .onChange(of: locationService?.detectedCurrencyCode) { _, newValue in
-                if let currency = newValue {
-                    viewModel.applyGPSDetectedCurrency(currency)
+                guard let currency = newValue,
+                      let country = locationService?.detectedCountryCode else { return }
+                withAnimation(.snappy) {
+                    viewModel.evaluateGPSDetection(countryCode: country, currencyCode: currency)
                 }
             }
             .sheet(isPresented: $showSettings) {

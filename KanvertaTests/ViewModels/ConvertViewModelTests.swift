@@ -405,4 +405,87 @@ final class ConvertViewModelTests: XCTestCase {
 
         XCTAssertTrue(store.writtenPairs.isEmpty, "金額の変更でペアを書き直す必要はない")
     }
+
+    // MARK: - GPS Suggestion
+
+    private func makeViewModel(
+        pair: CurrencyPair = CurrencyPair(from: "USD", to: "JPY"),
+        suggestedCountry: String? = nil
+    ) -> (ConvertViewModel, InMemoryConversionStateStore) {
+        let store = InMemoryConversionStateStore(
+            lastCurrencyPair: pair,
+            lastSuggestedCountryCode: suggestedCountry
+        )
+        return (ConvertViewModel(modelContainer: container, stateStore: store), store)
+    }
+
+    func testSuggestsWhenCountryIsNew() {
+        let (sut, _) = makeViewModel()
+
+        sut.evaluateGPSDetection(countryCode: "FR", currencyCode: "EUR")
+
+        XCTAssertEqual(sut.suggestedCurrency, "EUR")
+        XCTAssertEqual(sut.suggestedCountryCode, "FR")
+        XCTAssertEqual(sut.toCurrency, "JPY", "提案しただけで勝手に切り替わってはいけない")
+    }
+
+    func testDoesNotSuggestForAlreadySuggestedCountry() {
+        let (sut, _) = makeViewModel(suggestedCountry: "FR")
+
+        sut.evaluateGPSDetection(countryCode: "FR", currencyCode: "EUR")
+
+        XCTAssertNil(sut.suggestedCurrency)
+        XCTAssertEqual(sut.gpsDetectedCurrency, "EUR", "提案を出さない場合でも GPS インジケータ用の検出通貨は記録する")
+    }
+
+    func testDoesNotSuggestWhenCurrencyAlreadySelected() {
+        let (sut, _) = makeViewModel(pair: CurrencyPair(from: "USD", to: "EUR"))
+
+        sut.evaluateGPSDetection(countryCode: "FR", currencyCode: "EUR")
+
+        XCTAssertNil(sut.suggestedCurrency)
+    }
+
+    func testAcceptingSuggestionSwitchesAndRecordsCountry() {
+        let (sut, store) = makeViewModel()
+        sut.evaluateGPSDetection(countryCode: "FR", currencyCode: "EUR")
+
+        sut.acceptSuggestion()
+
+        XCTAssertEqual(sut.toCurrency, "EUR")
+        XCTAssertEqual(store.lastSuggestedCountryCode, "FR")
+        XCTAssertNil(sut.suggestedCurrency)
+        XCTAssertNil(sut.suggestedCountryCode)
+    }
+
+    func testAcceptingSuggestionPersistsNewPair() {
+        let (sut, store) = makeViewModel()
+        sut.evaluateGPSDetection(countryCode: "FR", currencyCode: "EUR")
+
+        sut.acceptSuggestion()
+
+        XCTAssertEqual(store.lastCurrencyPair, CurrencyPair(from: "USD", to: "EUR"))
+    }
+
+    func testDismissingSuggestionRecordsCountryWithoutSwitching() {
+        let (sut, store) = makeViewModel()
+        sut.evaluateGPSDetection(countryCode: "FR", currencyCode: "EUR")
+
+        sut.dismissSuggestion()
+
+        XCTAssertEqual(sut.toCurrency, "JPY")
+        XCTAssertEqual(store.lastSuggestedCountryCode, "FR")
+        XCTAssertNil(sut.suggestedCurrency)
+    }
+
+    func testSuggestsAgainAfterMovingToDifferentCountry() {
+        let (sut, _) = makeViewModel()
+
+        sut.evaluateGPSDetection(countryCode: "FR", currencyCode: "EUR")
+        sut.dismissSuggestion()
+        sut.evaluateGPSDetection(countryCode: "GB", currencyCode: "GBP")
+
+        XCTAssertEqual(sut.suggestedCurrency, "GBP")
+        XCTAssertEqual(sut.suggestedCountryCode, "GB")
+    }
 }
