@@ -5,10 +5,10 @@ struct NumberPadView: View {
     @ScaledMetric(relativeTo: .title2) private var buttonHeight: CGFloat = AppConstants.Layout.numberPadButtonHeight
 
     private let keys: [[NumberKey]] = [
-        [.digit("1"), .digit("2"), .digit("3")],
-        [.digit("4"), .digit("5"), .digit("6")],
-        [.digit("7"), .digit("8"), .digit("9")],
-        [.decimal, .digit("0"), .backspace],
+        [.digit("1"), .digit("2"), .digit("3"), .op(.divide)],
+        [.digit("4"), .digit("5"), .digit("6"), .op(.multiply)],
+        [.digit("7"), .digit("8"), .digit("9"), .op(.subtract)],
+        [.decimal, .digit("0"), .backspace, .op(.add)],
     ]
 
     var body: some View {
@@ -28,20 +28,7 @@ struct NumberPadView: View {
 
     private func handleTap(_ key: NumberKey) {
         HapticManager.play(.light)
-        switch key {
-        case .digit(let d):
-            text.append(d)
-        case .decimal:
-            if !text.contains(".") {
-                text.append(text.isEmpty ? "0." : ".")
-            }
-        case .backspace:
-            if !text.isEmpty {
-                text.removeLast()
-            }
-        case .op:
-            break  // no operator keys on this pad yet; Task 3 wires this up
-        }
+        text = FormulaInputRules.apply(key, to: text)
     }
 
     func clearAll() {
@@ -74,8 +61,10 @@ private struct NumberKeyButton: View {
                 case .backspace:
                     Image(systemName: "delete.backward")
                         .font(.title2)
-                case .op:
-                    EmptyView()  // no operator keys on this pad yet; Task 3 wires this up
+                case .op(let op):
+                    Text(FormulaInputRules.displayString(op.rawValue))
+                        .font(.title.weight(.medium))
+                        .foregroundStyle(Color.kanvertaAccent)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -114,8 +103,13 @@ private struct NumberKeyButton: View {
             "numpad.dot"
         case .backspace:
             "numpad.delete"
-        case .op:
-            "numpad.op"  // no operator keys on this pad yet; Task 3 wires this up
+        case .op(let op):
+            switch op {
+            case .add: "numpad.add"
+            case .subtract: "numpad.subtract"
+            case .multiply: "numpad.multiply"
+            case .divide: "numpad.divide"
+            }
         }
     }
 
@@ -127,8 +121,13 @@ private struct NumberKeyButton: View {
             Text(String(localized: "accessibility.decimal"))
         case .backspace:
             Text(String(localized: "accessibility.delete"))
-        case .op:
-            Text(verbatim: "")  // no operator keys on this pad yet; Task 3 wires this up
+        case .op(let op):
+            switch op {
+            case .add: Text(String(localized: "accessibility.add"))
+            case .subtract: Text(String(localized: "accessibility.subtract"))
+            case .multiply: Text(String(localized: "accessibility.multiply"))
+            case .divide: Text(String(localized: "accessibility.divide"))
+            }
         }
     }
 }

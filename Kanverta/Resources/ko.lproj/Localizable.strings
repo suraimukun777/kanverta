@@ -406,3 +406,8 @@
 "gps.suggestion %@ %@" = "%1$@에 계신 것 같습니다. %2$@(으)로 전환할까요?";
 "gps.suggestion.switch" = "전환";
 "gps.suggestion.dismiss" = "닫기";
+
+"accessibility.add" = "더하기";
+"accessibility.subtract" = "빼기";
+"accessibility.multiply" = "곱하기";
+"accessibility.divide" = "나누기";

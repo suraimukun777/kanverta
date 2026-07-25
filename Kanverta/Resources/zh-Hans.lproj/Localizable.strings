@@ -406,3 +406,8 @@
 "gps.suggestion %@ %@" = "您似乎在%1$@。要切换到 %2$@ 吗？";
 "gps.suggestion.switch" = "切换";
 "gps.suggestion.dismiss" = "关闭";
+
+"accessibility.add" = "加";
+"accessibility.subtract" = "减";
+"accessibility.multiply" = "乘";
+"accessibility.divide" = "除";

@@ -406,3 +406,8 @@
 "gps.suggestion %@ %@" = "%1$@ にいるようです。%2$@ に切り替えますか?";
 "gps.suggestion.switch" = "切り替える";
 "gps.suggestion.dismiss" = "閉じる";
+
+"accessibility.add" = "たす";
+"accessibility.subtract" = "ひく";
+"accessibility.multiply" = "かける";
+"accessibility.divide" = "わる";

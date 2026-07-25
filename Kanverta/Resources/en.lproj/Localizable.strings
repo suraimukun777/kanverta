@@ -406,3 +406,8 @@
 "gps.suggestion %@ %@" = "Looks like you're in %1$@. Switch to %2$@?";
 "gps.suggestion.switch" = "Switch";
 "gps.suggestion.dismiss" = "Dismiss";
+
+"accessibility.add" = "Plus";
+"accessibility.subtract" = "Minus";
+"accessibility.multiply" = "Multiply";
+"accessibility.divide" = "Divide";
