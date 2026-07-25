@@ -22,6 +22,8 @@
 - **ファイル追加後は必ず `xcodegen generate`** を実行する。XcodeGen がソースを走査するため、実行しないと新規ファイルがターゲットに含まれない
 - **⚠️ 合格基準に注意**: このリポジトリの既存スイートは**もともと赤**である。実測ベースラインは **387件中39件が失敗**（`OCRServiceTests` / `OCRServiceExtendedTests` / `CurrencyServiceStaticTests` の3スイート。4/3 の DataScanner 移行にテストが追随していないため。別途対応予定）。したがって `** TEST FAILED **` の表示自体は想定内であり、**判定は「失敗が39件を超えていないか」「失敗スイートがこの3つ以外に増えていないか」で行う**。「0件失敗」を目指して既存テストを触ってはいけない。
 
+  > **C6（M10）この制約の例外を1件記録する**: 到達不能になった旧OCRサブシステムを削除したコミット（`c408e4f`）で、上記の失敗3スイートのうち `CurrencyServiceStaticTests`（`ServiceTests.swift` 内）の `testCurrencyRegionsHasPopularGroup` を直接修正した。このテストはグループ名をハードコードの `"Popular"` と比較しており、実装が `String(localized: "region.popular")` で生成する以上、日本語ロケールでは必ず落ちる**テスト側のバグ**だった（実装側の不具合ではない）。この1件を直したことで OCR 系テスト削除と合わせてスイートが 372件0失敗まで到達した。「触ってはいけない」の意図は実装まわりの回帰を隠すことの防止であり、ローカライズ追随漏れというテスト自体の欠陥を直すこととは別物と判断し、計画外だが妥当な例外として実施した。
+
 ### 共通コマンド
 
 ```bash
@@ -422,6 +424,30 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
         fromCurrency = (home == "USD") ? "EUR" : "USD"
     }
 ```
+
+**逸脱3（実装時に反証・`4b81ee5`）**: 上のコメント「プロパティオブザーバは `init` 内の代入では発火しない」は誤り。それが成り立つのは `init` 本体の**直接代入**だけで、`restoreCurrencyPair()` のように `init` から呼ばれるメソッド内の代入では（呼ばれる時点で `self` は完全初期化済みのため）`didSet` が実際に発火する。実装では代わりに次の形にし、`isBatchUpdate` フラグで発火後の副作用（`scheduleConversion()`）を抑制した（`batchUpdate()` と同じパターン）:
+
+```swift
+    /// Restores the last-used pair, or derives a sensible default on first
+    /// launch or when the saved pair no longer resolves.
+    ///
+    /// This runs after `service`/`stateStore` are assigned, i.e. after
+    /// `self` is fully initialized, so the `fromCurrency` / `toCurrency`
+    /// property observers *do* fire here when the restored value differs
+    /// from the compiled-in default. `isBatchUpdate` suppresses that,
+    /// mirroring `batchUpdate()` below, so restoration never schedules a
+    /// debounced conversion. The launch-time rate fetch is
+    /// `fetchInitialRate()`, called from `ConvertScreen`.
+    private func restoreCurrencyPair() {
+        isBatchUpdate = true
+        defer { isBatchUpdate = false }
+
+        if let pair = stateStore.lastCurrencyPair { /* ... */ }
+        // ...
+    }
+```
+
+回帰テスト `testRestorationDoesNotWipeInitialRate`（`ConvertViewModelTests.swift`）がこの挙動を裏付ける。
 
 - [ ] **Step 5: テストが通ることを確認**
 

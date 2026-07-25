@@ -33,7 +33,7 @@
 1. 通貨ペアの永続化と復元
 2. GPS を「国が変わったとき1回だけ提案」に変更
 3. 設定画面の通貨ピッカー2つを削除
-4. 実機デバッグ用の署名設定（要検証）
+4. ~~実機デバッグ用の署名設定（要検証）~~ **未達・次ラウンド送り**（§5.7 参照）。実際に対応したのはアーカイブ（`xcodebuild archive`）が恒久的に失敗する別の不具合で、実機 Debug ビルドの署名は依然として未解決
 
 ### 今回やらないこと
 
@@ -82,7 +82,9 @@ store.lastFromCurrency / lastToCurrency が両方存在する？
              ※ 決定できない場合のみ USD / JPY
 ```
 
-Swift のプロパティオブザーバは `init` 内の代入では発火しないため、復元時に余分な換算リクエストは発生しない。
+~~Swift のプロパティオブザーバは `init` 内の代入では発火しないため、復元時に余分な換算リクエストは発生しない。~~
+
+**逸脱3（実装時に反証・`4b81ee5`）**: 上記は誤り。プロパティオブザーバが発火しないのは `init` 本体内の**直接代入**に限られる。`restoreCurrencyPair()` は `init` から呼ばれるメソッドであり、呼ばれる時点で `self` は完全初期化済みのため、その中の `fromCurrency` / `toCurrency` への代入では `didSet` が実際に発火する。実装中にこれを反証し、`isBatchUpdate` フラグでガードする方式（`batchUpdate()` と同じパターン）に切り替えた。余分な換算リクエストが発生しないのは「オブザーバが発火しないから」ではなく「発火はするがガードで抑制しているから」。`ConvertViewModel.swift` の `restoreCurrencyPair()` 直上のコメントと、回帰テスト `testRestorationDoesNotWipeInitialRate`（`ConvertViewModelTests.swift`）がこれを裏付ける。
 
 **2つのイニシャライザの扱い**: `ConvertViewModel` には `init(modelContainer:)`（本番）と `init(service:)`（テスト用シーム）がある。
 
@@ -145,7 +147,16 @@ Swift のプロパティオブザーバは `init` 内の代入では発火しな
 
 **本設計適用後、この2フィールドは読み手も書き手も存在しない完全な死にフィールドになる。** その旨をコード上のコメントに明記し、将来 SchemaV2 を作る際の削除候補として残す。
 
-### 5.7 署名設定 — ⚠️ 要検証
+### 5.7 署名設定 — ⚠️ 未達・次ラウンド送り
+
+**実施結果（`447860c`）**: 本ラウンドで実際に修正したのは、`xcodegen generate` がターゲットレベルに既定で `iPhone Developer` を出力し、それが `settings.base` の指定より優先されて**アーカイブ（`xcodebuild archive`）が恒久的に失敗する**不具合。これは下記の実機デバッグ署名の問題とは別物で、案A/案Bのどちらでもない対処だった（詳細: `.superpowers/sdd/final-review.md` Strength 10）。
+
+**したがって実機デバッグ用の署名設定は未達のまま。** 生成後の `Kanverta.xcodeproj/project.pbxproj` は今も4ターゲット全てで `ProvisioningStyle = Manual`、`CODE_SIGN_IDENTITY = "Apple Distribution"`（Debug/Release 両方）。実機 Debug ビルドは引き続き配布証明書を要求する。
+
+**残件（次ラウンド）**:
+1. チーム `N9DQ8RB7VC` の Apple Development 証明書を取得する。作業機のキーチェーンには `5RM67VA8HL` チームの Apple Development 証明書はあるが、`N9DQ8RB7VC`（本プロジェクトの `DEVELOPMENT_TEAM`）のものは無い（`security find-identity -v -p codesigning` で確認済み）
+2. 実機（`ぼくのiPhone`, UDID `00008110-000604EC36BA401E`）でデベロッパモードを有効化する
+3. 上記2点を満たした上で、下記の案A/案Bのいずれかを選び `xcodegen generate` → 実機ビルドで検証する
 
 実機デバッグには開発用署名が必要だが、現行は配布用固定になっている。
 
@@ -204,10 +215,10 @@ settings:
 | 新規ファイル | `ConversionStateStore.swift`（プロトコル + UserDefaults 実装） |
 | `UserPreferences.swift` | 死にフィールドである旨のコメント追加 |
 | `Localizable.strings` × 8 | 提案バナー文言を追加、未使用キー3件を削除 |
-| `project.yml` | 署名設定（案A / 案B は実装時に検証して決定） |
+| `project.yml` | ~~署名設定（案A / 案B は実装時に検証して決定）~~ **未達**。本ラウンドで直したのはアーカイブ失敗のみ（§5.7 参照） |
 
 ## 8. 未解決事項
 
-1. **署名方式（案A / 案B）** — 実装時に `xcodegen generate` の出力を確認して決定する
+1. **実機デバッグ用の署名方式（案A / 案B）— 未達、次ラウンド送り** — チーム `N9DQ8RB7VC` の Apple Development 証明書が作業機に無い（`5RM67VA8HL` のものはある）。取得後、実機のデベロッパモード有効化と合わせて `xcodegen generate` の出力を確認して決定する（§5.7 参照）
 2. **実機の Developer Portal 登録状況** — 端末接続時に判明する
 3. **Live Activity 機能の存続** — 次ラウンドで判断
