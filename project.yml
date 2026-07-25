@@ -112,6 +112,11 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Kanverta/Kanverta.entitlements
         ENABLE_PREVIEWS: true
         PROVISIONING_PROFILE_SPECIFIER: "Kanverta AppStore"
+        # ターゲットレベルで明示しないと XcodeGen 既定の "iPhone Developer" が
+        # プロジェクトレベルの settings.base を上書きしてしまう。
+        # "iPhone Developer" は別チームの Apple Development 証明書に解決され、
+        # AppStore プロファイル(N9DQ8RB7VC)に含まれないため署名に失敗する。
+        CODE_SIGN_IDENTITY: "Apple Distribution"
       configs:
         Debug:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
@@ -161,6 +166,8 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         SKIP_INSTALL: true
         PROVISIONING_PROFILE_SPECIFIER: "Kanverta Widgets AppStore"
+        # 理由は Kanverta ターゲット側のコメント参照
+        CODE_SIGN_IDENTITY: "Apple Distribution"
     entitlements:
       path: KanvertaWidgets/KanvertaWidgets.entitlements
       properties:

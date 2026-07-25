@@ -21,4 +21,10 @@ enum SharedConstants {
         static let favorites = "widget.favorites"
         static let lastUpdated = "widget.lastUpdated"
     }
+
+    /// UserDefaults keys for persisted conversion state (App Group).
+    enum StateKey {
+        static let lastCurrencyPair = "state.lastCurrencyPair"
+        static let lastSuggestedCountryCode = "state.lastSuggestedCountryCode"
+    }
 }

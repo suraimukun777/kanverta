@@ -62,45 +62,10 @@ struct CameraFullScreenView: View {
     // MARK: - Handle Tapped Text
 
     private func handleTappedText(_ text: String) {
-        guard let value = parseNumber(text), value >= 0.01 else { return }
+        guard let value = NumberFormattingHelper.parseNumber(text), value >= 0.01 else { return }
         HapticManager.impact(.medium)
         onValueSelected(value, fromCurrency, toCurrency)
         dismiss()
-    }
-
-    // MARK: - Number Parsing
-
-    private func parseNumber(_ string: String) -> Double? {
-        // Strip all non-numeric characters except digits, commas, dots, spaces
-        let cleaned = string.replacingOccurrences(
-            of: #"[^\d,.\s]"#, with: "", options: .regularExpression
-        ).trimmingCharacters(in: .whitespaces)
-            .replacingOccurrences(of: " ", with: "")
-        guard !cleaned.isEmpty, cleaned.contains(where: { $0.isNumber }) else { return nil }
-
-        let lastComma = cleaned.lastIndex(of: ",")
-        let lastDot = cleaned.lastIndex(of: ".")
-        var normalized = cleaned
-
-        if let lc = lastComma, let ld = lastDot {
-            if lc > ld {
-                // European: 1.234,56
-                normalized = cleaned.replacingOccurrences(of: ".", with: "")
-                    .replacingOccurrences(of: ",", with: ".")
-            } else {
-                // US: 1,234.56
-                normalized = cleaned.replacingOccurrences(of: ",", with: "")
-            }
-        } else if lastComma != nil {
-            let parts = cleaned.split(separator: ",")
-            if parts.count == 2, parts[1].count == 3 {
-                normalized = cleaned.replacingOccurrences(of: ",", with: "")
-            } else {
-                normalized = cleaned.replacingOccurrences(of: ",", with: ".")
-            }
-        }
-
-        return Double(normalized)
     }
 
     // MARK: - Top Bar

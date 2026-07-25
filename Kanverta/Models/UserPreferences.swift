@@ -29,7 +29,14 @@ final class UserPreferences {
     var themeMode: String = "system"
     var accentColorHex: String = AppConstants.Theme.defaultAccentColorHex
     var hapticEnabled: Bool = true
+    /// - Warning: Dead field. Nothing reads this since the settings currency
+    ///   pickers were removed; the conversion screen uses
+    ///   `ConversionStateStore` instead. `init` below still assigns it, but no
+    ///   consumer exists. Kept because `SchemaV1` is already shipped and
+    ///   removing it would require a SchemaV2 migration stage. Delete when
+    ///   SchemaV2 is introduced.
     var baseCurrency: String = "USD"
+    /// - Warning: Dead field. See `baseCurrency`.
     var secondaryCurrency: String = "JPY"
     var numberFormatLocale: String = "en_US"
     var decimalPlaces: Int = 2

@@ -90,9 +90,6 @@
 "settings.appearance.system" = "Sistema";
 "settings.appearance.light" = "Claro";
 "settings.appearance.dark" = "Oscuro";
-"settings.currency" = "Moneda";
-"settings.baseCurrency" = "Moneda base";
-"settings.secondaryCurrency" = "Moneda secundaria";
 "settings.notifications" = "Notificaciones";
 "settings.rateAlerts" = "Alertas de tipo";
 "settings.rateAlertsHint" = "Se te notificará cuando un par de monedas alcance tu tipo objetivo.";
@@ -204,8 +201,6 @@
 "accessibility.statusLive" = "Tipos en vivo";
 "accessibility.statusOffline" = "Modo sin conexión";
 "accessibility.formulaBar %@" = "Fórmula: %@";
-"accessibility.ocrDetectedValue %@" = "Valor detectado: %@";
-"accessibility.ocrDetectedValue.hint" = "Toca para usar este valor";
 
 /* Premium / Anuncios */
 "settings.premium" = "Premium";
@@ -308,7 +303,7 @@
 "help.widgets.title" = "Widgets y actividad en vivo";
 "help.widgets.body" = "Añade widgets a tu pantalla de inicio o pantalla de bloqueo para ver tasas de un vistazo. 5 tipos disponibles: Conversión rápida, Seguimiento de tasa, Favoritos, Pantalla de bloqueo y Actividad en vivo.\n\nPara añadir un widget, mantén pulsada la pantalla de inicio y pulsa el botón +. La actividad en vivo muestra tasas en tiempo real en la pantalla de bloqueo y la Dynamic Island.";
 "help.gps.title" = "Detección GPS de divisa";
-"help.gps.body" = "Cuando el acceso a ubicación está habilitado, la app detecta automáticamente la moneda local según tu ubicación actual.\n\nEspecialmente útil al viajar: la moneda de destino se actualiza al llegar a un nuevo país. Actívalo en Ajustes > Privacidad > Localización.";
+"help.gps.body" = "Si permites el acceso a la ubicación, la app detecta la moneda local según dónde estés.\n\nCuando llegues a un país nuevo y abras la app, te propondrá una sola vez cambiar la moneda de destino; nunca lo hace por su cuenta. Puedes activarlo en Ajustes > Privacidad > Localización.";
 "help.offline.title" = "Modo sin conexión";
 "help.offline.body" = "Sin conexión a internet, la app sigue funcionando con tasas de cambio en caché. Aparece un banner de sin conexión en la parte superior de la pantalla.\n\nLas tasas en caché son válidas durante 1 hora, pero incluso las tasas expiradas se usan como respaldo sin conexión para que siempre puedas convertir.";
 
@@ -440,3 +435,8 @@
 
 /* Accesibilidad */
 "accessibility.reduceMotion.swap" = "Intercambiar monedas";
+
+/* Banner de sugerencia GPS */
+"gps.suggestion %@ %@" = "Parece que estás en %1$@. ¿Cambiar a %2$@?";
+"gps.suggestion.switch" = "Cambiar";
+"gps.suggestion.dismiss" = "Descartar";

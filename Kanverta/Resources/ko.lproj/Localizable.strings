@@ -90,9 +90,6 @@
 "settings.appearance.system" = "시스템";
 "settings.appearance.light" = "라이트";
 "settings.appearance.dark" = "다크";
-"settings.currency" = "통화";
-"settings.baseCurrency" = "기본 통화";
-"settings.secondaryCurrency" = "보조 통화";
 "settings.notifications" = "알림";
 "settings.rateAlerts" = "환율 알림";
 "settings.rateAlertsHint" = "통화 쌍이 목표 환율에 도달하면 알림을 보냅니다.";
@@ -204,8 +201,6 @@
 "accessibility.statusLive" = "실시간 환율";
 "accessibility.statusOffline" = "오프라인 모드";
 "accessibility.formulaBar %@" = "수식: %@";
-"accessibility.ocrDetectedValue %@" = "감지된 값: %@";
-"accessibility.ocrDetectedValue.hint" = "탭하여 이 값을 사용";
 
 /* 프리미엄 / 광고 */
 "settings.premium" = "프리미엄";
@@ -308,7 +303,7 @@
 "help.widgets.title" = "위젯 및 라이브 활동";
 "help.widgets.body" = "홈 화면이나 잠금 화면에 위젯을 추가하여 환율을 한눈에 확인하세요. 빠른 변환, 환율 추적, 즐겨찾기, 잠금 화면, 라이브 활동 등 5종류의 위젯이 있습니다.\n\n위젯 추가: 홈 화면을 길게 누른 후 + 버튼을 탭합니다. 라이브 활동은 잠금 화면과 다이나믹 아일랜드에서 실시간 환율을 표시합니다.";
 "help.gps.title" = "GPS 통화 자동 감지";
-"help.gps.body" = "위치 접근을 허용하면 현재 위치를 기반으로 현지 통화가 자동 감지됩니다.\n\n여행 중 특히 유용합니다 — 새로운 국가에 도착하면 대상 통화가 자동으로 전환됩니다. 설정 > 개인 정보 > 위치 서비스에서 활성화할 수 있습니다.";
+"help.gps.body" = "위치 접근을 허용하면 현재 위치를 기준으로 현지 통화를 감지합니다.\n\n새로운 국가에 도착해 앱을 열면 대상 통화를 전환할지 한 번만 제안하며, 임의로 바꾸지 않습니다. 설정 > 개인정보 보호 > 위치 서비스에서 켤 수 있습니다.";
 "help.offline.title" = "오프라인 모드";
 "help.offline.body" = "인터넷 연결이 끊겨도 캐시된 환율을 사용하여 변환을 계속할 수 있습니다. 화면 상단에 오프라인 배너가 표시됩니다.\n\n캐시 유효 기간은 1시간이지만, 오프라인 시 만료된 환율도 대체 수단으로 사용되어 항상 변환이 가능합니다.";
 
@@ -440,3 +435,8 @@
 
 /* 접근성 */
 "accessibility.reduceMotion.swap" = "통화 교환";
+
+/* GPS 제안 배너 */
+"gps.suggestion %@ %@" = "%1$@에 계신 것 같습니다. %2$@(으)로 전환할까요?";
+"gps.suggestion.switch" = "전환";
+"gps.suggestion.dismiss" = "닫기";

@@ -90,9 +90,6 @@
 "settings.appearance.system" = "System";
 "settings.appearance.light" = "Light";
 "settings.appearance.dark" = "Dark";
-"settings.currency" = "Currency";
-"settings.baseCurrency" = "Base Currency";
-"settings.secondaryCurrency" = "Secondary Currency";
 "settings.notifications" = "Notifications";
 "settings.rateAlerts" = "Rate Alerts";
 "settings.rateAlertsHint" = "You'll be notified when a currency pair reaches your target rate.";
@@ -204,8 +201,6 @@
 "accessibility.statusLive" = "Live rates";
 "accessibility.statusOffline" = "Offline mode";
 "accessibility.formulaBar %@" = "Formula: %@";
-"accessibility.ocrDetectedValue %@" = "Detected value: %@";
-"accessibility.ocrDetectedValue.hint" = "Tap to use this value";
 
 /* Premium / Ads */
 "settings.premium" = "Premium";
@@ -308,7 +303,7 @@
 "help.widgets.title" = "Widgets & Live Activity";
 "help.widgets.body" = "Add widgets to your Home Screen or Lock Screen for at-a-glance rates. 5 widget types are available: Quick Convert, Rate Tracker, Favorites, Lock Screen, and Live Activity.\n\nTo add a widget, long-press your Home Screen and tap the + button. Live Activity shows real-time rates on your Lock Screen and Dynamic Island.";
 "help.gps.title" = "GPS Currency Detection";
-"help.gps.body" = "When location access is enabled, the app automatically detects the local currency based on your current location.\n\nThis is especially useful when traveling — the target currency updates as you arrive in a new country. You can enable this in Settings > Privacy > Location Services.";
+"help.gps.body" = "When you allow location access, the app detects the local currency based on where you are.\n\nWhen you arrive in a new country and open the app, it offers once to switch your target currency — it never switches on its own. You can enable this in Settings > Privacy > Location Services.";
 "help.offline.title" = "Offline Mode";
 "help.offline.body" = "When you lose internet connection, the app continues to work using cached exchange rates. An offline banner appears at the top of the screen.\n\nCached rates are valid for 1 hour, but even expired rates are used as a fallback when offline so you can always convert.";
 
@@ -440,3 +435,8 @@
 
 /* Accessibility */
 "accessibility.reduceMotion.swap" = "Swap currencies";
+
+/* GPS Suggestion Banner */
+"gps.suggestion %@ %@" = "Looks like you're in %1$@. Switch to %2$@?";
+"gps.suggestion.switch" = "Switch";
+"gps.suggestion.dismiss" = "Dismiss";

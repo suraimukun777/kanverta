@@ -105,19 +105,18 @@ private struct ConvertContent: View {
             }
             .sheet(isPresented: $showFromPicker) {
                 CurrencyPickerSheet(selectedCode: viewModel.fromCurrency) { code in
-                    viewModel.markManualCurrencySelection()
                     viewModel.fromCurrency = code
                 }
             }
             .sheet(isPresented: $showToPicker) {
                 CurrencyPickerSheet(selectedCode: viewModel.toCurrency) { code in
-                    viewModel.markManualCurrencySelection()
                     viewModel.toCurrency = code
                 }
             }
-            .onChange(of: locationService?.detectedCurrencyCode) { _, newValue in
-                if let currency = newValue {
-                    viewModel.applyGPSDetectedCurrency(currency)
+            .onChange(of: locationService?.detectedLocation) { _, newValue in
+                guard let newValue else { return }
+                withAnimation(.snappy) {
+                    viewModel.evaluateGPSDetection(countryCode: newValue.countryCode, currencyCode: newValue.currencyCode)
                 }
             }
             .sheet(isPresented: $showSettings) {
@@ -161,6 +160,18 @@ private struct ConvertContent: View {
             }
             .onAppear {
                 isLiveTracking = viewModel.liveActivityService.isTracking
+                // Catches GPS resolution that finished while this tab wasn't
+                // visible: the .onChange below only fires while the view is
+                // alive to observe the change, so switching tabs right after
+                // launch and back can otherwise miss the one-shot detection
+                // entirely for the rest of the session. evaluateGPSDetection
+                // is a no-op for a country already suggested, so re-running
+                // it here on every appearance is safe.
+                if let location = locationService?.detectedLocation {
+                    withAnimation(.snappy) {
+                        viewModel.evaluateGPSDetection(countryCode: location.countryCode, currencyCode: location.currencyCode)
+                    }
+                }
             }
             .onChange(of: viewModel.fromCurrency) { _, newValue in
                 sharedConversion.fromCurrency = newValue
@@ -227,9 +238,9 @@ private struct ConvertContent: View {
                     )
                     .accessibilityIdentifier("convertTo")
 
-                    if let countryCode = locationService?.detectedCountryCode,
+                    if let location = locationService?.detectedLocation,
                        viewModel.gpsDetectedCurrency != nil {
-                        gpsIndicator(countryCode: countryCode)
+                        gpsIndicator(countryCode: location.countryCode)
                     }
                 }
 
@@ -260,6 +271,19 @@ private struct ConvertContent: View {
             .padding(.vertical, 12)
         }
         .accessibilityElement(children: .combine)
+        // The suggestion banner hangs below toCard as an overlay rather than a
+        // VStack member: as a VStack member it measurably pushed the number
+        // pad's bottom row off screen — iPhone SE 3rd gen, default (medium)
+        // Dynamic Type, numpad.0 maxY 674.5pt vs a 667pt window, not hittable.
+        // An overlay never changes toCard's reported size, so it can never
+        // shove numberPad out of the visible area.
+        // `.zIndex(1)` keeps it drawn above multiCurrencySection/rateInfoSection,
+        // which follow toCard in the VStack and would otherwise paint over it.
+        .overlay(alignment: .bottom) {
+            gpsSuggestionBanner
+                .alignmentGuide(.bottom) { dimensions in dimensions[.top] - 6 }
+        }
+        .zIndex(1)
     }
 
     // MARK: - Multi Currency Section
@@ -481,6 +505,70 @@ private struct ConvertContent: View {
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel(String(localized: "accessibility.statusOffline"))
+    }
+
+    // MARK: - GPS Suggestion Banner
+
+    @ViewBuilder
+    private var gpsSuggestionBanner: some View {
+        if let currency = viewModel.suggestedCurrency,
+           let country = viewModel.suggestedCountryCode {
+            HStack(spacing: 8) {
+                Text(Locale.flagEmoji(forRegionCode: country))
+                    .font(.subheadline)
+                    .accessibilityHidden(true)
+
+                Text(String(localized: "gps.suggestion \(Locale.countryName(forCode: country)) \(currency)"))
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+
+                Spacer(minLength: 4)
+
+                Button(String(localized: "gps.suggestion.switch")) {
+                    withAnimation(.snappy) { viewModel.acceptSuggestion() }
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.kanvertaAccent)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("gps.suggestion.switch")
+
+                Button {
+                    withAnimation(.snappy) { viewModel.dismissSuggestion() }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("gps.suggestion.dismiss")
+                .accessibilityLabel(String(localized: "gps.suggestion.dismiss"))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
+            .background(
+                // M-A: this banner is an `.overlay` on toCard (see above),
+                // which draws it on top of rateInfoSection's rate line and,
+                // when an amount is present, multiCurrencySection's
+                // disclosure header. A filled `.background` shape still
+                // takes hit-testing across its whole area, so without this
+                // the banner would swallow taps meant for whatever it's
+                // currently covering. `.allowsHitTesting(false)` here
+                // applies only to this background shape, not to the HStack
+                // above it — the flag/text/switch/dismiss controls stay
+                // hittable, and taps that land in the space around them
+                // (where nothing but this fill used to catch them) now pass
+                // through to what's underneath. Verified by inspection
+                // (allowsHitTesting has no unit-testable surface); not
+                // covered by an automated test.
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.kanvertaAccent.opacity(0.1))
+                    .strokeBorder(Color.kanvertaAccent.opacity(0.3), lineWidth: 0.5)
+                    .allowsHitTesting(false)
+            )
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        }
     }
 
     // MARK: - Formula Bar

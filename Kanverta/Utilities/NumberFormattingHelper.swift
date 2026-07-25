@@ -81,6 +81,70 @@ enum NumberFormattingHelper {
         }
     }
 
+    // MARK: - Number Parsing
+
+    /// Parses OCR/DataScanner transcript text into a `Double`, disambiguating
+    /// US notation (`1,234.56`) from EU notation (`1.234,56`) by the relative
+    /// position of the last comma and last dot. A separator that repeats
+    /// two or more times (e.g. `1,234,567` or `1.234.567`) is treated as
+    /// grouping, since a decimal point can occur at most once. A single
+    /// comma or single dot remains genuinely ambiguous and falls back to
+    /// the existing grouping-vs-decimal heuristic.
+    ///
+    /// Originally extracted from `CameraFullScreenView.parseNumber` (was a
+    /// `private func` on the view, so it could not be unit tested).
+    static func parseNumber(_ string: String) -> Double? {
+        // Strip all non-numeric characters except digits, commas, dots, spaces.
+        //
+        // Space-like separators are removed regardless of which Unicode space
+        // they are: French and other locales group thousands with U+00A0 or
+        // U+202F, not the ASCII space.
+        //
+        // Newlines are deliberately kept so they survive into `Double(_:)` and
+        // make it fail. A multi-line transcript is not a single number, and
+        // joining its lines would turn an ambiguous blob into a confidently
+        // wrong value — "1,234\n56" would read as 1.23456. Returning nil makes
+        // the tap a no-op instead, which is the safer failure.
+        // Surrounding newlines carry no such ambiguity, so they are trimmed first.
+        let cleaned = string.replacingOccurrences(
+            of: #"[^\d,.\s]"#, with: "", options: .regularExpression
+        )
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .filter { !$0.isWhitespace || $0.isNewline }
+        guard !cleaned.isEmpty, cleaned.contains(where: { $0.isNumber }) else { return nil }
+
+        let commaCount = cleaned.filter { $0 == "," }.count
+        let dotCount = cleaned.filter { $0 == "." }.count
+        var normalized = cleaned
+
+        if commaCount > 0 && dotCount > 0 {
+            // Both present: whichever comes last is the decimal separator.
+            let lastComma = cleaned.lastIndex(of: ",")!
+            let lastDot = cleaned.lastIndex(of: ".")!
+            normalized = lastComma > lastDot
+                ? cleaned.replacingOccurrences(of: ".", with: "")
+                    .replacingOccurrences(of: ",", with: ".")   // European: 1.234,56
+                : cleaned.replacingOccurrences(of: ",", with: "")  // US: 1,234.56
+        } else if commaCount >= 2 {
+            // A decimal separator occurs at most once, so repeated commas
+            // are unambiguously grouping (1,234,567 / Indian 12,34,567).
+            normalized = cleaned.replacingOccurrences(of: ",", with: "")
+        } else if dotCount >= 2 {
+            // Same reasoning for dot-grouped European notation (1.234.567).
+            normalized = cleaned.replacingOccurrences(of: ".", with: "")
+        } else if commaCount == 1 {
+            // Genuinely ambiguous: "1,234" is 1234 in the US and 1.234 in
+            // Europe. Keep the existing heuristic — three trailing digits
+            // reads as grouping, anything else as a decimal comma.
+            let parts = cleaned.split(separator: ",")
+            normalized = (parts.count == 2 && parts[1].count == 3)
+                ? cleaned.replacingOccurrences(of: ",", with: "")
+                : cleaned.replacingOccurrences(of: ",", with: ".")
+        }
+
+        return Double(normalized)
+    }
+
     // MARK: - Cached Formatters
 
     private static let amountFormatter0: NumberFormatter = {

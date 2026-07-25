@@ -90,9 +90,6 @@
 "settings.appearance.system" = "System";
 "settings.appearance.light" = "Hell";
 "settings.appearance.dark" = "Dunkel";
-"settings.currency" = "Währung";
-"settings.baseCurrency" = "Basiswährung";
-"settings.secondaryCurrency" = "Sekundärwährung";
 "settings.notifications" = "Benachrichtigungen";
 "settings.rateAlerts" = "Kursalarme";
 "settings.rateAlertsHint" = "Sie werden benachrichtigt, wenn ein Währungspaar Ihren Zielkurs erreicht.";
@@ -204,8 +201,6 @@
 "accessibility.statusLive" = "Live-Kurse";
 "accessibility.statusOffline" = "Offline-Modus";
 "accessibility.formulaBar %@" = "Formel: %@";
-"accessibility.ocrDetectedValue %@" = "Erkannter Wert: %@";
-"accessibility.ocrDetectedValue.hint" = "Tippen, um diesen Wert zu verwenden";
 
 /* Premium / Werbung */
 "settings.premium" = "Premium";
@@ -308,7 +303,7 @@
 "help.widgets.title" = "Widgets und Live-Aktivität";
 "help.widgets.body" = "Fügen Sie Widgets zu Ihrem Startbildschirm oder Sperrbildschirm hinzu, um Kurse auf einen Blick zu sehen. 5 Widget-Typen verfügbar: Schnellumrechnung, Kursverfolgung, Favoriten, Sperrbildschirm und Live-Aktivität.\n\nHalten Sie den Startbildschirm gedrückt und tippen Sie auf +. Die Live-Aktivität zeigt Echtzeitkurse auf dem Sperrbildschirm und der Dynamic Island.";
 "help.gps.title" = "GPS-Währungserkennung";
-"help.gps.body" = "Wenn der Standortzugriff aktiviert ist, erkennt die App automatisch die lokale Währung basierend auf Ihrem Standort.\n\nBesonders nützlich auf Reisen — die Zielwährung wird bei Ankunft in einem neuen Land automatisch aktualisiert. Aktivieren Sie dies unter Einstellungen > Datenschutz > Ortungsdienste.";
+"help.gps.body" = "Wenn Sie den Standortzugriff erlauben, erkennt die App anhand Ihres Aufenthaltsorts die lokale Währung.\n\nWenn Sie in einem neuen Land ankommen und die App öffnen, schlägt sie einmalig vor, die Zielwährung zu wechseln – sie wechselt nie von selbst. Aktivierbar unter Einstellungen > Datenschutz > Ortungsdienste.";
 "help.offline.title" = "Offline-Modus";
 "help.offline.body" = "Ohne Internetverbindung funktioniert die App mit zwischengespeicherten Wechselkursen weiter. Ein Offline-Banner erscheint oben auf dem Bildschirm.\n\nZwischengespeicherte Kurse sind 1 Stunde gültig, aber auch abgelaufene Kurse werden offline als Fallback verwendet, sodass Sie immer umrechnen können.";
 
@@ -440,3 +435,8 @@
 
 /* Barrierefreiheit */
 "accessibility.reduceMotion.swap" = "Währungen tauschen";
+
+/* GPS-Vorschlagsbanner */
+"gps.suggestion %@ %@" = "Sie scheinen in %1$@ zu sein. Zu %2$@ wechseln?";
+"gps.suggestion.switch" = "Wechseln";
+"gps.suggestion.dismiss" = "Schließen";

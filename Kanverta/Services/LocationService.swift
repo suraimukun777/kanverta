@@ -2,12 +2,26 @@ import CoreLocation
 import Foundation
 import OSLog
 
+// MARK: - Detected Location
+
+/// A country/currency pair from GPS detection, published as a single unit.
+///
+/// `LocationService` used to expose `detectedCountryCode` and
+/// `detectedCurrencyCode` as two separate properties. Callers had to trust
+/// that both were assigned together and in the right order; a future edit
+/// to the assignment order could silently split them. Combining them the
+/// same way `CurrencyPair` combines `from`/`to` removes that risk: there is
+/// no window in which one is set and the other isn't.
+struct DetectedLocation: Equatable {
+    let countryCode: String
+    let currencyCode: String
+}
+
 // MARK: - Protocol
 
 @MainActor
 protocol LocationServiceProtocol: AnyObject {
-    var detectedCurrencyCode: String? { get }
-    var detectedCountryCode: String? { get }
+    var detectedLocation: DetectedLocation? { get }
     var isDetecting: Bool { get }
     var permissionStatus: CLAuthorizationStatus { get }
     func requestLocationDetection()
@@ -21,8 +35,7 @@ final class LocationService: NSObject, LocationServiceProtocol {
 
     // MARK: - Published State
 
-    private(set) var detectedCurrencyCode: String?
-    private(set) var detectedCountryCode: String?
+    private(set) var detectedLocation: DetectedLocation?
     private(set) var isDetecting = false
     private(set) var permissionStatus: CLAuthorizationStatus = .notDetermined
 
@@ -80,13 +93,15 @@ final class LocationService: NSObject, LocationServiceProtocol {
                     return
                 }
 
-                self.detectedCountryCode = countryCode
-                let currency = Locale.currencyCode(forRegionCode: countryCode)
+                // Both codes must be known before either is published — a
+                // country outside our currency map assigns neither, rather
+                // than leaving `detectedLocation` half-populated.
                 guard Locale.allCountryCodes.contains(countryCode) else {
                     self.logger.warning("No currency code for country: \(countryCode)")
                     return
                 }
-                self.detectedCurrencyCode = currency
+                let currency = Locale.currencyCode(forRegionCode: countryCode)
+                self.detectedLocation = DetectedLocation(countryCode: countryCode, currencyCode: currency)
                 self.logger.info("Detected country: \(countryCode), currency: \(currency)")
             }
         }
