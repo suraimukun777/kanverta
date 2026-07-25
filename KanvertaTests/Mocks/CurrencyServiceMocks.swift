@@ -1,6 +1,36 @@
 import Foundation
 @testable import Kanverta
 
+/// Lets a test hold a specific mock `convert(...)` call open and release it
+/// on demand, instead of picking a delay long enough to "probably" lose a
+/// race against another call (I-1/M-2: a fixed-sleep race is not guaranteed
+/// under CI contention, and a passing one is not evidence the ordering it's
+/// meant to test actually held). One `Gate` per call whose completion order
+/// a test needs to control deterministically.
+actor Gate {
+    private var isOpen = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    /// Suspends until `open()` is called (or returns immediately if it
+    /// already was).
+    func wait() async {
+        if isOpen { return }
+        await withCheckedContinuation { continuation in
+            waiters.append(continuation)
+        }
+    }
+
+    /// Releases this call (and any future one that checks the same gate).
+    func open() {
+        isOpen = true
+        let pending = waiters
+        waiters = []
+        for continuation in pending {
+            continuation.resume()
+        }
+    }
+}
+
 /// Configurable stub for `CurrencyServiceProtocol`. Returns rates from an
 /// in-memory dictionary instead of hitting the network / SwiftData, so
 /// `ConvertViewModel` tests can control exactly what a fetch/convert yields.
@@ -40,6 +70,13 @@ final class MockCurrencyService: CurrencyServiceProtocol {
     /// I-A race against code that (pre-fix) calls `fetchLatestRates`
     /// directly from `refreshRate()` instead of routing through `convert`.
     private let fetchLatestRatesDelayNanoseconds: UInt64
+    /// Per-`from` gates: if a `Gate` is registered for a given `from`,
+    /// `convert(from:)` suspends on it (after recording the call) until the
+    /// test opens it. This is what lets an I-1 regression test prove "the
+    /// overtaken call was still in flight when the newer one finished" by
+    /// construction, rather than by a delay the newer call's completion
+    /// merely needs to outrun.
+    private let convertGates: [String: Gate]
 
     private(set) var fetchLatestRatesCallCount = 0
     private(set) var convertCallCount = 0
@@ -53,7 +90,8 @@ final class MockCurrencyService: CurrencyServiceProtocol {
         isOffline: Bool = false,
         lastUpdated: Date? = nil,
         convertDelayNanoseconds: UInt64 = 0,
-        fetchLatestRatesDelayNanoseconds: UInt64 = 0
+        fetchLatestRatesDelayNanoseconds: UInt64 = 0,
+        convertGates: [String: Gate] = [:]
     ) {
         self.defaultRates = rates
         self.ratesByBase = ratesByBase
@@ -63,6 +101,7 @@ final class MockCurrencyService: CurrencyServiceProtocol {
         self.lastUpdated = lastUpdated
         self.convertDelayNanoseconds = convertDelayNanoseconds
         self.fetchLatestRatesDelayNanoseconds = fetchLatestRatesDelayNanoseconds
+        self.convertGates = convertGates
     }
 
     private func rates(for base: String) -> [String: Double] {
@@ -87,6 +126,9 @@ final class MockCurrencyService: CurrencyServiceProtocol {
 
     func convert(amount: Double, from: String, to: String) async throws -> CurrencyConversionResult {
         convertCallCount += 1
+        if let gate = convertGates[from] {
+            await gate.wait()
+        }
         if convertDelayNanoseconds > 0 {
             try? await Task.sleep(nanoseconds: convertDelayNanoseconds)
         }

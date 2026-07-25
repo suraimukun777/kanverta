@@ -199,10 +199,32 @@ final class ConvertViewModel {
     /// *that* pair — a thrown error, a non-finite/non-positive rate, or the
     /// pair having changed underneath this call while it awaited — clears
     /// `rate` rather than leaving whatever was there before mislabeled
-    /// under whatever pair is now displayed. `Task.isCancelled` cannot do
-    /// this job here the way it does in `convert()`: nothing in the repo
-    /// ever cancels the `.task` that drives `fetchInitialRate()`, so the
-    /// pair comparison is the only real guard.
+    /// under whatever pair is now displayed.
+    ///
+    /// I-1 (3rd review): that's only half the invariant. The other half —
+    /// an overtaken call must not touch state that no longer belongs to
+    /// it — was being violated: the pair-mismatch branch and the `catch`
+    /// both wrote `rate`/`isOffline`/`lastUpdated` unconditionally, so a
+    /// call that lost the race still reached in and erased whatever a
+    /// newer, still-relevant call had just written. Concretely,
+    /// `fetchInitialRate()`'s `.task` is never cancelled by anything in the
+    /// repo, so a slow launch fetch for the restored pair can return
+    /// *after* the user already switched pairs and got a correct, fast
+    /// rate for the new one — and silently wipe it, seconds later, with no
+    /// error shown (the old `errorMessage` guard was pair-checked, but
+    /// nothing else was). `isCurrentPair` below is the single guard every
+    /// exit now goes through instead of each field getting its own
+    /// ad-hoc check.
+    ///
+    /// `Task.isCancelled` is restored alongside it rather than replaced by
+    /// it: this function has two entry points, and only one of them
+    /// (`fetchInitialRate()`) is truly cancellation-blind. The other is
+    /// `convert()`'s early-return, which runs inside `conversionTask` and
+    /// *is* cancellable (by `scheduleConversion()` or `swapCurrencies()`).
+    /// Without this guard, cancelling that call mid-flight surfaces its
+    /// `URLError.cancelled` as a user-visible error message for a pair
+    /// that never actually changed — e.g. typing a digit while the initial
+    /// fetch for the same pair is still in flight.
     ///
     /// Also routes through `service.convert(amount: 1, ...)` instead of
     /// calling `fetchLatestRates` directly (I-B): `fetchLatestRates` only
@@ -223,15 +245,23 @@ final class ConvertViewModel {
         }
 
         isLoading = true
-        defer { isLoading = false }
+        // Only clear the spinner if this call's pair is still the one on
+        // screen — an overtaken call's defer must not switch off a spinner
+        // a newer, still-relevant call just turned on for a different pair.
+        defer { if isCurrentPair(capturedFrom, capturedTo) { isLoading = false } }
 
         do {
             let result = try await service.convert(amount: 1, from: capturedFrom, to: capturedTo)
-            let pairStillDisplayed = capturedFrom == fromCurrency && capturedTo == toCurrency
-            guard pairStillDisplayed, result.rate.isFinite, result.rate > 0 else {
-                // Either the pair moved on while this awaited, or the
-                // service handed back something unusable — in both cases
-                // this result must not be shown as the current pair's rate.
+            guard !Task.isCancelled else { return }
+            guard isCurrentPair(capturedFrom, capturedTo) else {
+                // The pair moved on while this awaited. This result belongs
+                // to a pair that's no longer displayed — write nothing.
+                return
+            }
+            guard result.rate.isFinite, result.rate > 0 else {
+                // This is a bad result, but it *is* for the current pair,
+                // so clearing is this call's own state to clear, not
+                // someone else's.
                 rate = nil
                 isOffline = false
                 lastUpdated = nil
@@ -242,17 +272,26 @@ final class ConvertViewModel {
             lastUpdated = service.lastUpdated
         } catch {
             logger.error("Rate refresh failed: \(error.localizedDescription)")
+            guard !Task.isCancelled else { return }
+            // Only attribute the error — and clear rate/isOffline/lastUpdated
+            // — if this fetch was actually for the pair still on screen. An
+            // abandoned request for a pair the user has since left must
+            // leave every one of these fields alone; none of them are its
+            // to write anymore.
+            guard isCurrentPair(capturedFrom, capturedTo) else { return }
             rate = nil
             isOffline = false
             lastUpdated = nil
-            // Only attribute the error to what's currently on screen if
-            // this fetch was actually for that pair — an abandoned request
-            // for a pair the user has since left shouldn't surface a
-            // message about it.
-            if capturedFrom == fromCurrency, capturedTo == toCurrency {
-                errorMessage = error.localizedDescription
-            }
+            errorMessage = error.localizedDescription
         }
+    }
+
+    /// Single guard every exit of `refreshRate()` funnels through (I-1):
+    /// one predicate instead of each field getting its own ad-hoc pair
+    /// check, so a future edit can't repeat the mistake of applying it to
+    /// some fields and forgetting others.
+    private func isCurrentPair(_ from: String, _ to: String) -> Bool {
+        from == fromCurrency && to == toCurrency
     }
 
     /// Fetches the rate on launch without requiring user input.
@@ -348,11 +387,22 @@ final class ConvertViewModel {
         fromCurrency = prevTo
         toCurrency = prevFrom
 
-        // Optimistic update using inverse rate
+        // Optimistic update using inverse rate. I-2 (3rd review): when
+        // there's nothing to invert (empty input at swap time — e.g. the
+        // very first swap after launch), this branch used to be skipped
+        // with no `else`, leaving `rate` holding the pre-swap pair's value
+        // now mislabeled under the swapped from/to. `1 / prevRate` is
+        // derived from the pair just displayed, so it's within the
+        // invariant refreshRate()'s doc comment describes; the previous
+        // pair's raw rate under new labels is not, so it's cleared like
+        // every other case where a value isn't confirmed fresh for the
+        // pair on screen.
         if let prevConverted, let prevRate, prevRate > 0 {
             inputAmount = NumberFormattingHelper.formatRawAmount(prevConverted, currencyCode: prevTo)
             rate = 1.0 / prevRate
             convertedAmount = prevInput
+        } else {
+            rate = nil
         }
 
         isBatchUpdate = false

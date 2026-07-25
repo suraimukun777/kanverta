@@ -296,6 +296,97 @@ final class ConvertViewModelTests: XCTestCase {
         XCTAssertNil(sut.rate, "await中にペアが変わったら、捕捉時のペアの結果を新しいペアのラベルで表示してはいけない")
     }
 
+    // MARK: - I-1 (3rd review): an overtaken refreshRate() call must write
+    // NOTHING, not even a destructive "clear everything" — the pair-mismatch
+    // branch and the catch block used to unconditionally null out `rate` /
+    // `isOffline` / `lastUpdated` (and the `defer` unconditionally flipped
+    // `isLoading`), so a call that lost the race still reached in and wiped
+    // whatever a newer, still-relevant call had just written. Concretely:
+    // `fetchInitialRate()`'s `.task` is never cancelled by anything in the
+    // repo, so a slow launch fetch for the restored pair can return *after*
+    // the user has already switched pairs and gotten a correct, fast
+    // (cache-hit) rate for the new one — and silently erase it.
+    //
+    // `Gate` (see CurrencyServiceMocks.swift) makes the ordering structural
+    // instead of sleep-based (M-2's critique of the sibling test above):
+    // call A is provably still suspended inside `service.convert` — not
+    // "probably still running after N ms" — when call B is started and
+    // completed.
+
+    func testOvertakenSuccessfulRefreshRateDoesNotClearNewerPairsRate() async throws {
+        let gateA = Gate()
+        let mock = MockCurrencyService(
+            ratesByBase: ["BTC": ["JPY": 6_500_000.0], "USD": ["EUR": 0.9]],
+            convertGates: ["BTC": gateA]
+        )
+        let sut = ConvertViewModel(
+            service: mock,
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "BTC", to: "JPY")
+            )
+        )
+
+        // Call A: refreshRate() for BTC→JPY (the restored launch pair),
+        // parked inside service.convert on gateA.
+        let taskA = Task { await sut.refreshRate() }
+        // Wait until call A has actually entered service.convert (recorded
+        // by convertCallCount) and is suspended on the gate, rather than
+        // guessing how long that takes.
+        while mock.convertCallCount < 1 { await Task.yield() }
+
+        // The user switches to USD→EUR while A is still in flight. This
+        // stands in for convert()'s early-return calling refreshRate() —
+        // called directly here (as the sibling I-A test above does) to
+        // control this call's lifetime independently of the debounce/cancel
+        // machinery, which is not what's under test.
+        sut.fromCurrency = "USD"
+        sut.toCurrency = "EUR"
+        await sut.refreshRate() // call B: resolves immediately, no gate on "USD"
+
+        XCTAssertEqual(sut.rate, 0.9, "前提条件: 後発の正しいレートが表示されていること")
+
+        // Release the overtaken call A. It must change nothing.
+        await gateA.open()
+        await taskA.value
+
+        XCTAssertEqual(sut.rate, 0.9, "追い越された呼び出しが、後発の正しいレートを消してはいけない")
+        XCTAssertEqual(
+            sut.rateDescription,
+            "1 USD = \(NumberFormattingHelper.formatRate(0.9)) EUR",
+            "追い越された呼び出しが戻ってきても表示中のペアのラベルは壊れてはいけない"
+        )
+        XCTAssertFalse(sut.isLoading, "追い越された呼び出しの defer が、後発の呼び出しが下ろしたスピナーを再度上げてはいけない")
+    }
+
+    func testOvertakenThrowingRefreshRateDoesNotClearNewerPairsRate() async throws {
+        let gateA = Gate()
+        let mock = MockCurrencyService(
+            ratesByBase: ["USD": ["EUR": 0.9]],
+            throwingBases: ["BTC"],
+            convertGates: ["BTC": gateA]
+        )
+        let sut = ConvertViewModel(
+            service: mock,
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "BTC", to: "JPY")
+            )
+        )
+
+        let taskA = Task { await sut.refreshRate() } // will throw once released
+        while mock.convertCallCount < 1 { await Task.yield() }
+
+        sut.fromCurrency = "USD"
+        sut.toCurrency = "EUR"
+        await sut.refreshRate()
+        XCTAssertEqual(sut.rate, 0.9, "前提条件: 後発の正しいレートが表示されていること")
+
+        await gateA.open()
+        await taskA.value
+
+        XCTAssertEqual(sut.rate, 0.9, "見捨てられた失敗リクエストの catch が、後発の正しいレートを消してはいけない")
+        XCTAssertNil(sut.errorMessage, "見捨てられた失敗リクエストのエラーを、現在表示中のペアに出してはいけない")
+    }
+
     // MARK: - I-B: pair restoration made crypto/metal launch pairs reach
     // refreshRate() for the first time. Calling `fetchLatestRates` directly
     // bypasses `CurrencyService.convert`'s `specialCodes` routing to
@@ -331,6 +422,33 @@ final class ConvertViewModelTests: XCTestCase {
 
         XCTAssertEqual(vm.fromCurrency, "JPY")
         XCTAssertEqual(vm.toCurrency, "USD")
+    }
+
+    // MARK: - I-2 (3rd review): swapCurrencies()'s optimistic `1 / prevRate`
+    // branch is skipped whenever there's no `convertedAmount` to invert (an
+    // empty input at swap time — e.g. the very first swap after launch,
+    // before the user has typed anything). With no `else`, `rate` was left
+    // holding the pre-swap pair's value, now mislabeled under the swapped
+    // from/to. The doc comment above `refreshRate()` calls this optimistic
+    // update the invariant's one sanctioned exception; this test is the
+    // case where that exception doesn't apply and the fallback must be the
+    // same as everywhere else — clear it rather than mislabel it.
+    func testSwapWithEmptyInputClearsRateInsteadOfShowingStalePairUnderSwappedLabels() async throws {
+        let sut = ConvertViewModel(
+            service: MockCurrencyService(rates: ["JPY": 150.0]),
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            )
+        )
+        await sut.fetchInitialRate()
+        XCTAssertEqual(sut.rate, 150.0)
+        XCTAssertNil(sut.convertedAmount, "前提条件: 空入力なので変換済み金額は無い")
+
+        sut.swapCurrencies()
+
+        XCTAssertEqual(sut.fromCurrency, "JPY")
+        XCTAssertEqual(sut.toCurrency, "USD")
+        XCTAssertNil(sut.rate, "楽観更新できる値が無いのに、前ペアのレートを swap 後のラベルの下に見せてはいけない")
     }
 
     // MARK: - formattedResult default
