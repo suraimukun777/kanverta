@@ -440,3 +440,8 @@
 
 /* Accesibilidad */
 "accessibility.reduceMotion.swap" = "Intercambiar monedas";
+
+/* Banner de sugerencia GPS */
+"gps.suggestion %@ %@" = "Parece que estás en %1$@. ¿Cambiar a %2$@?";
+"gps.suggestion.switch" = "Cambiar";
+"gps.suggestion.dismiss" = "Descartar";

@@ -61,6 +61,7 @@ private struct ConvertContent: View {
                     fromCard
                     swapButton
                     toCard
+                    gpsSuggestionBanner
                     multiCurrencySection
                     rateInfoSection
                     Spacer(minLength: 0)
@@ -481,6 +482,53 @@ private struct ConvertContent: View {
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel(String(localized: "accessibility.statusOffline"))
+    }
+
+    // MARK: - GPS Suggestion Banner
+
+    @ViewBuilder
+    private var gpsSuggestionBanner: some View {
+        if let currency = viewModel.suggestedCurrency,
+           let country = viewModel.suggestedCountryCode {
+            HStack(spacing: 8) {
+                Text(Locale.flagEmoji(forRegionCode: country))
+                    .font(.subheadline)
+                    .accessibilityHidden(true)
+
+                Text(String(localized: "gps.suggestion \(Locale.countryName(forCode: country)) \(currency)"))
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+
+                Spacer(minLength: 4)
+
+                Button(String(localized: "gps.suggestion.switch")) {
+                    withAnimation(.snappy) { viewModel.acceptSuggestion() }
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.kanvertaAccent)
+                .buttonStyle(.plain)
+
+                Button {
+                    withAnimation(.snappy) { viewModel.dismissSuggestion() }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "gps.suggestion.dismiss"))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.kanvertaAccent.opacity(0.1))
+                    .strokeBorder(Color.kanvertaAccent.opacity(0.3), lineWidth: 0.5)
+            )
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        }
     }
 
     // MARK: - Formula Bar

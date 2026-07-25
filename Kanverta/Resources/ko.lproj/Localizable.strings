@@ -440,3 +440,8 @@
 
 /* 접근성 */
 "accessibility.reduceMotion.swap" = "통화 교환";
+
+/* GPS 제안 배너 */
+"gps.suggestion %@ %@" = "%1$@에 계신 것 같습니다. %2$@(으)로 전환할까요?";
+"gps.suggestion.switch" = "전환";
+"gps.suggestion.dismiss" = "닫기";

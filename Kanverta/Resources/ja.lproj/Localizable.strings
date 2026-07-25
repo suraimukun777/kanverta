@@ -440,3 +440,8 @@
 
 /* アクセシビリティ */
 "accessibility.reduceMotion.swap" = "通貨を入れ替え";
+
+/* GPS提案バナー */
+"gps.suggestion %@ %@" = "%1$@ にいるようです。%2$@ に切り替えますか?";
+"gps.suggestion.switch" = "切り替える";
+"gps.suggestion.dismiss" = "閉じる";

@@ -440,3 +440,8 @@
 
 /* 无障碍 */
 "accessibility.reduceMotion.swap" = "交换货币";
+
+/* GPS 提示横幅 */
+"gps.suggestion %@ %@" = "您似乎在%1$@。要切换到 %2$@ 吗？";
+"gps.suggestion.switch" = "切换";
+"gps.suggestion.dismiss" = "关闭";

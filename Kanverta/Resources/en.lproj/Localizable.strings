@@ -440,3 +440,8 @@
 
 /* Accessibility */
 "accessibility.reduceMotion.swap" = "Swap currencies";
+
+/* GPS Suggestion Banner */
+"gps.suggestion %@ %@" = "Looks like you're in %1$@. Switch to %2$@?";
+"gps.suggestion.switch" = "Switch";
+"gps.suggestion.dismiss" = "Dismiss";
