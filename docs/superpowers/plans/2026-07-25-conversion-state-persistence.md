@@ -280,7 +280,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
   -only-testing:KanvertaTests/ConversionStateStoreTests 2>&1 | tail -20
 ```
 
-期待: `TEST SUCCEEDED`、6件パス
+期待: 新規6件がパス。スイート全体は `** TEST FAILED **` と出るが、それは既存の39件（OCR系3スイート）によるもので想定内。判定は「失敗が39件を超えていないこと」。
 
 - [ ] **Step 7: コミット**
 
@@ -432,7 +432,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
   -only-testing:KanvertaTests/ConvertViewModelTests 2>&1 | tail -20
 ```
 
-期待: `TEST SUCCEEDED`。既存の `ConvertViewModelTests`（`testInitialState` を含む）も全て通ること
+期待: `ConvertViewModelTests` が全て通ること（`testInitialState` を含む）。スイート全体の `** TEST FAILED **` は既存39件によるもので想定内。判定は「失敗が39件を超えていないこと」。
 
 - [ ] **Step 6: コミット**
 
@@ -599,7 +599,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
   -only-testing:KanvertaTests/ConvertViewModelTests 2>&1 | tail -20
 ```
 
-期待: `TEST SUCCEEDED`
+期待: 失敗が39件のままで、OCR系3スイート以外に失敗が増えていないこと。`** TEST FAILED **` の表示自体は想定内。
 
 - [ ] **Step 5: コミット**
 
@@ -837,7 +837,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
   -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -25
 ```
 
-期待: `TEST SUCCEEDED`。既存387件 + 新規テストがすべて通ること
+期待: 失敗が39件のままで、OCR系3スイート以外に失敗が増えていないこと。
 
 - [ ] **Step 7: コミット**
 
@@ -1001,7 +1001,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
   -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -25
 ```
 
-期待: `TEST SUCCEEDED`
+期待: 失敗が39件のままで、OCR系3スイート以外に失敗が増えていないこと。`** TEST FAILED **` の表示自体は想定内。
 
 - [ ] **Step 5: シミュレータで提案バナーを目視確認**
 
@@ -1133,7 +1133,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
   -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -25
 ```
 
-期待: `TEST SUCCEEDED`
+期待: 失敗が39件のままで、OCR系3スイート以外に失敗が増えていないこと。`** TEST FAILED **` の表示自体は想定内。
 
 - [ ] **Step 6: コミット**
 
@@ -1201,7 +1201,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
   -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 16' 2>&1 | tail -25
 ```
 
-期待: `TEST SUCCEEDED`
+期待: 失敗が39件のままで、OCR系3スイート以外に失敗が増えていないこと。`** TEST FAILED **` の表示自体は想定内。
 
 - [ ] **Step 5: 実機ビルド（要 iPhone 接続）**
 
