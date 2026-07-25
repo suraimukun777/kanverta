@@ -312,4 +312,33 @@ final class ConvertViewModelTests: XCTestCase {
 
         XCTAssertEqual(store.lastCurrencyPair, CurrencyPair(from: "CHF", to: "SEK"))
     }
+
+    // MARK: - Regression: restoration must not schedule a stray conversion
+
+    /// Regression test for the fix in `restoreCurrencyPair()`: assigning
+    /// `fromCurrency`/`toCurrency` there fires their `didSet` (it runs from
+    /// `init`, which is Phase 2 of two-phase init, where observers *do* fire),
+    /// which used to schedule a debounced `convert()`. On launch that stray
+    /// task ran ~300ms later with `inputAmount == ""`, hit the early-return
+    /// guard in `convert()`, and wiped the `rate` that `fetchInitialRate()`
+    /// had just fetched — silently blanking `rateDescription` in the UI.
+    func testRestorationDoesNotWipeInitialRate() async throws {
+        let store = InMemoryConversionStateStore(
+            lastCurrencyPair: CurrencyPair(from: "EUR", to: "GBP")
+        )
+        let sut = ConvertViewModel(
+            service: MockCurrencyService(rates: ["GBP": 0.85]),
+            stateStore: store
+        )
+
+        await sut.fetchInitialRate()
+        XCTAssertEqual(sut.rate, 0.85)
+
+        // Wait past the conversion debounce so any task scheduled during
+        // restoration would have run by now.
+        let debounceMs = AppConstants.Timing.conversionDebounceMilliseconds
+        try await Task.sleep(for: .milliseconds(debounceMs * 2))
+
+        XCTAssertEqual(sut.rate, 0.85, "復元時に予約された変換タスクが取得済みレートを消してはいけない")
+    }
 }

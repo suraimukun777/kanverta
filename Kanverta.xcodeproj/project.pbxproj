@@ -13,6 +13,7 @@
 		03AB70B1B3234C323411207A /* WidgetDataServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3248E6D8C950091CD10147B8 /* WidgetDataServiceTests.swift */; };
 		05540C97597133E6C173CC84 /* WidgetDataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70E72DB8D07D4A78626234F /* WidgetDataService.swift */; };
 		056AF85E0DAC4387726275D0 /* HapticManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FEA130578BCFD192F125019 /* HapticManager.swift */; };
+		0A1BBA274B39B0AD72697EEA /* CurrencyServiceMocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = C102F5D1BBE118671EEEEFC4 /* CurrencyServiceMocks.swift */; };
 		0E459BEEE2E2C44F473400C2 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = CCFEC7D0B5B804AE44EEB7C1 /* InfoPlist.strings */; };
 		12A66E51286EBC3DFED8A911 /* OCROverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F1DF75D3A0747519720FB6 /* OCROverlayView.swift */; };
 		12D48E7C2671086F84A3217B /* RateTrackerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DF53E664AD86185EFC0136E /* RateTrackerWidget.swift */; };
@@ -269,6 +270,7 @@
 		BF83A14A4BE283A364574414 /* EvaluatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EvaluatorTests.swift; sourceTree = "<group>"; };
 		C028E30B81D5342C7B629AF9 /* Tokenizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tokenizer.swift; sourceTree = "<group>"; };
 		C03E6B920A6030B8143E82AF /* RateAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateAlert.swift; sourceTree = "<group>"; };
+		C102F5D1BBE118671EEEEFC4 /* CurrencyServiceMocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyServiceMocks.swift; sourceTree = "<group>"; };
 		C147014266468293E0E31203 /* FeeCalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeeCalculatorView.swift; sourceTree = "<group>"; };
 		C207A0EAB5A7F7979C433333 /* TaxCalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaxCalculatorView.swift; sourceTree = "<group>"; };
 		CAE3E96CD70C86EDEFC22E08 /* Parser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Parser.swift; sourceTree = "<group>"; };
@@ -636,6 +638,7 @@
 			isa = PBXGroup;
 			children = (
 				40DE38BB1736A5537E2976A2 /* ConversionStateStoreMocks.swift */,
+				C102F5D1BBE118671EEEEFC4 /* CurrencyServiceMocks.swift */,
 			);
 			path = Mocks;
 			sourceTree = "<group>";
@@ -913,6 +916,7 @@
 				EA4CEC0A4CD6AEF5A730EE0D /* ConversionStateStoreMocks.swift in Sources */,
 				7EBCAE9C3F89A2F643B706FC /* ConversionStateStoreTests.swift in Sources */,
 				71BE501F9ECEBA9990F85781 /* ConvertViewModelTests.swift in Sources */,
+				0A1BBA274B39B0AD72697EEA /* CurrencyServiceMocks.swift in Sources */,
 				31CBEC9704B38F8DFB6E4949 /* DIContainerTests.swift in Sources */,
 				F8AC6FB46DFC9C0D3C0E525F /* EvaluatorTests.swift in Sources */,
 				4CB1C7FA7950675D5FEB3DFA /* ExportServiceExtendedTests.swift in Sources */,
