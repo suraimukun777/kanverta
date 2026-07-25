@@ -35,4 +35,16 @@ final class NumberPadViewTests: XCTestCase {
             XCTAssertTrue(allKeys.contains(.op(op)), "\(op) キーが見つからない")
         }
     }
+
+    /// 上の2つは `keyLayout(showsOperators:)` を引数明示で呼ぶだけなので、
+    /// **既定値そのもの**は検証していない。トラベル4画面を演算子から守って
+    /// いるのはその既定値なので、ここが変わると高速スイートを素通りしたまま
+    /// 無言の0バグが復活する。既定値を直接固定する。
+    func testShowsOperatorsDefaultsToFalse() {
+        let pad = NumberPadView(text: .constant(""))
+        XCTAssertFalse(
+            pad.showsOperators,
+            "既定で演算子を出してはいけない。トラベル画面は Double(text) ?? 0 で読むだけなので、演算子が混じると結果が無言で0になる"
+        )
+    }
 }
