@@ -89,9 +89,17 @@ final class ConvertViewModel {
 
     /// Restores the last-used pair, or derives a sensible default on first launch.
     ///
-    /// Property observers do not fire during initialization, so assigning
-    /// `fromCurrency` / `toCurrency` here does not schedule a conversion.
+    /// This runs after `service`/`stateStore` are assigned, i.e. after
+    /// `self` is fully initialized, so the `fromCurrency` / `toCurrency`
+    /// property observers *do* fire here when the restored value differs
+    /// from the compiled-in default. `isBatchUpdate` suppresses that,
+    /// mirroring `batchUpdate()` below, so restoration never schedules a
+    /// debounced conversion. The launch-time rate fetch is
+    /// `fetchInitialRate()`, called from `ConvertScreen`.
     private func restoreCurrencyPair() {
+        isBatchUpdate = true
+        defer { isBatchUpdate = false }
+
         if let pair = stateStore.lastCurrencyPair {
             fromCurrency = pair.from
             toCurrency = pair.to
