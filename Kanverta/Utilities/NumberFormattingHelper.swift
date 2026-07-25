@@ -85,11 +85,14 @@ enum NumberFormattingHelper {
 
     /// Parses OCR/DataScanner transcript text into a `Double`, disambiguating
     /// US notation (`1,234.56`) from EU notation (`1.234,56`) by the relative
-    /// position of the last comma and last dot.
+    /// position of the last comma and last dot. A separator that repeats
+    /// two or more times (e.g. `1,234,567` or `1.234.567`) is treated as
+    /// grouping, since a decimal point can occur at most once. A single
+    /// comma or single dot remains genuinely ambiguous and falls back to
+    /// the existing grouping-vs-decimal heuristic.
     ///
-    /// Extracted from `CameraFullScreenView.parseNumber` (was a `private
-    /// func` on the view, so it could not be unit tested). Moved as-is —
-    /// this function reads no `self` and its logic is unchanged.
+    /// Originally extracted from `CameraFullScreenView.parseNumber` (was a
+    /// `private func` on the view, so it could not be unit tested).
     static func parseNumber(_ string: String) -> Double? {
         // Strip all non-numeric characters except digits, commas, dots, spaces
         let cleaned = string.replacingOccurrences(
@@ -98,26 +101,33 @@ enum NumberFormattingHelper {
             .replacingOccurrences(of: " ", with: "")
         guard !cleaned.isEmpty, cleaned.contains(where: { $0.isNumber }) else { return nil }
 
-        let lastComma = cleaned.lastIndex(of: ",")
-        let lastDot = cleaned.lastIndex(of: ".")
+        let commaCount = cleaned.filter { $0 == "," }.count
+        let dotCount = cleaned.filter { $0 == "." }.count
         var normalized = cleaned
 
-        if let lc = lastComma, let ld = lastDot {
-            if lc > ld {
-                // European: 1.234,56
-                normalized = cleaned.replacingOccurrences(of: ".", with: "")
-                    .replacingOccurrences(of: ",", with: ".")
-            } else {
-                // US: 1,234.56
-                normalized = cleaned.replacingOccurrences(of: ",", with: "")
-            }
-        } else if lastComma != nil {
+        if commaCount > 0 && dotCount > 0 {
+            // Both present: whichever comes last is the decimal separator.
+            let lastComma = cleaned.lastIndex(of: ",")!
+            let lastDot = cleaned.lastIndex(of: ".")!
+            normalized = lastComma > lastDot
+                ? cleaned.replacingOccurrences(of: ".", with: "")
+                    .replacingOccurrences(of: ",", with: ".")   // European: 1.234,56
+                : cleaned.replacingOccurrences(of: ",", with: "")  // US: 1,234.56
+        } else if commaCount >= 2 {
+            // A decimal separator occurs at most once, so repeated commas
+            // are unambiguously grouping (1,234,567 / Indian 12,34,567).
+            normalized = cleaned.replacingOccurrences(of: ",", with: "")
+        } else if dotCount >= 2 {
+            // Same reasoning for dot-grouped European notation (1.234.567).
+            normalized = cleaned.replacingOccurrences(of: ".", with: "")
+        } else if commaCount == 1 {
+            // Genuinely ambiguous: "1,234" is 1234 in the US and 1.234 in
+            // Europe. Keep the existing heuristic — three trailing digits
+            // reads as grouping, anything else as a decimal comma.
             let parts = cleaned.split(separator: ",")
-            if parts.count == 2, parts[1].count == 3 {
-                normalized = cleaned.replacingOccurrences(of: ",", with: "")
-            } else {
-                normalized = cleaned.replacingOccurrences(of: ",", with: ".")
-            }
+            normalized = (parts.count == 2 && parts[1].count == 3)
+                ? cleaned.replacingOccurrences(of: ",", with: "")
+                : cleaned.replacingOccurrences(of: ",", with: ".")
         }
 
         return Double(normalized)

@@ -234,34 +234,59 @@ final class NumberFormattingHelperTests: XCTestCase {
         XCTAssertNil(NumberFormattingHelper.parseNumber("Hello World"))
     }
 
-    // MARK: - parseNumber: known bugs (characterization, not fixed)
+    // MARK: - parseNumber: repeated-separator grouping (fixed)
     //
-    // Found while porting the US/EU cases above. Per the fix-group-c task
-    // constraints, `parseNumber` must be moved behaviour-preserving, not
-    // improved — these two cases document the current (broken) output
-    // rather than the desired one. Reported separately; not fixed here.
+    // A decimal point occurs at most once in a number, so a separator that
+    // appears two or more times cannot be a decimal point — it
+    // unambiguously means grouping. `parseNumber` now strips a
+    // comma/dot that repeats 2+ times instead of falling through to the
+    // single-separator ambiguity heuristic (which only handles exactly one
+    // occurrence) or to `Double(_:)` (which rejects multiple dots outright).
     //
-    // The comma-only branch's ambiguity check (`parts.count == 2`) only
-    // handles a *single* thousands group. With 2+ comma groups and no
-    // decimal point, it falls into the "comma is a decimal separator"
-    // branch, replacing every comma with a dot and producing a string with
-    // multiple dots that `Double(_:)` rejects — so the function silently
-    // returns nil instead of the intended value. On the live DataScanner
-    // path this means tapping a plain (no-decimal) price of 1,000,000 or
-    // more — e.g. a ¥1,234,567 price tag — silently does nothing: no
-    // haptic, no value inserted, no error shown.
+    // These two used to be characterization tests pinning a bug: on the
+    // live DataScanner path, any plain (no-decimal) price of 1,000,000 or
+    // more — e.g. a ¥1,234,567 price tag — silently failed to scan (no
+    // haptic, no value inserted, no error shown) because `parseNumber`
+    // returned nil for a tap Apple's scanner had already recognized.
 
-    func testParseNumberKnownBugThreeCommaGroupsReturnsNil() {
-        // Expected value would be 1234567; actual behaviour is nil.
-        XCTAssertNil(NumberFormattingHelper.parseNumber("1,234,567"))
+    func testParseNumberThreeCommaGroupsWithoutDecimal() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1,234,567"), 1234567)
     }
 
-    // Same root cause, dot-grouped EU style with no decimal comma at all
-    // (e.g. a round EU price like "1.234.567"). Neither the comma branch
-    // nor the comma+dot branch fires, so the string is passed to
-    // `Double(_:)` unmodified and rejected for having multiple dots.
-    func testParseNumberKnownBugMultiDotGroupingWithoutDecimalReturnsNil() {
-        // Expected value would be 1234567; actual behaviour is nil.
-        XCTAssertNil(NumberFormattingHelper.parseNumber("1.234.567"))
+    func testParseNumberMultiDotGroupingWithoutDecimal() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1.234.567"), 1234567)
+    }
+
+    func testParseNumberFourCommaGroupsWithoutDecimal() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("12,345,678"), 12345678)
+    }
+
+    // The motivating case: a yen price tag scanned by DataScanner, with the
+    // currency symbol still attached (stripped by the leading cleanup step).
+    func testParseNumberYenPriceWithRepeatedCommaGrouping() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("¥1,234,567"), 1234567)
+    }
+
+    // Indian numbering (lakh/crore grouping: last group of 3, then groups
+    // of 2) also repeats the comma 2+ times, so the same rule resolves it
+    // even though the group sizes differ from Western thousands grouping.
+    func testParseNumberIndianLakhGrouping() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("12,34,567"), 1234567)
+    }
+
+    // MARK: - parseNumber: genuinely ambiguous single separator (unchanged)
+    //
+    // A lone comma or lone dot cannot be resolved from the string alone —
+    // "1.234" is 1.234 in the US and 1234 in Germany, and the scanned tag's
+    // locale is not knowable. These pin the existing heuristic (single
+    // comma with 2 parts / 3-digit second part reads as grouping,
+    // otherwise as a decimal) so a future change to that branch has to be
+    // deliberate, not incidental.
+    func testParseNumberAmbiguousSingleDotKeepsCurrentBehavior() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1.234"), 1.234)
+    }
+
+    func testParseNumberAmbiguousSingleCommaKeepsCurrentBehavior() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1,23"), 1.23)
     }
 }
