@@ -47,6 +47,10 @@ targets:
       path: Kanverta/Info.plist
       properties:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        # ビルド番号を CURRENT_PROJECT_VERSION から流し込む。これが無いと
+        # XcodeGen が既定値 1 を書き、CURRENT_PROJECT_VERSION を上げても
+        # アーカイブに反映されない（過去は手動で書き換えていた）。
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDisplayName: Kanverta
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchScreen: {}
@@ -152,6 +156,10 @@ targets:
       path: KanvertaWidgets/Info.plist
       properties:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        # ビルド番号を CURRENT_PROJECT_VERSION から流し込む。これが無いと
+        # XcodeGen が既定値 1 を書き、CURRENT_PROJECT_VERSION を上げても
+        # アーカイブに反映されない（過去は手動で書き換えていた）。
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDisplayName: Kanverta
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
@@ -162,8 +170,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.kanverta.app.widgets
         CODE_SIGN_ENTITLEMENTS: KanvertaWidgets/KanvertaWidgets.entitlements
         ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME: WidgetBackground
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        # バージョン・ビルド番号はプロジェクトレベルの settings.base から継承する。
+        # App Store Connect は拡張とアプリの CFBundleVersion 一致を要求するため、
+        # ここで独自の値を持たせてはいけない。
         SKIP_INSTALL: true
         PROVISIONING_PROFILE_SPECIFIER: "Kanverta Widgets AppStore"
         # 理由は Kanverta ターゲット側のコメント参照
