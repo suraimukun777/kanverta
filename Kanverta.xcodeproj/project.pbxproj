@@ -1063,7 +1063,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Kanverta/Kanverta.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Distribution";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Kanverta/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1071,7 +1071,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.kanverta.app;
-				PROVISIONING_PROFILE_SPECIFIER = "Kanverta AppStore";
+				PROVISIONING_PROFILE_SPECIFIER = "Kanverta Dev API";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1083,7 +1083,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = KanvertaWidgets/KanvertaWidgets.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Distribution";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				INFOPLIST_FILE = KanvertaWidgets/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1091,7 +1091,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.kanverta.app.widgets;
-				PROVISIONING_PROFILE_SPECIFIER = "Kanverta Widgets AppStore";
+				PROVISIONING_PROFILE_SPECIFIER = "Kanverta Widgets Dev API";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";

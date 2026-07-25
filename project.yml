@@ -124,6 +124,10 @@ targets:
       configs:
         Debug:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+          # 実機デバッグ用。Release は base の Apple Distribution +
+          # AppStore プロファイルのまま変えない（配布経路を壊さないため）。
+          CODE_SIGN_IDENTITY: "Apple Development"
+          PROVISIONING_PROFILE_SPECIFIER: "Kanverta Dev API"
         Release:
           SWIFT_OPTIMIZATION_LEVEL: -Owholemodule
 
@@ -177,6 +181,10 @@ targets:
         PROVISIONING_PROFILE_SPECIFIER: "Kanverta Widgets AppStore"
         # 理由は Kanverta ターゲット側のコメント参照
         CODE_SIGN_IDENTITY: "Apple Distribution"
+      configs:
+        Debug:
+          CODE_SIGN_IDENTITY: "Apple Development"
+          PROVISIONING_PROFILE_SPECIFIER: "Kanverta Widgets Dev API"
     entitlements:
       path: KanvertaWidgets/KanvertaWidgets.entitlements
       properties:
