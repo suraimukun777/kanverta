@@ -307,7 +307,24 @@ git commit -m "feat: 換算状態を保存する ConversionStateStore を追加"
 
 初回起動の既定ペアは **「to = 端末地域の通貨、from = USD（地域通貨が USD なら EUR）」**。日本の端末では `USD → JPY` となり現行の挙動と一致する。`Locale.currencyCode(forRegionCode:)` は未知の地域に対して `"USD"` を返すため（`Locale+CountryInfo.swift:102`）、空文字チェックは不要。
 
-- [ ] **Step 1: 失敗するテストを書く**
+**⚠️ 既存テストの隔離が必須**: `ConvertViewModelTests.setUp()`（24行目）は `ConvertViewModel(modelContainer: container)` を引数なしで呼ぶため、放置すると既定の `UserDefaultsConversionStateStore()` が**実機の App Group UserDefaults** を読み書きする。既存の `testInitialState`（155-156行目）、`testBatchUpdatePartialFrom`（178行目）、`testBatchUpdatePartialTo`（184行目）は開始ペアが `USD`/`JPY` であることを前提にしているため、他のテストが書き込んだ値を拾って**実行順に依存して落ちる**ようになる。Step 1 で `setUp` にメモリストアを注入して隔離する。
+
+- [ ] **Step 1: 既存テストを実 UserDefaults から隔離する**
+
+`KanvertaTests/ViewModels/ConvertViewModelTests.swift` の `setUp()`（24行目）で ViewModel を生成している行を置き換える:
+
+```swift
+        vm = ConvertViewModel(
+            modelContainer: container,
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            )
+        )
+```
+
+既存テストが前提とする `USD` / `JPY` の開始状態がそのまま維持され、かつテストが実 UserDefaults を汚さなくなる。
+
+- [ ] **Step 2: 失敗するテストを書く**
 
 `KanvertaTests/ViewModels/ConvertViewModelTests.swift` の末尾（クラスの閉じ括弧の直前）に追記:
 
@@ -346,7 +363,7 @@ git commit -m "feat: 換算状態を保存する ConversionStateStore を追加"
     }
 ```
 
-- [ ] **Step 2: テストが失敗することを確認**
+- [ ] **Step 3: テストが失敗することを確認**
 
 ```bash
 cd /Users/kugeraihikaru/アプリ/app2/Kanverta && \
@@ -357,7 +374,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
 
 期待: コンパイルエラー `extra argument 'stateStore' in call`
 
-- [ ] **Step 3: ストアのプロパティと復元処理を実装**
+- [ ] **Step 4: ストアのプロパティと復元処理を実装**
 
 `ConvertViewModel.swift` の `private let service: CurrencyServiceProtocol`（58行目）の直後に追加:
 
@@ -406,7 +423,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
     }
 ```
 
-- [ ] **Step 4: テストが通ることを確認**
+- [ ] **Step 5: テストが通ることを確認**
 
 ```bash
 cd /Users/kugeraihikaru/アプリ/app2/Kanverta && \
@@ -415,9 +432,9 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
   -only-testing:KanvertaTests/ConvertViewModelTests 2>&1 | tail -20
 ```
 
-期待: `TEST SUCCEEDED`。既存の `ConvertViewModelTests` も全て通ること
+期待: `TEST SUCCEEDED`。既存の `ConvertViewModelTests`（`testInitialState` を含む）も全て通ること
 
-- [ ] **Step 5: コミット**
+- [ ] **Step 6: コミット**
 
 ```bash
 git add Kanverta/ViewModels/ConvertViewModel.swift KanvertaTests/ViewModels/ConvertViewModelTests.swift
