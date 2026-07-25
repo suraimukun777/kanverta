@@ -22,6 +22,7 @@
 		1C95CC9D005964F32686C26C /* BannerAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1BDC01268A137A269785B33 /* BannerAdView.swift */; };
 		1CD7981C2E52178FDDC5B4D9 /* RateTrackingActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 444E8C010C3CCC473E48A212 /* RateTrackingActivity.swift */; };
 		206302EC01240233E2803A58 /* ConversionHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59ACDC45BCCB90AE9652780 /* ConversionHistory.swift */; };
+		234E3D4968CB2C15970F9B87 /* ConversionStateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BEC4C1FBCBA68A50B4DD99 /* ConversionStateStore.swift */; };
 		2695C2FE72870F7DC54E7F2A /* ExportServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8140ADE5A9FB9FADD47DB7 /* ExportServiceTests.swift */; };
 		27383DFF74F1D0F32EC9D485 /* BillSplitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2A506DCA6CD3BEC5B3662FA /* BillSplitView.swift */; };
 		294CA9DBD6D1FC0BC6EED977 /* CachedExchangeRate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0DB754C73A44F337B0868A9 /* CachedExchangeRate.swift */; };
@@ -58,6 +59,7 @@
 		7C0AE173772E09D4A0B0072B /* TipCultureData.json in Resources */ = {isa = PBXBuildFile; fileRef = 197A70457B1614B4B94D6C48 /* TipCultureData.json */; };
 		7CF39E302100DF661DA52805 /* ServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868A5BDED73F3AB65BB9A43D /* ServiceTests.swift */; };
 		7E5D0FB4AC881BC56691C6C9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D90EF3EFB9BCD17F874720E5 /* Assets.xcassets */; };
+		7EBCAE9C3F89A2F643B706FC /* ConversionStateStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF711DB42D5B1D2EB7F097F2 /* ConversionStateStoreTests.swift */; };
 		7EC1EA61BB5449D81F57D6FD /* Locale+CountryInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA6EB48A14EED2D5CCB4E13 /* Locale+CountryInfo.swift */; };
 		80C76B3DE1C08AFF556C90F1 /* ConvertViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6697D16C2DC9A4A1B303CFE /* ConvertViewModel.swift */; };
 		8CC267BE38F8630D35AF00C1 /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 624CA3B9CED8D94BC8173CDE /* SharedConstants.swift */; };
@@ -106,6 +108,7 @@
 		E635D44732F74B85AD0D94B9 /* ConvertScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36A33FEF414F73D2E58CB943 /* ConvertScreen.swift */; };
 		E683438172FD20F9C8891379 /* GlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8416BA6CE5BF412940A420 /* GlassCard.swift */; };
 		E9AD4B57FD35C8C0067ACC83 /* Tokenizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C028E30B81D5342C7B629AF9 /* Tokenizer.swift */; };
+		EA4CEC0A4CD6AEF5A730EE0D /* ConversionStateStoreMocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40DE38BB1736A5537E2976A2 /* ConversionStateStoreMocks.swift */; };
 		EB17226C2BF0FF6C1CADD730 /* PulseIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 207805F0A9F611083CFB10AB /* PulseIndicator.swift */; };
 		EB81F61B9FE2EC066601CBFC /* AdManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EA4C8EF2CF4C4F7F010805 /* AdManager.swift */; };
 		EC2DE536A9E3F19ECD7A3D5C /* HistorySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CAF015BEDEFA2D59DF43898 /* HistorySheet.swift */; };
@@ -197,8 +200,10 @@
 		3D962B497814A2C87D0B77ED /* Kanverta.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Kanverta.entitlements; sourceTree = "<group>"; };
 		3DF53E664AD86185EFC0136E /* RateTrackerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateTrackerWidget.swift; sourceTree = "<group>"; };
 		3EF6CE4BD6B79BB5F0441219 /* LockScreenWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenWidget.swift; sourceTree = "<group>"; };
+		40DE38BB1736A5537E2976A2 /* ConversionStateStoreMocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionStateStoreMocks.swift; sourceTree = "<group>"; };
 		429795F529B23C67CC45ADC2 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		444E8C010C3CCC473E48A212 /* RateTrackingActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateTrackingActivity.swift; sourceTree = "<group>"; };
+		45BEC4C1FBCBA68A50B4DD99 /* ConversionStateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionStateStore.swift; sourceTree = "<group>"; };
 		47A362851ADE1B9783289E12 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
 		49C12C26E49A6B0E1C0791A8 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		4AAA3F1719BCFF94E32D1851 /* FormulaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormulaModels.swift; sourceTree = "<group>"; };
@@ -269,6 +274,7 @@
 		CAE3E96CD70C86EDEFC22E08 /* Parser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Parser.swift; sourceTree = "<group>"; };
 		CC7AB9F5CFF665D35765C750 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
 		CE8140ADE5A9FB9FADD47DB7 /* ExportServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportServiceTests.swift; sourceTree = "<group>"; };
+		CF711DB42D5B1D2EB7F097F2 /* ConversionStateStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionStateStoreTests.swift; sourceTree = "<group>"; };
 		CF9CD77143885D560336D32C /* CalculatorServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorServiceTests.swift; sourceTree = "<group>"; };
 		D01464DD85FFE2D0FBBA10F1 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		D151A25964A2C1F7F0964DDA /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
@@ -421,6 +427,7 @@
 			isa = PBXGroup;
 			children = (
 				CF9CD77143885D560336D32C /* CalculatorServiceTests.swift */,
+				CF711DB42D5B1D2EB7F097F2 /* ConversionStateStoreTests.swift */,
 				FF563BB4A361932EA8D08291 /* ExportServiceExtendedTests.swift */,
 				CE8140ADE5A9FB9FADD47DB7 /* ExportServiceTests.swift */,
 				8ACE97650967A45C8DA2EFE6 /* HistoricalRateServiceTests.swift */,
@@ -446,13 +453,6 @@
 				3DF53E664AD86185EFC0136E /* RateTrackerWidget.swift */,
 			);
 			path = KanvertaWidgets;
-			sourceTree = "<group>";
-		};
-		6684584518DF630C6193930B /* Preview Content */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = "Preview Content";
 			sourceTree = "<group>";
 		};
 		68DFA9FFFD8504FD6AA547A5 /* FormulaParser */ = {
@@ -501,7 +501,6 @@
 				FD93789485EECA8CAFA88D6A /* App */,
 				07B1D618ADBB0A87B55B2AD9 /* Extensions */,
 				434F6DE1E1B6663004712E57 /* Models */,
-				6684584518DF630C6193930B /* Preview Content */,
 				09A84A7C10420B7443DEB04A /* Resources */,
 				F0CD9DECD97E4660C7ADEB81 /* Services */,
 				06E59950684E1C1F566A82BD /* Utilities */,
@@ -605,6 +604,7 @@
 				F48A56C0ECDE8A34D353D6C3 /* FormulaParser */,
 				D3EA4C8EF2CF4C4F7F010805 /* AdManager.swift */,
 				3078224CA34498FB144BD2EF /* BillSplitService.swift */,
+				45BEC4C1FBCBA68A50B4DD99 /* ConversionStateStore.swift */,
 				0EFAA8A7FE67A0470E950872 /* CurrencyService.swift */,
 				7B98CE6C42374ACFB81E0A38 /* ExportService.swift */,
 				DC83BBCA46C9225C77417B1B /* HistoricalRateService.swift */,
@@ -635,6 +635,7 @@
 		F63CFDCA416608D4D2186B27 /* Mocks */ = {
 			isa = PBXGroup;
 			children = (
+				40DE38BB1736A5537E2976A2 /* ConversionStateStoreMocks.swift */,
 			);
 			path = Mocks;
 			sourceTree = "<group>";
@@ -836,6 +837,7 @@
 				033490C4F14DB5F3F4DF71FB /* ContentView.swift in Sources */,
 				68BE45DB79A280A08A4CF355 /* ContextPresetPills.swift in Sources */,
 				206302EC01240233E2803A58 /* ConversionHistory.swift in Sources */,
+				234E3D4968CB2C15970F9B87 /* ConversionStateStore.swift in Sources */,
 				E635D44732F74B85AD0D94B9 /* ConvertScreen.swift in Sources */,
 				80C76B3DE1C08AFF556C90F1 /* ConvertViewModel.swift in Sources */,
 				9F556A3E3E0E2143FE1F8C89 /* CurrencyPickerSheet.swift in Sources */,
@@ -908,6 +910,8 @@
 			files = (
 				F287B3262CE439442670F289 /* CalculatorServiceTests.swift in Sources */,
 				01B85028752554727EC45CC0 /* ConstantsTests.swift in Sources */,
+				EA4CEC0A4CD6AEF5A730EE0D /* ConversionStateStoreMocks.swift in Sources */,
+				7EBCAE9C3F89A2F643B706FC /* ConversionStateStoreTests.swift in Sources */,
 				71BE501F9ECEBA9990F85781 /* ConvertViewModelTests.swift in Sources */,
 				31CBEC9704B38F8DFB6E4949 /* DIContainerTests.swift in Sources */,
 				F8AC6FB46DFC9C0D3C0E525F /* EvaluatorTests.swift in Sources */,
