@@ -4,12 +4,42 @@ struct NumberPadView: View {
     @Binding var text: String
     @ScaledMetric(relativeTo: .title2) private var buttonHeight: CGFloat = AppConstants.Layout.numberPadButtonHeight
 
-    private let keys: [[NumberKey]] = [
-        [.digit("1"), .digit("2"), .digit("3"), .op(.divide)],
-        [.digit("4"), .digit("5"), .digit("6"), .op(.multiply)],
-        [.digit("7"), .digit("8"), .digit("9"), .op(.subtract)],
-        [.decimal, .digit("0"), .backspace, .op(.add)],
-    ]
+    /// Whether the keypad offers the four arithmetic operators.
+    ///
+    /// Off by default. The travel calculators (`TipCalculatorView`,
+    /// `TaxCalculatorView`, `BillSplitView`, `FeeCalculatorView`) bind plain
+    /// `@State` strings and parse with `Double(text) ?? 0`, so an operator
+    /// character in their input silently collapses the parsed result to
+    /// zero. Only the conversion screen — which routes input through
+    /// `FormulaInputRules` and evaluates it — opts in.
+    var showsOperators: Bool = false
+
+    private var keys: [[NumberKey]] {
+        Self.keyLayout(showsOperators: showsOperators)
+    }
+
+    /// The keypad layout for a given mode.
+    ///
+    /// Exposed as an internal static func (rather than kept as a private
+    /// instance property) purely so `NumberPadViewTests` can pin both
+    /// layouts without constructing or rendering the view.
+    static func keyLayout(showsOperators: Bool) -> [[NumberKey]] {
+        if showsOperators {
+            return [
+                [.digit("1"), .digit("2"), .digit("3"), .op(.divide)],
+                [.digit("4"), .digit("5"), .digit("6"), .op(.multiply)],
+                [.digit("7"), .digit("8"), .digit("9"), .op(.subtract)],
+                [.decimal, .digit("0"), .backspace, .op(.add)],
+            ]
+        } else {
+            return [
+                [.digit("1"), .digit("2"), .digit("3")],
+                [.digit("4"), .digit("5"), .digit("6")],
+                [.digit("7"), .digit("8"), .digit("9")],
+                [.decimal, .digit("0"), .backspace],
+            ]
+        }
+    }
 
     var body: some View {
         VStack(spacing: 10) {
