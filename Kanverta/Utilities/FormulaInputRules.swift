@@ -23,17 +23,29 @@ enum FormulaInputRules {
 
     // MARK: - Applying a key
 
+    /// Applies a keypad key to the current text.
+    ///
+    /// Every case but backspace only takes effect if the result is still
+    /// something `isValidExpression` accepts; otherwise the text is left as-is.
+    /// That is what makes `isValidExpression`'s doc comment true instead of
+    /// aspirational. Backspace is exempt — deleting must always work, since
+    /// shrinking is how a user escapes any state, including one this module
+    /// never produced (e.g. text set by OCR).
     static func apply(_ key: NumberKey, to text: String) -> String {
         switch key {
         case .digit(let digit):
-            return text + digit
+            return applyIfValid(text + digit, keeping: text)
         case .decimal:
-            return applyDecimal(to: text)
+            return applyIfValid(applyDecimal(to: text), keeping: text)
         case .backspace:
             return text.isEmpty ? text : String(text.dropLast())
         case .op(let op):
-            return applyOperator(op, to: text)
+            return applyIfValid(applyOperator(op, to: text), keeping: text)
         }
+    }
+
+    private static func applyIfValid(_ candidate: String, keeping text: String) -> String {
+        isValidExpression(candidate) ? candidate : text
     }
 
     // MARK: - Inspecting
@@ -85,6 +97,7 @@ enum FormulaInputRules {
 
         return numberSegments(of: text).allSatisfy { segment in
             segment.filter { $0 == "." }.count <= 1
+                && segment.filter(isASCIIDigit).count <= AppConstants.FormulaParser.maxNumberDigits
         }
     }
 

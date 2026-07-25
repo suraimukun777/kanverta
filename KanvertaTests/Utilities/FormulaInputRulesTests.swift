@@ -146,6 +146,57 @@ final class FormulaInputRulesTests: XCTestCase {
         XCTAssertFalse(FormulaInputRules.isValidExpression("½"))
     }
 
+    // MARK: - 契約とセグメント長 (apply は isValidExpression が拒否する文字列を作らない)
+
+    /// 単一金額が15文字上限に達している状態で数字を打っても、桁上限超えの
+    /// 候補は isValidExpression に拒否されるので元の文字列のまま。
+    func testApplyDigitAtPlainLimitReturnsUnchanged() {
+        let atLimit = String(repeating: "1", count: AppConstants.Limits.maxInputLength)
+        XCTAssertEqual(atLimit.count, AppConstants.Limits.maxInputLength)
+        XCTAssertEqual(FormulaInputRules.apply(.digit("2"), to: atLimit), atLimit)
+    }
+
+    /// 式の中の1セグメントが桁上限(18)に達している状態で数字を打っても、
+    /// セグメント桁数チェックに拒否されるので元の文字列のまま。全体は500文字
+    /// 未満なので、これは新しいセグメント単位のチェックがなければ通ってしまう。
+    func testApplyDigitAtSegmentDigitLimitReturnsUnchanged() {
+        let atLimit = "1+" + String(repeating: "9", count: AppConstants.FormulaParser.maxNumberDigits)
+        XCTAssertEqual(FormulaInputRules.apply(.digit("9"), to: atLimit), atLimit)
+    }
+
+    /// backspace はどんな上限を超えていても常に機能する。半角文字以外の経路
+    /// (OCR等)で上限超えの文字列が来ても、ユーザーは常に削除で抜け出せる。
+    func testBackspaceWorksEvenOverAnyLimit() {
+        let overLimit = String(repeating: "1", count: AppConstants.FormulaParser.maxInputLength + 50)
+        XCTAssertEqual(FormulaInputRules.apply(.backspace, to: overLimit), String(overLimit.dropLast()))
+    }
+
+    /// maxNumberDigits(18) を超える桁数の単一数値は無効。
+    /// 注記: 演算子なしの単一金額は15文字上限が18桁より先に効くため、この
+    /// テストは新しいセグメント桁数チェックそのものより外側の桁数上限を
+    /// 固定するテストになる（単一金額ではセグメント桁数チェックに到達しない）。
+    func testSingleNumberOverDigitLimitIsInvalid() {
+        let number = String(repeating: "9", count: AppConstants.FormulaParser.maxNumberDigits + 1)
+        XCTAssertFalse(FormulaInputRules.isValidExpression(number))
+    }
+
+    /// 式全体は500文字未満でも、最初のセグメントが桁上限(18)を超えていれば無効。
+    /// Tokenizer の maxNumberDigits チェックに到達する前に、キーパッド側で
+    /// 弾かれるべきケース。
+    func testExpressionWithFirstSegmentOverDigitLimitIsInvalid() {
+        let firstSegment = String(repeating: "9", count: AppConstants.FormulaParser.maxNumberDigits + 1)
+        let expression = firstSegment + "+1"
+        XCTAssertLessThan(expression.count, AppConstants.FormulaParser.maxInputLength)
+        XCTAssertFalse(FormulaInputRules.isValidExpression(expression))
+    }
+
+    /// セグメント桁数チェックを追加しても、通常の3口の式（ホテル代+電車代+
+    /// 夕食代のような想定ケース）は引き続き有効。厳しくしすぎていないかの
+    /// 歯止め。
+    func testNormalExpressionWithDecimalsIsStillValid() {
+        XCTAssertTrue(FormulaInputRules.isValidExpression("120.50+35.25+48.75"))
+    }
+
     // MARK: - displayString
 
     /// 内部表現は Tokenizer が読める * / - だが、画面には × ÷ − を出す。
