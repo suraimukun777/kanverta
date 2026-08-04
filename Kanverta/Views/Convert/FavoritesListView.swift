@@ -1,8 +1,7 @@
 import SwiftUI
 import SwiftData
-import WidgetKit
 
-struct FavoritesSheet: View {
+struct FavoritesListView: View {
     var onSelect: ((_ from: String, _ to: String) -> Void)?
 
     @Environment(\.modelContext) private var modelContext
@@ -14,57 +13,52 @@ struct FavoritesSheet: View {
     @State private var showAddSheet = false
     @State private var showClearConfirmation = false
 
+    private var store: FavoritesStore { FavoritesStore(modelContext: modelContext) }
+
     // MARK: - Body
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if favorites.isEmpty {
-                    EmptyStateView(
-                        icon: "star.slash",
-                        title: String(localized: "favorites.empty.title"),
-                        description: String(localized: "favorites.empty.description"),
-                        actionTitle: String(localized: "favorites.addFavorite"),
-                        action: { showAddSheet = true }
-                    )
-                } else {
-                    favoritesList
+        Group {
+            if favorites.isEmpty {
+                EmptyStateView(
+                    icon: "star.slash",
+                    title: String(localized: "favorites.empty.title"),
+                    description: String(localized: "favorites.empty.description"),
+                    actionTitle: String(localized: "favorites.addFavorite"),
+                    action: { showAddSheet = true }
+                )
+            } else {
+                favoritesList
+            }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarLeading) {
+                if !favorites.isEmpty {
+                    EditButton()
+                }
+                Button {
+                    showAddSheet = true
+                } label: {
+                    Image(systemName: "plus")
+                        .foregroundStyle(Color.kanvertaAccent)
                 }
             }
-            .navigationTitle(String(localized: "nav.favorites"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarLeading) {
-                    if !favorites.isEmpty {
-                        EditButton()
-                    }
-                    Button {
-                        showAddSheet = true
-                    } label: {
-                        Image(systemName: "plus")
-                            .foregroundStyle(Color.kanvertaAccent)
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(String(localized: "button.done")) { dismiss() }
-                }
+        }
+        .confirmationDialog(
+            String(localized: "favorites.clearAll"),
+            isPresented: $showClearConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(String(localized: "history.deleteAll"), role: .destructive) {
+                store.clearAll()
             }
-            .confirmationDialog(
-                String(localized: "favorites.clearAll"),
-                isPresented: $showClearConfirmation,
-                titleVisibility: .visible
-            ) {
-                Button(String(localized: "history.deleteAll"), role: .destructive) {
-                    clearAll()
-                }
-                Button(String(localized: "button.cancel"), role: .cancel) {}
-            } message: {
-                Text(String(localized: "favorites.clearConfirm"))
-            }
-            .sheet(isPresented: $showAddSheet) {
-                AddFavoritePairSheet { from, to in
-                    addFavorite(from: from, to: to)
-                }
+            Button(String(localized: "button.cancel"), role: .cancel) {}
+        } message: {
+            Text(String(localized: "favorites.clearConfirm"))
+        }
+        .sheet(isPresented: $showAddSheet) {
+            AddFavoritePairSheet { from, to in
+                store.add(from: from, to: to)
             }
         }
     }
@@ -160,53 +154,14 @@ struct FavoritesSheet: View {
         for (index, item) in ordered.enumerated() {
             item.displayOrder = index
         }
-        syncFavoritesToWidget()
+        store.syncToWidget()
     }
 
     private func deleteFavorites(at offsets: IndexSet) {
         for index in offsets {
             modelContext.delete(favorites[index])
         }
-        syncFavoritesToWidget()
-    }
-
-    private func addFavorite(from: String, to: String) {
-        let maxOrder = favorites.map(\.displayOrder).max() ?? -1
-        let favorite = FavoriteConversion(
-            categoryKey: "currency",
-            fromUnitSymbol: from,
-            toUnitSymbol: to,
-            displayOrder: maxOrder + 1
-        )
-        modelContext.insert(favorite)
-        syncFavoritesToWidget()
-    }
-
-    private func clearAll() {
-        for entry in favorites {
-            modelContext.delete(entry)
-        }
-        syncFavoritesToWidget()
-    }
-
-    private func syncFavoritesToWidget() {
-        let descriptor = FetchDescriptor<FavoriteConversion>()
-        let current: [FavoriteConversion]
-        do {
-            current = try modelContext.fetch(descriptor)
-        } catch {
-            return
-        }
-        let shared = current.map { fav in
-            SharedFavorite(
-                id: fav.id,
-                fromCurrency: fav.fromUnitSymbol,
-                toCurrency: fav.toUnitSymbol,
-                rate: fav.cachedRate
-            )
-        }
-        WidgetDataService.saveFavorites(shared)
-        WidgetCenter.shared.reloadAllTimelines()
+        store.syncToWidget()
     }
 }
 
@@ -297,6 +252,8 @@ private struct AddFavoritePairSheet: View {
 }
 
 #Preview {
-    FavoritesSheet()
-        .modelContainer(for: [FavoriteConversion.self])
+    NavigationStack {
+        FavoritesListView()
+    }
+    .modelContainer(for: [FavoriteConversion.self])
 }

@@ -139,13 +139,18 @@ private struct ConvertContent: View {
                 SettingsSheet()
             }
             .sheet(isPresented: $showHistory) {
-                HistorySheet { from, to, amount in
-                    viewModel.batchUpdate(
-                        from: from,
-                        to: to,
-                        amount: String(format: "%.2f", amount)
-                    )
-                }
+                HistorySheet(
+                    onSelect: { from, to, amount in
+                        viewModel.batchUpdate(
+                            from: from,
+                            to: to,
+                            amount: String(format: "%.2f", amount)
+                        )
+                    },
+                    onSelectFavorite: { from, to in
+                        viewModel.batchUpdate(from: from, to: to)
+                    }
+                )
             }
             .sheet(isPresented: $showChart) {
                 RateChartView(
@@ -155,9 +160,19 @@ private struct ConvertContent: View {
                 .presentationDetents([.large])
             }
             .sheet(isPresented: $showFavorites) {
-                FavoritesSheet { from, to in
-                    viewModel.batchUpdate(from: from, to: to)
-                }
+                HistorySheet(
+                    initialTab: .favorites,
+                    onSelect: { from, to, amount in
+                        viewModel.batchUpdate(
+                            from: from,
+                            to: to,
+                            amount: String(format: "%.2f", amount)
+                        )
+                    },
+                    onSelectFavorite: { from, to in
+                        viewModel.batchUpdate(from: from, to: to)
+                    }
+                )
             }
             .fullScreenCover(isPresented: $showCamera) {
                 CameraFullScreenView(

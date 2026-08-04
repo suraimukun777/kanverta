@@ -2,7 +2,22 @@ import SwiftUI
 import SwiftData
 
 struct HistorySheet: View {
+    enum Tab: Hashable { case history, favorites }
+
     var onSelect: ((_ from: String, _ to: String, _ amount: Double) -> Void)?
+    var onSelectFavorite: ((_ from: String, _ to: String) -> Void)?
+
+    @State private var selectedTab: Tab
+
+    init(
+        initialTab: Tab = .history,
+        onSelect: ((_ from: String, _ to: String, _ amount: Double) -> Void)? = nil,
+        onSelectFavorite: ((_ from: String, _ to: String) -> Void)? = nil
+    ) {
+        _selectedTab = State(initialValue: initialTab)
+        self.onSelect = onSelect
+        self.onSelectFavorite = onSelectFavorite
+    }
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -31,35 +46,43 @@ struct HistorySheet: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if allHistory.isEmpty {
-                    EmptyStateView(
-                        icon: "clock.arrow.circlepath",
-                        title: String(localized: "history.empty.title"),
-                        description: String(localized: "history.empty.description")
-                    )
-                } else {
-                    historyList
+            VStack(spacing: 0) {
+                Picker("", selection: $selectedTab) {
+                    Text(String(localized: "nav.history")).tag(Tab.history)
+                    Text(String(localized: "nav.favorites")).tag(Tab.favorites)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+
+                switch selectedTab {
+                case .history:
+                    historyContent
+                case .favorites:
+                    FavoritesListView(onSelect: onSelectFavorite)
                 }
             }
-            .navigationTitle(String(localized: "nav.history"))
+            .navigationTitle(selectedTab == .history
+                ? String(localized: "nav.history")
+                : String(localized: "nav.favorites"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $searchText, prompt: String(localized: "history.filterPrompt"))
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    if !allHistory.isEmpty {
-                        HStack(spacing: 12) {
-                            Button(role: .destructive) {
-                                showClearConfirmation = true
-                            } label: {
-                                Image(systemName: "trash")
-                                    .foregroundStyle(Color.kanvertaError)
-                            }
+                if selectedTab == .history {
+                    ToolbarItem(placement: .topBarLeading) {
+                        if !allHistory.isEmpty {
+                            HStack(spacing: 12) {
+                                Button(role: .destructive) {
+                                    showClearConfirmation = true
+                                } label: {
+                                    Image(systemName: "trash")
+                                        .foregroundStyle(Color.kanvertaError)
+                                }
 
-                            Button {
-                                showExportOptions = true
-                            } label: {
-                                Image(systemName: "square.and.arrow.up")
+                                Button {
+                                    showExportOptions = true
+                                } label: {
+                                    Image(systemName: "square.and.arrow.up")
+                                }
                             }
                         }
                     }
@@ -104,6 +127,23 @@ struct HistorySheet: View {
                 }
             }
         }
+    }
+
+    // MARK: - History Content
+
+    private var historyContent: some View {
+        Group {
+            if allHistory.isEmpty {
+                EmptyStateView(
+                    icon: "clock.arrow.circlepath",
+                    title: String(localized: "history.empty.title"),
+                    description: String(localized: "history.empty.description")
+                )
+            } else {
+                historyList
+            }
+        }
+        .searchable(text: $searchText, prompt: String(localized: "history.filterPrompt"))
     }
 
     // MARK: - List
