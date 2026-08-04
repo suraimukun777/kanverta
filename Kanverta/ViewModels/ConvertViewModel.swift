@@ -316,6 +316,11 @@ final class ConvertViewModel {
     func convert() async {
         let text = inputAmount.trimmingCharacters(in: .whitespaces)
         let amountOrNil = await resolveAmount(text)
+        // A2 (Task 4 review): resolveAmount() may have suspended. A task
+        // cancelled during that await must not fall through to the
+        // early-return below — it would wipe `convertedAmount` and refetch
+        // the rate for whatever input the user has since moved past.
+        guard !Task.isCancelled else { return }
         guard let amount = amountOrNil, amount > 0 else {
             // A1 (I1): no amount to convert, but the pair's rate should
             // still be visible — refreshRate() fetches it instead of
@@ -396,10 +401,19 @@ final class ConvertViewModel {
 
         do {
             let value = try await FormulaEvaluator.evaluate(text)
+            // A2 (Task 4 review): `scheduleConversion()` cancels this task
+            // on the next keystroke and clears `errorMessage`. Writes after
+            // the await must honor that, or a superseded evaluation
+            // resurrects state the user has already typed past.
+            guard !Task.isCancelled else { return nil }
             formulaSubtotal = value
             return value
         } catch FormulaError.divisionByZero {
-            errorMessage = FormulaError.divisionByZero.errorDescription
+            guard !Task.isCancelled else { return nil }
+            // FormulaError.errorDescription is an English literal for logs;
+            // the user-facing message must go through the 8-language
+            // `error.division.zero` key that AppError already maps.
+            errorMessage = AppError.divisionByZero.errorDescription
             return nil
         } catch {
             return nil
@@ -412,7 +426,9 @@ final class ConvertViewModel {
 
         let prevFrom = fromCurrency
         let prevTo = toCurrency
-        let prevInput = Double(inputAmount)
+        // Formula input can't be parsed as Double, but its evaluated value
+        // is exactly what the optimistic update needs (Task 4 review).
+        let prevInput = formulaSubtotal ?? Double(inputAmount)
         let prevConverted = convertedAmount
         let prevRate = rate
 
@@ -432,6 +448,11 @@ final class ConvertViewModel {
         // pair on screen.
         if let prevConverted, let prevRate, prevRate > 0 {
             inputAmount = NumberFormattingHelper.formatRawAmount(prevConverted, currencyCode: prevTo)
+            // The line above rewrote the input to a plain number; a subtotal
+            // left standing would keep `formattedInput` showing the old
+            // formula's value in the new from-currency until the debounced
+            // convert() lands (Task 4 review).
+            formulaSubtotal = nil
             rate = 1.0 / prevRate
             convertedAmount = prevInput
         } else {
@@ -451,7 +472,10 @@ final class ConvertViewModel {
     }
 
     func saveToHistory(context: ModelContext) {
-        guard let amount = Double(inputAmount),
+        // Same rule as swapCurrencies(): a formula's evaluated value stands
+        // in for the unparseable expression, so manual save doesn't silently
+        // no-op where autoSave succeeds (Task 4 review).
+        guard let amount = formulaSubtotal ?? Double(inputAmount),
               let converted = convertedAmount else { return }
         persistHistory(amount: amount, converted: converted, from: fromCurrency, to: toCurrency, context: context)
     }

@@ -1074,4 +1074,83 @@ final class ConvertViewModelTests: XCTestCase {
         XCTAssertEqual(entries.count, 1)
         XCTAssertEqual(entries.first?.fromValue ?? 0, 5, accuracy: 0.001)
     }
+
+    /// FormulaError.errorDescription は英語リテラルなので UI に出さない。
+    /// 8言語対応済みの error.division.zero（AppError）を通すこと。
+    func testDivisionByZeroErrorMessageIsLocalized() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "120/0"
+        await sut.convert()
+
+        XCTAssertEqual(sut.errorMessage, AppError.divisionByZero.errorDescription)
+    }
+
+    /// scheduleConversion() は次のキーストロークで旧タスクを取り消して
+    /// errorMessage を消す。取り消された旧タスクが await から復帰したあとに
+    /// errorMessage / convertedAmount を書き戻すと、消したはずのエラーが
+    /// 蘇る（:350 / :372 と同じ不変条件がここにも要る）。
+    /// テストは MainActor 上で Task 開始前に cancel するので決定的。
+    func testCancelledConvertDoesNotWriteStateAfterResume() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "5"
+        await sut.convert()
+        XCTAssertEqual(sut.convertedAmount ?? 0, 750, accuracy: 0.001)
+
+        sut.inputAmount = "120/0"
+        let task = Task { await sut.convert() }
+        task.cancel()
+        await task.value
+
+        XCTAssertNil(sut.errorMessage, "キャンセル済みタスクは errorMessage を書き戻さない")
+        XCTAssertEqual(sut.convertedAmount ?? 0, 750, accuracy: 0.001,
+                       "キャンセル済みタスクは convertedAmount に触らない")
+    }
+
+    /// swap の楽観更新は式の入力でも成立すること。旧実装は
+    /// Double("100+100") == nil で結果スロットが空白になり、さらに
+    /// formulaSubtotal が残るせいで、書き換え後の平文入力に対して
+    /// 古い小計が新しい from 通貨で表示されていた。
+    func testSwapWithFormulaUsesTheSubtotalAndClearsIt() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "100+100"
+        await sut.convert()
+        XCTAssertEqual(sut.convertedAmount ?? 0, 30000, accuracy: 0.001)
+
+        sut.swapCurrencies()
+
+        XCTAssertEqual(sut.convertedAmount ?? 0, 200, accuracy: 0.001,
+                       "逆方向の楽観更新には式の評価値を使う")
+        XCTAssertNil(sut.formulaSubtotal,
+                     "swap は入力を平文の数値に書き換えるので小計は残さない")
+    }
+
+    /// 手動保存（swap ボタンの pre-swap 保存経路）も式の入力で
+    /// 無言の no-op にならないこと。
+    func testManualSaveToHistoryWithFormulaSavesTheSubtotal() async throws {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "2+3"
+        await sut.convert()
+
+        sut.saveToHistory(context: container.mainContext)
+
+        let entries = try container.mainContext.fetch(FetchDescriptor<ConversionHistory>())
+        XCTAssertEqual(entries.count, 1)
+        XCTAssertEqual(entries.first?.fromValue ?? 0, 5, accuracy: 0.001)
+    }
+
+    /// 既存挙動のピン留め（レビュー Minor #4）: 式のとき大きいスロットは
+    /// 小計を from 通貨で整形して見せ、平文に戻れば元の表示に戻る。
+    func testFormattedInputShowsTheSubtotalForFormulas() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "2+3"
+        await sut.convert()
+        XCTAssertEqual(sut.formattedInput,
+                       NumberFormattingHelper.formatAmount(5, currencyCode: "USD"))
+
+        sut.inputAmount = "120"
+        await sut.convert()
+        XCTAssertEqual(sut.formattedInput,
+                       NumberFormattingHelper.formatInputDisplay("120"),
+                       "平文に戻れば小計表示も解除される")
+    }
 }
