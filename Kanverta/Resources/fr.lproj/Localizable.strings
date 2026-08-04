@@ -260,7 +260,7 @@
 "help.conversion.title" = "Conversion de devises";
 "help.conversion.body" = "Saisissez un montant avec le clavier numérique, puis appuyez sur les boutons de devise pour choisir la devise source et cible. La conversion se met à jour automatiquement en temps réel.\n\nAppuyez sur le bouton d'échange entre les deux devises pour inverser rapidement la direction. L'app prend en charge plus de 160 devises fiduciaires, 10 cryptomonnaies (BTC, ETH, etc.) et les métaux précieux (or/argent).";
 "help.formula.title" = "Saisie de formules";
-"help.formula.body" = "Vous pouvez saisir des expressions mathématiques directement. Par exemple, entrez « 100+50*2 » et le résultat sera calculé et converti automatiquement.\n\nOpérateurs pris en charge : + - * / et parenthèses. Pratique pour additionner plusieurs prix avant de convertir.";
+"help.formula.body" = "Vous pouvez saisir une formule au lieu d'un montant unique. En tapant « 100+50×2 », le résultat est converti automatiquement.\n\nOpérateurs : + − × ÷. Pratique pour additionner plusieurs prix avant de convertir.";
 "help.camera.title" = "Scan caméra (OCR)";
 "help.camera.body" = "Appuyez sur le bouton caméra pour ouvrir le scanner. Dirigez votre caméra vers des étiquettes de prix, menus, reçus ou panneaux — l'app détecte automatiquement les nombres.\n\nAppuyez sur une valeur détectée pour l'utiliser comme montant d'entrée. Reconnaissance de texte en 9 langues.";
 "help.chart.title" = "Graphiques de taux";

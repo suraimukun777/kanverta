@@ -175,3 +175,88 @@ final class KanvertaLaunchTests: XCTestCase {
         app.launch()
     }
 }
+
+// MARK: - Formula Input (Task 5 Step 4 の5シナリオ)
+
+/// アプリの言語を日本語に固定して起動する。シナリオ4/5がゼロ除算の
+/// 文言そのもので判定するため、実行環境のロケールに依存させない。
+final class FormulaInputUITests: XCTestCase {
+    var app: XCUIApplication!
+
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments += [
+            "-hasCompletedOnboarding", "YES",
+            "-AppleLanguages", "(ja)",
+        ]
+        app.launch()
+        _ = app.buttons["numpad.1"].waitForExistence(timeout: 5)
+    }
+
+    private func tap(_ keys: String...) {
+        for key in keys { app.buttons["numpad.\(key)"].tap() }
+    }
+
+    /// バックスペース長押し（0.5秒）の全クリアで次のシナリオへ。
+    private func clearInput() {
+        app.buttons["numpad.delete"].press(forDuration: 0.8)
+    }
+
+    private func attachScreenshot(named name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private var formulaRow: XCUIElement { app.staticTexts["formulaRow"] }
+    private var divisionByZeroText: XCUIElement {
+        app.staticTexts["ゼロで割ることはできません。"]
+    }
+
+    func testFormulaScenarios() {
+        let inputDisplay = app.staticTexts["inputDisplay"]
+
+        // 1. 120+35+48 → 式行に式、大きいスロットに小計 203
+        tap("1", "2", "0", "add", "3", "5", "add", "4", "8")
+        XCTAssertTrue(formulaRow.waitForExistence(timeout: 3), "式行が出る")
+        XCTAssertTrue(formulaRow.label.contains("120+35+48"), formulaRow.label)
+        let shows203 = expectation(
+            for: NSPredicate(format: "label CONTAINS %@", "203"),
+            evaluatedWith: inputDisplay
+        )
+        wait(for: [shows203], timeout: 3)
+        attachScreenshot(named: "scenario1-sum")
+
+        // 2. 12*3 → 式行の表示は 12×3（* ではない）
+        clearInput()
+        tap("1", "2", "multiply", "3")
+        XCTAssertTrue(formulaRow.waitForExistence(timeout: 3))
+        XCTAssertTrue(formulaRow.label.contains("12×3"), formulaRow.label)
+        attachScreenshot(named: "scenario2-multiply")
+
+        // 3. 120 だけ → 式行が出ない（通常利用時の見た目は不変）
+        clearInput()
+        tap("1", "2", "0")
+        Thread.sleep(forTimeInterval: 1.0)  // デバウンス経過後も出ないこと
+        XCTAssertFalse(formulaRow.exists, "平文入力で式行は出ない")
+        attachScreenshot(named: "scenario3-plain")
+
+        // 4. 120/0 → エラーメッセージが出る
+        clearInput()
+        tap("1", "2", "0", "divide", "0")
+        XCTAssertTrue(divisionByZeroText.waitForExistence(timeout: 3),
+                      "ゼロ除算は8言語対応の文言で表示される")
+        attachScreenshot(named: "scenario4-divzero")
+
+        // 5. 120+ の状態 → エラーも小計も出ない
+        clearInput()
+        tap("1", "2", "0", "add")
+        Thread.sleep(forTimeInterval: 1.0)
+        XCTAssertFalse(divisionByZeroText.exists, "入力途中はエラーではない")
+        XCTAssertTrue(formulaRow.label.contains("120+"))
+        attachScreenshot(named: "scenario5-unfinished")
+    }
+}
