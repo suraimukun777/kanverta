@@ -178,6 +178,9 @@
 "accessibility.statusLive" = "Taux en direct";
 "accessibility.statusOffline" = "Mode hors ligne";
 "accessibility.formulaBar %@" = "Formule : %@";
+"accessibility.favoriteToggle.add" = "Ajouter aux favoris";
+"accessibility.favoriteToggle.remove" = "Retirer des favoris";
+"accessibility.favoriteToggle.hint" = "Appui long pour afficher la liste";
 
 /* Premium / Publicités */
 "settings.premium" = "Premium";

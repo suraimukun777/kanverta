@@ -178,6 +178,9 @@
 "accessibility.statusLive" = "실시간 환율";
 "accessibility.statusOffline" = "오프라인 모드";
 "accessibility.formulaBar %@" = "수식: %@";
+"accessibility.favoriteToggle.add" = "즐겨찾기에 추가";
+"accessibility.favoriteToggle.remove" = "즐겨찾기에서 제거";
+"accessibility.favoriteToggle.hint" = "길게 눌러 목록 표시";
 
 /* 프리미엄 / 광고 */
 "settings.premium" = "프리미엄";

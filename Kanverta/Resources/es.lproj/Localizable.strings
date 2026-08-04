@@ -178,6 +178,9 @@
 "accessibility.statusLive" = "Tipos en vivo";
 "accessibility.statusOffline" = "Modo sin conexión";
 "accessibility.formulaBar %@" = "Fórmula: %@";
+"accessibility.favoriteToggle.add" = "Añadir a favoritos";
+"accessibility.favoriteToggle.remove" = "Quitar de favoritos";
+"accessibility.favoriteToggle.hint" = "Mantén pulsado para ver la lista";
 
 /* Premium / Anuncios */
 "settings.premium" = "Premium";

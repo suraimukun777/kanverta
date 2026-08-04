@@ -178,6 +178,9 @@
 "accessibility.statusLive" = "Live rates";
 "accessibility.statusOffline" = "Offline mode";
 "accessibility.formulaBar %@" = "Formula: %@";
+"accessibility.favoriteToggle.add" = "Add to favorites";
+"accessibility.favoriteToggle.remove" = "Remove from favorites";
+"accessibility.favoriteToggle.hint" = "Long press to show the favorites list";
 
 /* Premium / Ads */
 "settings.premium" = "Premium";

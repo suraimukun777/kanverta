@@ -175,6 +175,9 @@
 "accessibility.statusLive" = "リアルタイムレート";
 "accessibility.statusOffline" = "オフラインモード";
 "accessibility.formulaBar %@" = "計算式: %@";
+"accessibility.favoriteToggle.add" = "お気に入りに登録";
+"accessibility.favoriteToggle.remove" = "お気に入りから削除";
+"accessibility.favoriteToggle.hint" = "長押しで一覧を表示";
 
 /* プレミアム / 広告 */
 "settings.premium" = "プレミアム";

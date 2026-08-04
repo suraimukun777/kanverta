@@ -178,6 +178,9 @@
 "accessibility.statusLive" = "Taxas ao vivo";
 "accessibility.statusOffline" = "Modo offline";
 "accessibility.formulaBar %@" = "Fórmula: %@";
+"accessibility.favoriteToggle.add" = "Adicionar aos favoritos";
+"accessibility.favoriteToggle.remove" = "Remover dos favoritos";
+"accessibility.favoriteToggle.hint" = "Toque e segure para ver a lista";
 
 /* Premium / Anúncios */
 "settings.premium" = "Premium";

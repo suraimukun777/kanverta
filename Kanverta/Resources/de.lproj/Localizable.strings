@@ -178,6 +178,9 @@
 "accessibility.statusLive" = "Live-Kurse";
 "accessibility.statusOffline" = "Offline-Modus";
 "accessibility.formulaBar %@" = "Formel: %@";
+"accessibility.favoriteToggle.add" = "Zu Favoriten hinzufügen";
+"accessibility.favoriteToggle.remove" = "Aus Favoriten entfernen";
+"accessibility.favoriteToggle.hint" = "Für die Liste gedrückt halten";
 
 /* Premium / Werbung */
 "settings.premium" = "Premium";

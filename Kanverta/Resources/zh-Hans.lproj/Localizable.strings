@@ -178,6 +178,9 @@
 "accessibility.statusLive" = "实时汇率";
 "accessibility.statusOffline" = "离线模式";
 "accessibility.formulaBar %@" = "公式: %@";
+"accessibility.favoriteToggle.add" = "添加到收藏";
+"accessibility.favoriteToggle.remove" = "从收藏中移除";
+"accessibility.favoriteToggle.hint" = "长按显示收藏列表";
 
 /* 高级版 / 广告 */
 "settings.premium" = "高级版";

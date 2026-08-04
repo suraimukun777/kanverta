@@ -40,6 +40,7 @@ private struct ConvertContent: View {
     var locationService: LocationService?
     var sharedConversion: SharedConversionState
     @Environment(\.modelContext) private var modelContext
+    @Query private var favoriteConversions: [FavoriteConversion]
 
     @State private var showFromPicker = false
     @State private var showToPicker = false
@@ -99,11 +100,7 @@ private struct ConvertContent: View {
                         }
                         .accessibilityIdentifier("historyButton")
                         .accessibilityLabel(String(localized: "nav.history"))
-                        Button { showFavorites = true } label: {
-                            Image(systemName: "star.fill")
-                                .foregroundStyle(Color.kanvertaAmber)
-                        }
-                        .accessibilityLabel(String(localized: "nav.favorites"))
+                        favoriteToggle
                     }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -218,6 +215,43 @@ private struct ConvertContent: View {
                 }
             }
         }
+    }
+
+    // MARK: - Favorite Toggle
+
+    /// タップ=今のペアを登録/解除、長押し=一覧。Button だと長押し成立後の
+    /// 指離しでもタップが発火して二重動作になるため、Image + 2ジェスチャで組む。
+    private var favoriteToggle: some View {
+        let isFavorited = favoriteConversions.contains {
+            $0.categoryKey == "currency" &&
+            $0.fromUnitSymbol == viewModel.fromCurrency &&
+            $0.toUnitSymbol == viewModel.toCurrency
+        }
+        return Image(systemName: isFavorited ? "star.fill" : "star")
+            .foregroundStyle(Color.kanvertaAmber)
+            .contentTransition(.symbolEffect(.replace))
+            .onTapGesture {
+                let nowFavorited = FavoritesStore(modelContext: modelContext).toggle(
+                    from: viewModel.fromCurrency,
+                    to: viewModel.toCurrency
+                )
+                if nowFavorited {
+                    HapticManager.notification(.success)
+                } else {
+                    HapticManager.impact(.medium)
+                }
+            }
+            .onLongPressGesture(minimumDuration: 0.4) {
+                showFavorites = true
+            }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(isFavorited
+                ? String(localized: "accessibility.favoriteToggle.remove")
+                : String(localized: "accessibility.favoriteToggle.add"))
+            .accessibilityHint(String(localized: "accessibility.favoriteToggle.hint"))
+            .accessibilityAction(named: String(localized: "nav.favorites")) {
+                showFavorites = true
+            }
     }
 
     // MARK: - From Card
