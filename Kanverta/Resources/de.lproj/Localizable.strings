@@ -269,7 +269,7 @@
 "help.chart.title" = "Kursdiagramme";
 "help.chart.body" = "Tippen Sie auf das Diagramm-Symbol auf dem Umrechnungsbildschirm, um den Kursverlauf anzuzeigen. Wechseln Sie zwischen Zeiträumen: 1 Woche, 1 Monat, 3 Monate, 1 Jahr, 2 Jahre und 5 Jahre.\n\nNutzen Sie Diagramme, um Trends zu erkennen und den besten Zeitpunkt zum Wechseln zu bestimmen.";
 "help.favorites.title" = "Favoriten";
-"help.favorites.body" = "Speichern Sie Ihre meistgenutzten Währungspaare für schnellen Zugriff. Tippen Sie auf das Stern-Symbol, um Ihre Favoritenliste zu öffnen.\n\nSie können bis zu 50 Favoriten hinzufügen. Tippen Sie auf einen Favoriten, um das Währungspaar sofort zu laden. Häufig verwendete Paare werden automatisch oben sortiert.";
+"help.favorites.body" = "Speichern Sie Ihre meistgenutzten Währungspaare für schnellen Zugriff. Tippen Sie auf das Stern-Symbol, um das angezeigte Paar hinzuzufügen oder zu entfernen; halten Sie es gedrückt, um Ihre Favoritenliste zu öffnen – auch über den Tab „Favoriten“ im Verlauf erreichbar.\n\nSie können bis zu 50 Favoriten hinzufügen. Tippen Sie auf einen Favoriten, um das Währungspaar sofort zu laden. Häufig verwendete Paare werden automatisch oben sortiert.";
 "help.history.title" = "Verlauf und Export";
 "help.history.body" = "Alle Umrechnungen werden automatisch gespeichert (bis zu 1.000 Einträge). Tippen Sie auf das Verlauf-Symbol, um vergangene Umrechnungen nach Datum oder Währungscode zu filtern.\n\nExportieren Sie Ihren Verlauf als CSV oder JSON über die Teilen-Schaltfläche — ideal für die Ausgabenverfolgung auf Reisen.";
 "help.travel.title" = "Reise-Tools";

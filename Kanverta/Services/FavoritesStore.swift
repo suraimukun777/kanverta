@@ -77,7 +77,7 @@ struct FavoritesStore {
     }
 
     private func allFavorites() -> [FavoriteConversion] {
-        fetch(FetchDescriptor<FavoriteConversion>())
+        fetch(FetchDescriptor<FavoriteConversion>(sortBy: [SortDescriptor(\.displayOrder)]))
     }
 
     private func fetch(_ descriptor: FetchDescriptor<FavoriteConversion>) -> [FavoriteConversion] {

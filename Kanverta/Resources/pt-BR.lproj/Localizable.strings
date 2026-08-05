@@ -269,7 +269,7 @@
 "help.chart.title" = "Gráficos de taxas";
 "help.chart.body" = "Toque no ícone de gráfico na tela de conversão para ver o histórico de taxas de câmbio. Alterne entre períodos: 1 semana, 1 mês, 3 meses, 1 ano, 2 anos e 5 anos.\n\nUse os gráficos para identificar tendências e decidir o melhor momento para trocar.";
 "help.favorites.title" = "Favoritos";
-"help.favorites.body" = "Salve seus pares de moedas mais usados para acesso rápido. Toque no ícone de estrela para abrir sua lista de favoritos.\n\nVocê pode adicionar até 50 favoritos. Toque em um favorito para carregar o par de moedas instantaneamente. Pares mais usados são ordenados automaticamente no topo.";
+"help.favorites.body" = "Salve seus pares de moedas mais usados para acesso rápido. Toque no ícone de estrela para adicionar ou remover o par exibido; mantenha pressionado para abrir sua lista de favoritos, também disponível na aba Favoritos do histórico.\n\nVocê pode adicionar até 50 favoritos. Toque em um favorito para carregar o par de moedas instantaneamente. Pares mais usados são ordenados automaticamente no topo.";
 "help.history.title" = "Histórico e exportação";
 "help.history.body" = "Todas as conversões são salvas automaticamente (até 1.000 entradas). Toque no ícone de histórico para navegar por conversões anteriores, filtradas por data ou código de moeda.\n\nExporte seu histórico em formato CSV ou JSON pelo botão de compartilhar — ideal para controle de gastos em viagens.";
 "help.travel.title" = "Ferramentas de viagem";

@@ -269,7 +269,7 @@
 "help.chart.title" = "Rate Charts";
 "help.chart.body" = "Tap the chart icon on the conversion screen to view exchange rate history. You can switch between periods: 1 week, 1 month, 3 months, 1 year, 2 years, and 5 years.\n\nUse charts to spot trends and decide the best time to exchange.";
 "help.favorites.title" = "Favorites";
-"help.favorites.body" = "Save your most-used currency pairs for quick access. Tap the star icon to open your favorites list.\n\nYou can add up to 50 favorites. Tap a favorite to instantly load that currency pair. Frequently used pairs are automatically sorted to the top.";
+"help.favorites.body" = "Save your most-used currency pairs for quick access. Tap the star icon to add or remove the pair you're viewing; press and hold it to open your favorites list, which also appears as the Favorites tab in History.\n\nYou can add up to 50 favorites. Tap a favorite to instantly load that currency pair. Frequently used pairs are automatically sorted to the top.";
 "help.history.title" = "History & Export";
 "help.history.body" = "All conversions are saved automatically (up to 1,000 entries). Tap the history icon to browse past conversions, filtered by date or currency code.\n\nYou can export your history as CSV or JSON via the share button — useful for expense tracking during travel.";
 "help.travel.title" = "Travel Tools";

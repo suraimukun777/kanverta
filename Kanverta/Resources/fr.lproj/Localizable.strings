@@ -269,7 +269,7 @@
 "help.chart.title" = "Graphiques de taux";
 "help.chart.body" = "Appuyez sur l'icône graphique sur l'écran de conversion pour voir l'historique des taux de change. Changez de période : 1 semaine, 1 mois, 3 mois, 1 an, 2 ans et 5 ans.\n\nUtilisez les graphiques pour repérer les tendances et choisir le meilleur moment pour changer.";
 "help.favorites.title" = "Favoris";
-"help.favorites.body" = "Enregistrez vos paires de devises les plus utilisées pour un accès rapide. Appuyez sur l'icône étoile pour ouvrir votre liste de favoris.\n\nVous pouvez ajouter jusqu'à 50 favoris. Appuyez sur un favori pour charger instantanément cette paire de devises. Les paires les plus utilisées sont triées automatiquement en haut.";
+"help.favorites.body" = "Enregistrez vos paires de devises les plus utilisées pour un accès rapide. Appuyez sur l'icône étoile pour ajouter ou retirer la paire affichée ; maintenez-la enfoncée pour ouvrir votre liste de favoris, également accessible depuis l'onglet Favoris de l'historique.\n\nVous pouvez ajouter jusqu'à 50 favoris. Appuyez sur un favori pour charger instantanément cette paire de devises. Les paires les plus utilisées sont triées automatiquement en haut.";
 "help.history.title" = "Historique et exportation";
 "help.history.body" = "Toutes les conversions sont enregistrées automatiquement (jusqu'à 1 000 entrées). Appuyez sur l'icône historique pour parcourir les conversions passées, filtrées par date ou code de devise.\n\nExportez votre historique en format CSV ou JSON via le bouton de partage — idéal pour le suivi des dépenses en voyage.";
 "help.travel.title" = "Outils de voyage";
