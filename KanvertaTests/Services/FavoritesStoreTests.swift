@@ -71,4 +71,40 @@ final class FavoritesStoreTests: XCTestCase {
 
         XCTAssertEqual(try fetchAll().count, 0)
     }
+
+    // MARK: - 既定お気に入りのシード
+
+    func testSeedInsertsDefaultsOnFirstRun() throws {
+        let didSeed = store.seedDefaultsIfNeeded(alreadySeeded: false)
+
+        XCTAssertTrue(didSeed)
+        let pairs = try fetchAll()
+            .sorted { $0.displayOrder < $1.displayOrder }
+            .map { "\($0.fromUnitSymbol)/\($0.toUnitSymbol)" }
+        XCTAssertEqual(pairs, ["USD/JPY", "EUR/USD", "GBP/USD", "USD/CNY"])
+    }
+
+    /// 本題のバグ: 全削除したユーザーは「お気に入りが空」という一点で
+    /// 新規インストールと見分けがつかず、再起動のたびに既定が蘇っていた。
+    /// 空かどうかではなくシード済みフラグで判定すること。
+    func testSeedDoesNotRestoreDefaultsAfterUserDeletedThemAll() throws {
+        store.seedDefaultsIfNeeded(alreadySeeded: false)
+        store.clearAll()
+
+        let didSeed = store.seedDefaultsIfNeeded(alreadySeeded: true)
+
+        XCTAssertFalse(didSeed)
+        XCTAssertEqual(try fetchAll().count, 0, "ユーザーが消した既定は復活しない")
+    }
+
+    /// フラグ導入前から使っているユーザーは alreadySeeded=false で初回を迎える。
+    /// 既にお気に入りを持っているなら、その上に既定を積んではいけない。
+    func testSeedSkipsWhenUserAlreadyHasFavorites() throws {
+        store.add(from: "CHF", to: "JPY")
+
+        let didSeed = store.seedDefaultsIfNeeded(alreadySeeded: false)
+
+        XCTAssertFalse(didSeed)
+        XCTAssertEqual(try fetchAll().count, 1)
+    }
 }

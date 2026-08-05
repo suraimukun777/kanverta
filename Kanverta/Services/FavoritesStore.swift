@@ -8,10 +8,45 @@ import OSLog
 /// どの経路の変更でもウィジェット同期が漏れない。
 @MainActor
 struct FavoritesStore {
+    /// 初回起動時に入れる既定のペア。
+    static let defaultPairs: [(from: String, to: String)] = [
+        ("USD", "JPY"),
+        ("EUR", "USD"),
+        ("GBP", "USD"),
+        ("USD", "CNY"),
+    ]
+
     let modelContext: ModelContext
 
     func isFavorite(from: String, to: String) -> Bool {
         !matches(from: from, to: to).isEmpty
+    }
+
+    /// 既定のお気に入りを一度だけ入れる。
+    ///
+    /// 「お気に入りが空か」で判定してはいけない。全部消したユーザーは新規
+    /// インストールと見分けがつかず、起動のたびに既定が蘇る。判定は呼び出し側が
+    /// 持つ永続フラグ（`alreadySeeded`）で行い、空かどうかはフラグ導入前から
+    /// 使っているユーザーに既定を積み増さないための追加条件として見る。
+    ///
+    /// - Parameter alreadySeeded: 過去にシード済みとして記録されているか
+    /// - Returns: 既定を挿入したら true（呼び出し側はこの後フラグを立てる）
+    @discardableResult
+    func seedDefaultsIfNeeded(alreadySeeded: Bool) -> Bool {
+        guard !alreadySeeded, allFavorites().isEmpty else { return false }
+
+        for (index, pair) in Self.defaultPairs.enumerated() {
+            modelContext.insert(
+                FavoriteConversion(
+                    categoryKey: "currency",
+                    fromUnitSymbol: pair.from,
+                    toUnitSymbol: pair.to,
+                    displayOrder: index
+                )
+            )
+        }
+        syncToWidget()
+        return true
     }
 
     func add(from: String, to: String) {

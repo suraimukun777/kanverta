@@ -14,6 +14,9 @@ final class SharedConversionState {
 
 struct ContentView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    /// 既定のお気に入りを入れたかどうか。お気に入りが空かどうかで代用すると、
+    /// 全部消したユーザーが起動のたびに既定を蘇らせられる。
+    @AppStorage("hasSeededDefaultFavorites") private var hasSeededDefaultFavorites = false
     @State private var selectedTab: AppTab = .convert
     @State private var showSplash = true
     @State private var sharedConversion = SharedConversionState()
@@ -85,46 +88,18 @@ struct ContentView: View {
             modelContext.insert(prefs)
         }
 
-        let favoriteDescriptor = FetchDescriptor<FavoriteConversion>()
-        let existingFavorites = (try? modelContext.fetch(favoriteDescriptor)) ?? []
-        if existingFavorites.isEmpty {
-            let defaults: [(String, String, Int)] = [
-                ("USD", "JPY", 0),
-                ("EUR", "USD", 1),
-                ("GBP", "USD", 2),
-                ("USD", "CNY", 3),
-            ]
-            for (from, to, order) in defaults {
-                let fav = FavoriteConversion(
-                    categoryKey: "currency",
-                    fromUnitSymbol: from,
-                    toUnitSymbol: to,
-                    displayOrder: order
-                )
-                modelContext.insert(fav)
-            }
-        }
+        let store = FavoritesStore(modelContext: modelContext)
+        store.seedDefaultsIfNeeded(alreadySeeded: hasSeededDefaultFavorites)
+        // 挿入したかどうかに関わらず立てる。既にお気に入りを持っていた
+        // ユーザー（フラグ導入前からの利用者）も、以降は判定を通さない。
+        hasSeededDefaultFavorites = true
 
         do {
             try modelContext.save()
         } catch {
             Logger.data.error("Failed to save seed data: \(error.localizedDescription)")
         }
-        syncFavoritesToWidget()
-    }
-
-    private func syncFavoritesToWidget() {
-        let descriptor = FetchDescriptor<FavoriteConversion>()
-        guard let favorites = try? modelContext.fetch(descriptor) else { return }
-        let shared = favorites.map { fav in
-            SharedFavorite(
-                id: fav.id,
-                fromCurrency: fav.fromUnitSymbol,
-                toCurrency: fav.toUnitSymbol,
-                rate: fav.cachedRate
-            )
-        }
-        WidgetDataService.saveFavorites(shared)
+        store.syncToWidget()
     }
 
     private func configureTabBarAppearance() {
