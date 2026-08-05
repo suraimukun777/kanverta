@@ -308,3 +308,49 @@ final class HistorySheetLayoutUITests: XCTestCase {
         add(attachment)
     }
 }
+
+// MARK: - お気に入りトースト
+
+/// ★タップでトーストが出て、放っておくと消えることを固定する。
+/// トグルの正しさ自体は FavoritesStoreTests が見ているので、ここは
+/// 「出る」「消える」だけを見る。
+final class FavoriteToastUITests: XCTestCase {
+    var app: XCUIApplication!
+
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments += [
+            "-hasCompletedOnboarding", "YES",
+            "-AppleLanguages", "(ja)",
+        ]
+        app.launch()
+        _ = app.buttons["numpad.1"].waitForExistence(timeout: 5)
+    }
+
+    func testToastAppearsThenDisappearsAfterTap() {
+        let star = app.buttons["favoriteToggleButton"]
+        XCTAssertTrue(star.waitForExistence(timeout: 3))
+
+        // タップ後にどちらの文言が出るかは、いま登録済みかどうかで決まる。
+        // ★のアクセシビリティラベルが現在の状態を持っているので、
+        // タップする前に期待値を確定させる（出てから選ぶと、まだ何も
+        // 出ていない瞬間に誤った方を掴んで待ち続けることになる）。
+        let willAdd = star.label == "お気に入りに登録"
+        let expectedMessage = willAdd
+            ? "お気に入りに追加しました"
+            : "お気に入りから削除しました"
+
+        star.tap()
+
+        let toast = app.staticTexts[expectedMessage]
+        XCTAssertTrue(toast.waitForExistence(timeout: 3), "タップ直後にトーストが出る")
+
+        let gone = expectation(
+            for: NSPredicate(format: "exists == false"),
+            evaluatedWith: toast
+        )
+        wait(for: [gone], timeout: 6)
+    }
+}
