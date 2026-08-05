@@ -55,12 +55,19 @@ struct HistorySheet: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
 
-                switch selectedTab {
-                case .history:
-                    historyContent
-                case .favorites:
-                    FavoritesListView(onSelect: onSelectFavorite)
+                // 中身は常に残りの高さを占めること。List は自分で広がるが
+                // 空状態（EmptyStateView）は必要な高さしか取らないため、
+                // これが無いと VStack ごと縮んで画面中央に寄り、セグメントが
+                // 上端から半分ほど落ちて見える。
+                Group {
+                    switch selectedTab {
+                    case .history:
+                        historyContent
+                    case .favorites:
+                        FavoritesListView(onSelect: onSelectFavorite)
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .navigationTitle(selectedTab == .history
                 ? String(localized: "nav.history")

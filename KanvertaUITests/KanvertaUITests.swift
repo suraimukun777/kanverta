@@ -260,3 +260,51 @@ final class FormulaInputUITests: XCTestCase {
         attachScreenshot(named: "scenario5-unfinished")
     }
 }
+
+// MARK: - 履歴/お気に入りシートのレイアウト
+
+/// 空状態でセグメントが画面中央に落ちる回帰を防ぐ。
+///
+/// `List` は自分で高さを埋めるが `EmptyStateView` は必要な分しか取らない。
+/// 中身の領域に maxHeight を与えていないと、外側の VStack ごと縮んで
+/// 中央寄せされ、セグメントが上端から画面の半分ほど下がって表示される。
+final class HistorySheetLayoutUITests: XCTestCase {
+    var app: XCUIApplication!
+
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments += [
+            "-hasCompletedOnboarding", "YES",
+            "-AppleLanguages", "(ja)",
+        ]
+        app.launch()
+        _ = app.buttons["numpad.1"].waitForExistence(timeout: 5)
+    }
+
+    func testSegmentStaysAtTopWhenContentIsEmpty() throws {
+        app.buttons["historyButton"].tap()
+
+        let segment = app.segmentedControls.firstMatch
+        XCTAssertTrue(segment.waitForExistence(timeout: 3), "履歴/お気に入りのセグメントが出る")
+
+        // 空状態が出ている前提の検証。履歴が残っている端末では
+        // リストが高さを埋めるので、この回帰は再現しない。
+        let emptyState = app.staticTexts["履歴なし"]
+        guard emptyState.waitForExistence(timeout: 2) else {
+            throw XCTSkip("履歴が残っているため空状態を検証できない")
+        }
+
+        let screenHeight = app.windows.firstMatch.frame.height
+        XCTAssertLessThan(
+            segment.frame.minY, screenHeight * 0.35,
+            "空状態でもセグメントは上部に留まること（中央へ落ちていない）"
+        )
+
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "history-empty-layout"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
