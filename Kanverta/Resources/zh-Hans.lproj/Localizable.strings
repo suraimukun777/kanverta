@@ -163,7 +163,7 @@
 
 "search.currencies" = "搜索货币";
 
-/* 吐司 */
+/* 提示条 */
 "toast.favorite.added" = "已添加到收藏";
 "toast.favorite.removed" = "已从收藏中移除";
 

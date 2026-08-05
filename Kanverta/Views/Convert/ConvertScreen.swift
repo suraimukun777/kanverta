@@ -98,8 +98,9 @@ private struct ConvertContent: View {
                     if let toast = favoriteToast {
                         ToastView(icon: toast.icon, message: toast.message)
                             .padding(.top, 8)
+                            .padding(.horizontal, 12)
                             .transition(.move(edge: .top).combined(with: .opacity))
-                            .accessibilityHidden(true)
+                            .allowsHitTesting(false)
                     }
                 }
                 .task(id: favoriteToast?.id) {
@@ -294,8 +295,10 @@ private struct ConvertContent: View {
         } else {
             HapticManager.impact(.medium)
         }
+        let toast = FavoriteToast(kind: nowFavorited ? .added : .removed)
+        AccessibilityNotification.Announcement(toast.message).post()
         withAnimation(.snappy) {
-            favoriteToast = FavoriteToast(kind: nowFavorited ? .added : .removed)
+            favoriteToast = toast
         }
     }
 
