@@ -160,6 +160,10 @@
 
 "search.currencies" = "通貨を検索";
 
+/* トースト */
+"toast.favorite.added" = "お気に入りに追加しました";
+"toast.favorite.removed" = "お気に入りから削除しました";
+
 /* アクセシビリティ */
 "accessibility.decimal" = "小数点";
 "accessibility.delete" = "削除";

@@ -163,6 +163,10 @@
 
 "search.currencies" = "통화 검색";
 
+/* 토스트 */
+"toast.favorite.added" = "즐겨찾기에 추가했습니다";
+"toast.favorite.removed" = "즐겨찾기에서 삭제했습니다";
+
 /* 접근성 */
 "accessibility.decimal" = "소수점";
 "accessibility.delete" = "삭제";

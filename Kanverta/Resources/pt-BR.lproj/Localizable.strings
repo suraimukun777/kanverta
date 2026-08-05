@@ -163,6 +163,10 @@
 
 "search.currencies" = "Pesquisar moedas";
 
+/* Notificação */
+"toast.favorite.added" = "Adicionado aos favoritos";
+"toast.favorite.removed" = "Removido dos favoritos";
+
 /* Acessibilidade */
 "accessibility.decimal" = "Ponto decimal";
 "accessibility.delete" = "Apagar";

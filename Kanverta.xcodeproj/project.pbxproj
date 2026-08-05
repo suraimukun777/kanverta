@@ -19,6 +19,7 @@
 		1774E9E880E9F6535816034B /* CameraFullScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0FB7C51618FE29DD56D269C /* CameraFullScreenView.swift */; };
 		1C95CC9D005964F32686C26C /* BannerAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1BDC01268A137A269785B33 /* BannerAdView.swift */; };
 		206302EC01240233E2803A58 /* ConversionHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A59ACDC45BCCB90AE9652780 /* ConversionHistory.swift */; };
+		20F28757872802C6EDFBB7B2 /* ToastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61AA830EEFED380C230E15B /* ToastView.swift */; };
 		234E3D4968CB2C15970F9B87 /* ConversionStateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BEC4C1FBCBA68A50B4DD99 /* ConversionStateStore.swift */; };
 		2695C2FE72870F7DC54E7F2A /* ExportServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8140ADE5A9FB9FADD47DB7 /* ExportServiceTests.swift */; };
 		27383DFF74F1D0F32EC9D485 /* BillSplitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2A506DCA6CD3BEC5B3662FA /* BillSplitView.swift */; };
@@ -242,6 +243,7 @@
 		A525179C91002AC7C56D1F71 /* FavoritesWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesWidget.swift; sourceTree = "<group>"; };
 		A59ACDC45BCCB90AE9652780 /* ConversionHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionHistory.swift; sourceTree = "<group>"; };
 		A60A3EADE28FAB6E290C7509 /* LoadingShimmerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingShimmerView.swift; sourceTree = "<group>"; };
+		A61AA830EEFED380C230E15B /* ToastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastView.swift; sourceTree = "<group>"; };
 		A66D01B1043E329B88754BCE /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A861715900053FEDB8C2E58C /* SettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheet.swift; sourceTree = "<group>"; };
 		A93033244017A0E4DA3AD36E /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
@@ -521,6 +523,7 @@
 				207805F0A9F611083CFB10AB /* PulseIndicator.swift */,
 				D151A25964A2C1F7F0964DDA /* ShareSheet.swift */,
 				DC0CA1FED9B744FA9E2B7FFE /* SplashScreenView.swift */,
+				A61AA830EEFED380C230E15B /* ToastView.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -881,6 +884,7 @@
 				E306D0299AD3F612B6E5052E /* TaxCalculatorView.swift in Sources */,
 				5211C983EC22CC2A93E0D86F /* TipCalculatorService.swift in Sources */,
 				D83C021B2EF086FDCDA89311 /* TipCalculatorView.swift in Sources */,
+				20F28757872802C6EDFBB7B2 /* ToastView.swift in Sources */,
 				E9AD4B57FD35C8C0067ACC83 /* Tokenizer.swift in Sources */,
 				7351D11B301D09A8D82BC2B9 /* TravelScreen.swift in Sources */,
 				F3D83EAF7152DD38A492A08E /* UsageFrequency.swift in Sources */,

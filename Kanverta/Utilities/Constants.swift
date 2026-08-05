@@ -49,6 +49,8 @@ enum AppConstants {
         static let conversionDebounceMilliseconds = 300
         static let backgroundRefreshIntervalSeconds: TimeInterval = 3600
         static let weeklyDownsampleDays = 7
+        /// ★タップ後のトーストが出ている時間
+        static let favoriteToastSeconds: TimeInterval = 2.0
     }
 
     enum Animation {
