@@ -51,6 +51,7 @@ private struct ConvertContent: View {
     @State private var showCamera = false
     @State private var resultScale: CGFloat = 1.0
     @State private var longPressFired = false
+    @State private var favoriteToast: FavoriteToast?
 
     var body: some View {
         NavigationStack {
@@ -68,28 +69,47 @@ private struct ConvertContent: View {
                 // alternative and is the wrong trade: a keypad is a spatial
                 // target, and a digit that moves is worse than one that is
                 // merely small. iOS's own Calculator pins its keypad too.
-                VStack(spacing: 0) {
-                    ScrollView {
-                        VStack(spacing: compact ? 6 : 10) {
-                            fromCard
-                            swapButton
-                            toCard
-                            multiCurrencySection
-                            rateInfoSection
+                ZStack(alignment: .top) {
+                    VStack(spacing: 0) {
+                        ScrollView {
+                            VStack(spacing: compact ? 6 : 10) {
+                                fromCard
+                                swapButton
+                                toCard
+                                multiCurrencySection
+                                rateInfoSection
+                            }
+                            .padding(.top, 4)
                         }
-                        .padding(.top, 4)
-                    }
-                    // Don't bounce when everything already fits, so the screen
-                    // feels identical to before at default text sizes.
-                    .scrollBounceBehavior(.basedOnSize)
+                        // Don't bounce when everything already fits, so the screen
+                        // feels identical to before at default text sizes.
+                        .scrollBounceBehavior(.basedOnSize)
 
-                    numberPad
-                    if AdManager.shared.isAdFree {
-                        Spacer(minLength: 0)
+                        numberPad
+                        if AdManager.shared.isAdFree {
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 4)
+
+                    // 通常フローに入れると換算カードが押し下げられて画面が
+                    // 揺れるので、重ねて出す。
+                    if let toast = favoriteToast {
+                        ToastView(icon: toast.icon, message: toast.message)
+                            .padding(.top, 8)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .accessibilityHidden(true)
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.bottom, 4)
+                .task(id: favoriteToast?.id) {
+                    guard favoriteToast != nil else { return }
+                    // id が変われば前のタスクは自動でキャンセルされるので、
+                    // 連続タップで古いタイマーが新しい表示を消すことはない。
+                    try? await Task.sleep(for: .seconds(AppConstants.Timing.favoriteToastSeconds))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(.snappy) { favoriteToast = nil }
+                }
             }
             .navigationTitle(String(localized: "nav.convert"))
             .navigationBarTitleDisplayMode(.inline)
@@ -273,6 +293,9 @@ private struct ConvertContent: View {
             HapticManager.notification(.success)
         } else {
             HapticManager.impact(.medium)
+        }
+        withAnimation(.snappy) {
+            favoriteToast = FavoriteToast(kind: nowFavorited ? .added : .removed)
         }
     }
 
@@ -676,4 +699,32 @@ private struct ConvertContent: View {
             }
     }
 
+}
+
+// MARK: - Favorite Toast
+
+/// ★タップの結果表示。`id` は発火ごとに変わるので、同じ種類を連続で
+/// 出しても `.task(id:)` が張り直され、表示時間がその都度リセットされる。
+private struct FavoriteToast: Identifiable {
+    enum Kind {
+        case added
+        case removed
+    }
+
+    let id = UUID()
+    let kind: Kind
+
+    var icon: String {
+        switch kind {
+        case .added: "star.fill"
+        case .removed: "star.slash"
+        }
+    }
+
+    var message: String {
+        switch kind {
+        case .added: String(localized: "toast.favorite.added")
+        case .removed: String(localized: "toast.favorite.removed")
+        }
+    }
 }
