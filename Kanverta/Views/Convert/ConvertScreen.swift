@@ -50,6 +50,7 @@ private struct ConvertContent: View {
     @State private var showFavorites = false
     @State private var showCamera = false
     @State private var resultScale: CGFloat = 1.0
+    @State private var longPressFired = false
 
     var body: some View {
         NavigationStack {
@@ -219,8 +220,10 @@ private struct ConvertContent: View {
 
     // MARK: - Favorite Toggle
 
-    /// タップ=今のペアを登録/解除、長押し=一覧。Button だと長押し成立後の
-    /// 指離しでもタップが発火して二重動作になるため、Image + 2ジェスチャで組む。
+    /// タップ=今のペアを登録/解除、長押し=一覧。SwiftUI のジェスチャ調停は
+    /// OS バージョンで揺れるので、長押しが成立したら直後に届くタップを
+    /// フラグで捨てる。素通しすると「一覧を開くついでに今のペアを黙って
+    /// 解除する」というデータ変更が起きる。
     private var favoriteToggle: some View {
         let isFavorited = favoriteConversions.contains {
             $0.categoryKey == "currency" &&
@@ -229,29 +232,42 @@ private struct ConvertContent: View {
         }
         return Image(systemName: isFavorited ? "star.fill" : "star")
             .foregroundStyle(Color.kanvertaAmber)
-            .contentTransition(.symbolEffect(.replace))
+            .symbolEffect(.bounce, value: isFavorited)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
             .onTapGesture {
-                let nowFavorited = FavoritesStore(modelContext: modelContext).toggle(
-                    from: viewModel.fromCurrency,
-                    to: viewModel.toCurrency
-                )
-                if nowFavorited {
-                    HapticManager.notification(.success)
-                } else {
-                    HapticManager.impact(.medium)
+                guard !longPressFired else {
+                    longPressFired = false
+                    return
                 }
+                performFavoriteToggle()
             }
             .onLongPressGesture(minimumDuration: 0.4) {
+                longPressFired = true
                 showFavorites = true
             }
             .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("favoriteToggleButton")
             .accessibilityLabel(isFavorited
                 ? String(localized: "accessibility.favoriteToggle.remove")
                 : String(localized: "accessibility.favoriteToggle.add"))
             .accessibilityHint(String(localized: "accessibility.favoriteToggle.hint"))
+            .accessibilityAction { performFavoriteToggle() }
             .accessibilityAction(named: String(localized: "nav.favorites")) {
                 showFavorites = true
             }
+    }
+
+    private func performFavoriteToggle() {
+        let nowFavorited = FavoritesStore(modelContext: modelContext).toggle(
+            from: viewModel.fromCurrency,
+            to: viewModel.toCurrency
+        )
+        if nowFavorited {
+            HapticManager.notification(.success)
+        } else {
+            HapticManager.impact(.medium)
+        }
     }
 
     // MARK: - From Card
