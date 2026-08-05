@@ -347,6 +347,14 @@ final class FavoriteToastUITests: XCTestCase {
         let toast = app.staticTexts[expectedMessage]
         XCTAssertTrue(toast.waitForExistence(timeout: 3), "タップ直後にトーストが出る")
 
+        // 出ている状態を残す。トーストの不具合は「重なって読めない」
+        // 「色が薄い」のような見た目の話になりやすく、アサーションでは
+        // 捕まらない。
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "favorite-toast-visible"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
         let gone = expectation(
             for: NSPredicate(format: "exists == false"),
             evaluatedWith: toast
