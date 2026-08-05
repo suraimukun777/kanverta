@@ -172,6 +172,12 @@ private struct ConvertContent: View {
                     }
                 )
             }
+            .onChange(of: showFavorites) { _, isPresented in
+                // 長押しでシートを出すと、指離しのタップが届かないことがある。
+                // フラグが立ちっぱなしだと次の正当なタップを食うので、シートが
+                // 閉じた時点で必ず戻す。タップ側のガードと二重に効かせる。
+                if !isPresented { longPressFired = false }
+            }
             .fullScreenCover(isPresented: $showCamera) {
                 CameraFullScreenView(
                     initialFromCurrency: viewModel.fromCurrency,
