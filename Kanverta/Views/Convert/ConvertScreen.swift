@@ -50,6 +50,8 @@ private struct ConvertContent: View {
     @State private var resultScale: CGFloat = 1.0
     @State private var longPressFired = false
     @State private var favoriteToast: FavoriteToast?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var contentHeight: CGFloat = 0
 
     var body: some View {
         NavigationStack {
@@ -72,21 +74,31 @@ private struct ConvertContent: View {
                         ScrollView {
                             VStack(spacing: compact ? 6 : 10) {
                                 fromCard
+                                // On short screens (iPhone SE, especially with the
+                                // ad banner) the swap button straddles the two
+                                // cards instead of taking its own row, so the
+                                // result card and rate line stay clear of the keypad.
                                 swapButton
+                                    .padding(.vertical, compact ? -26 : 0)
+                                    .zIndex(2)  // above toCard, which itself sits at zIndex 1
                                 toCard
                                 multiCurrencySection
                                 rateInfoSection
                             }
                             .padding(.top, 4)
+                            // The keypad sizes itself to what this content leaves.
+                            // Measured here, inside the ScrollView, so it is the
+                            // content's own height and not the (keypad-dependent)
+                            // scroll frame — no feedback loop.
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                                contentHeight = $0
+                            }
                         }
                         // Don't bounce when everything already fits, so the screen
                         // feels identical to before at default text sizes.
                         .scrollBounceBehavior(.basedOnSize)
 
-                        numberPad
-                        if AdManager.shared.isAdFree {
-                            Spacer(minLength: 0)
-                        }
+                        numberPad(availableHeight: geo.size.height)
                     }
                     .padding(.horizontal, 12)
                     .padding(.bottom, 4)
@@ -642,9 +654,16 @@ private struct ConvertContent: View {
 
     // MARK: - Number Pad
 
-    private var numberPad: some View {
+    /// `availableHeight` is this screen's height, already net of the ad banner
+    /// (which ContentView places below the screen), so the keypad grows a
+    /// little more once ads are removed. At accessibility text sizes the keys
+    /// stay at the base height: the cards above need the room to scroll.
+    private func numberPad(availableHeight: CGFloat) -> some View {
         NumberPadView(
             text: $viewModel.inputAmount,
+            fittedHeight: dynamicTypeSize.isAccessibilitySize
+                ? nil
+                : NumberPadView.fittedButtonHeight(availableHeight: availableHeight, contentHeight: contentHeight),
             onCommit: { Task { await viewModel.commitFormula() } }
         )
             .padding(.top, 4)

@@ -13,6 +13,31 @@ struct NumberPadView: View {
     @Binding var text: String
     @ScaledMetric(relativeTo: .title2) private var buttonHeight: CGFloat = AppConstants.Layout.numberPadButtonHeight
 
+    /// Overrides the key height. The conversion screen passes a height fitted
+    /// to the space it has (see `fittedButtonHeight`); nil keeps the default.
+    var fittedHeight: CGFloat? = nil
+
+    private var keyHeight: CGFloat { fittedHeight ?? buttonHeight }
+
+    /// Key height that lets the keypad use spare height on large screens.
+    ///
+    /// The keypad takes whatever height is left under the content above it
+    /// (`contentHeight`, measured), keeping `numberPadBreathingRoom` between
+    /// them. `availableHeight` is the conversion screen's height, already net
+    /// of the ad banner, so removing ads gives the keys a little more. Never
+    /// below the base 56pt (an iPhone SE has no spare height), never above
+    /// `numberPadMaxButtonHeight`. Before the content is measured (0), the
+    /// base height is used.
+    static func fittedButtonHeight(availableHeight: CGFloat, contentHeight: CGFloat) -> CGFloat {
+        let base = AppConstants.Layout.numberPadButtonHeight
+        guard contentHeight > 0 else { return base }
+        let spare = availableHeight - contentHeight
+            - AppConstants.Layout.numberPadBreathingRoom
+            - AppConstants.Layout.convertScreenVerticalPadding
+        let height = (spare - 3 * AppConstants.Layout.numberPadRowSpacing) / 4
+        return min(max(height, base), AppConstants.Layout.numberPadMaxButtonHeight)
+    }
+
     /// Called when "=" is tapped. Evaluation is async and lives in the
     /// caller's view model, so the keypad only reports the tap.
     var onCommit: (() -> Void)? = nil
@@ -47,7 +72,7 @@ struct NumberPadView: View {
     }
 
     private var digitBlockHeight: CGFloat {
-        4 * buttonHeight + 3 * AppConstants.Layout.numberPadRowSpacing
+        4 * keyHeight + 3 * AppConstants.Layout.numberPadRowSpacing
     }
 
     var body: some View {
@@ -71,7 +96,7 @@ struct NumberPadView: View {
             ForEach(layout.digitRows, id: \.self) { row in
                 HStack(spacing: AppConstants.Layout.numberPadRowSpacing) {
                     ForEach(row, id: \.self) { key in
-                        NumberKeyButton(key: key, buttonHeight: buttonHeight, action: {
+                        NumberKeyButton(key: key, buttonHeight: keyHeight, action: {
                             handleTap(key)
                         }, onLongPress: key == .backspace ? clearAll : nil)
                     }
@@ -85,7 +110,7 @@ struct NumberPadView: View {
             ForEach(layout.operatorColumn, id: \.self) { key in
                 NumberKeyButton(
                     key: key,
-                    buttonHeight: Self.operatorKeyHeight(buttonHeight: buttonHeight),
+                    buttonHeight: Self.operatorKeyHeight(buttonHeight: keyHeight),
                     action: { handleTap(key) }
                 )
             }

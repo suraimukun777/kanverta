@@ -26,3 +26,54 @@ final class NumberPadViewTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(opH, 44, "Apple の押しやすさの目安")
     }
 }
+
+/// 大きい画面ではテンキーを空いた高さに合わせて大きくする（上限あり）。
+/// `availableHeight` は換算画面の高さで、広告バナーの分はすでに除かれている
+/// （広告除去後は 50pt 高くなる）。`contentHeight` はテンキーより上の内容の高さ。
+final class NumberPadFittedHeightTests: XCTestCase {
+    private let base = AppConstants.Layout.numberPadButtonHeight
+    private let maxHeight = AppConstants.Layout.numberPadMaxButtonHeight
+    private let spacing = AppConstants.Layout.numberPadRowSpacing
+
+    private func fitted(_ available: CGFloat, _ content: CGFloat) -> CGFloat {
+        NumberPadView.fittedButtonHeight(availableHeight: available, contentHeight: content)
+    }
+
+    /// iPhone SE（広告あり）は余りが無いので今のまま。小さくはしない。
+    func testShortScreenKeepsBaseHeight() {
+        XCTAssertEqual(fitted(553, 400), base)
+    }
+
+    /// 内容の高さがまだ測れていない（0）ときは基本の高さ。
+    func testUnmeasuredContentKeepsBaseHeight() {
+        XCTAssertEqual(fitted(745, 0), base)
+    }
+
+    /// 16 Pro Max（広告あり）は余りを使って大きくなる。
+    func testTallScreenGrowsKeys() {
+        let h = fitted(745, 350)
+        XCTAssertGreaterThan(h, base)
+        XCTAssertLessThanOrEqual(h, maxHeight)
+    }
+
+    /// 大きくしても、内容・テンキー・ゆとりが画面に収まる（はみ出さない）。
+    func testGrownKeypadStillFits() {
+        for available in stride(from: 600.0, through: 1000.0, by: 25.0) {
+            let h = fitted(available, 350)
+            guard h > base else { continue }
+            let keypad = 4 * h + 3 * spacing
+            XCTAssertLessThanOrEqual(350 + keypad + AppConstants.Layout.numberPadBreathingRoom, available,
+                                     "available \(available)")
+        }
+    }
+
+    /// 広告除去で高さが増えると、キーもそれ以上に小さくはならない。
+    func testAdFreeIsAtLeastAsTallAsWithAds() {
+        XCTAssertGreaterThanOrEqual(fitted(795, 350), fitted(745, 350))
+    }
+
+    /// iPad などではいくら高くても上限で止まる。
+    func testVeryTallScreenIsCapped() {
+        XCTAssertEqual(fitted(1300, 350), maxHeight)
+    }
+}
