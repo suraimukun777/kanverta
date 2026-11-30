@@ -394,7 +394,7 @@ final class ConvertViewModel {
     }
 
     /// Evaluates the pending expression and replaces it with its value,
-    /// rounded to the from-currency's decimals. The rewrite goes through
+    /// rounded to the from-currency's decimals without trailing zeros. The rewrite goes through
     /// `inputAmount`'s normal validation and debounced conversion, so a value
     /// the input field can't hold (negative, or longer than a plain amount
     /// may be) is rejected there and the expression stays.
@@ -409,7 +409,7 @@ final class ConvertViewModel {
             // The user may have kept typing while this was suspended; the
             // value belongs to an expression that is no longer on screen.
             guard inputAmount == expression else { return }
-            inputAmount = NumberFormattingHelper.formatRawAmount(value, currencyCode: fromCurrency)
+            inputAmount = NumberFormattingHelper.formatCommittedFormulaValue(value, currencyCode: fromCurrency)
         } catch FormulaError.divisionByZero {
             guard inputAmount == expression else { return }
             // FormulaError.errorDescription is an English literal for logs;
@@ -445,7 +445,10 @@ final class ConvertViewModel {
         // pair's raw rate under new labels is not, so it's cleared like
         // every other case where a value isn't confirmed fresh for the
         // pair on screen.
-        if let prevConverted, let prevRate, prevRate > 0 {
+        // A pending formula keeps the previous plain number's result until the
+        // debounced convert() lands; inverting that would replace the
+        // expression the user is typing with an unrelated number.
+        if !isFormulaPending, let prevConverted, let prevRate, prevRate > 0 {
             inputAmount = NumberFormattingHelper.formatRawAmount(prevConverted, currencyCode: prevTo)
             rate = 1.0 / prevRate
             convertedAmount = prevInput

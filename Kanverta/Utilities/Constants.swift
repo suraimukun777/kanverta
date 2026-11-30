@@ -43,6 +43,8 @@ enum AppConstants {
 
     enum Currency {
         static let zeroDecimalCurrencies = SharedConstants.zeroDecimalCurrencies
+        /// Decimals kept for crypto/metals when a formula's value is written back.
+        static let specialCodeFormulaDecimals = 8
     }
 
     enum Timing {

@@ -20,6 +20,29 @@ enum NumberFormattingHelper {
         return String(format: "%.\(decimals)f", value)
     }
 
+    /// A formula's value written back into the input field after "=".
+    ///
+    /// Rounded like `formatRawAmount`, except crypto and metals keep 8
+    /// decimals (2 would turn `0.001×3` BTC into 0). Trailing zeros are
+    /// dropped so `100+5` reads `105`, not `105.00` — the user may keep
+    /// typing digits onto it.
+    static func formatCommittedFormulaValue(_ value: Double, currencyCode: String) -> String {
+        let decimals: Int
+        if AppConstants.Currency.zeroDecimalCurrencies.contains(currencyCode) {
+            decimals = 0
+        } else if CurrencyService.specialCodes.contains(currencyCode) {
+            decimals = AppConstants.Currency.specialCodeFormulaDecimals
+        } else {
+            decimals = 2
+        }
+        var text = String(format: "%.\(decimals)f", value)
+        if text.contains(".") {
+            while text.hasSuffix("0") { text.removeLast() }
+            if text.hasSuffix(".") { text.removeLast() }
+        }
+        return text
+    }
+
     // MARK: - Rate Formatting
 
     /// Format an exchange rate with adaptive precision based on magnitude.

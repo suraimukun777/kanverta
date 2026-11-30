@@ -1048,7 +1048,7 @@ final class ConvertViewModelTests: XCTestCase {
         let sut = makeFormulaViewModel()
         sut.inputAmount = "120+35+48"
         await sut.commitFormula()
-        XCTAssertEqual(sut.inputAmount, "203.00", "USD は小数2桁")
+        XCTAssertEqual(sut.inputAmount, "203", "末尾の .00 は付けない（続けて数字を打つと 203.003 になるため）")
         XCTAssertFalse(sut.isFormulaPending)
     }
 
@@ -1062,6 +1062,32 @@ final class ConvertViewModelTests: XCTestCase {
         sut.inputAmount = "100/3"
         await sut.commitFormula()
         XCTAssertEqual(sut.inputAmount, "33")
+    }
+
+    /// 小数2桁で丸めたあと、末尾の0だけを落とす。
+    func testCommitKeepsMeaningfulDecimalsAndDropsTrailingZeros() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "1.1+1.1"
+        await sut.commitFormula()
+        XCTAssertEqual(sut.inputAmount, "2.2")
+
+        sut.inputAmount = "100/3"
+        await sut.commitFormula()
+        XCTAssertEqual(sut.inputAmount, "33.33")
+    }
+
+    /// 暗号通貨・貴金属は小数2桁で丸めると値が消える（0.001×3 → 0.00）。
+    func testCommitKeepsCryptoDecimals() async {
+        let sut = ConvertViewModel(
+            service: MockCurrencyService(rates: ["USD": 50000.0]),
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "BTC", to: "USD")
+            )
+        )
+        XCTAssertEqual(sut.fromCurrency, "BTC")
+        sut.inputAmount = "0.001*3"
+        await sut.commitFormula()
+        XCTAssertEqual(sut.inputAmount, "0.003")
     }
 
     func testCommittedValueIsConverted() async {
@@ -1150,6 +1176,21 @@ final class ConvertViewModelTests: XCTestCase {
         XCTAssertEqual(sut.inputAmount, "2+3")
         XCTAssertEqual(sut.fromCurrency, "JPY")
         XCTAssertNil(sut.convertedAmount)
+        XCTAssertEqual(sut.formattedResult, "―")
+    }
+
+    /// 演算子を打った直後（デバウンス前）は、直前の平文の換算結果がまだ残っている。
+    /// その状態で入れ替えても、楽観更新で式を消してはいけない。
+    func testSwapRightAfterTypingAnOperatorKeepsTheExpression() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "100"
+        await sut.convert()
+        XCTAssertEqual(sut.convertedAmount ?? 0, 15000, accuracy: 0.001)
+
+        sut.inputAmount = "100+5"   // convert() はまだ走っていない
+        sut.swapCurrencies()
+
+        XCTAssertEqual(sut.inputAmount, "100+5")
         XCTAssertEqual(sut.formattedResult, "―")
     }
 
