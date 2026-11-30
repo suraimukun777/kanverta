@@ -267,7 +267,7 @@
 "help.conversion.title" = "Währungsumrechnung";
 "help.conversion.body" = "Geben Sie einen Betrag über das Ziffernfeld ein und tippen Sie auf die Währungsschaltflächen, um Quell- und Zielwährung auszuwählen. Die Umrechnung wird automatisch in Echtzeit aktualisiert.\n\nTippen Sie auf die Tausch-Schaltfläche zwischen den beiden Währungen, um die Richtung schnell umzukehren. Die App unterstützt über 160 Fiatwährungen, 10 Kryptowährungen (BTC, ETH usw.) und Edelmetalle (Gold/Silber).";
 "help.formula.title" = "Formeleingabe";
-"help.formula.body" = "Sie können statt eines einzelnen Betrags eine Formel eingeben. Bei „100+50×2“ wird das Ergebnis automatisch umgerechnet.\n\nOperatoren: + − × ÷. Praktisch, um mehrere Preise zu addieren und dann umzurechnen.";
+"help.formula.body" = "Sie können statt eines einzelnen Betrags eine Formel eingeben. Geben Sie „100+50×2“ ein und tippen Sie auf =, um das Ergebnis umzurechnen.\n\nOperatoren: + − × ÷. Praktisch, um mehrere Preise zu addieren und dann umzurechnen.";
 "help.camera.title" = "Kamera-Scan (OCR)";
 "help.camera.body" = "Tippen Sie auf die Kamera-Schaltfläche, um den Scanner zu öffnen. Richten Sie Ihre Kamera auf Preisschilder, Speisekarten, Quittungen oder Schilder — die App erkennt Zahlen automatisch.\n\nTippen Sie auf einen erkannten Wert, um ihn als Eingabebetrag zu verwenden. Texterkennung in 9 Sprachen.";
 "help.chart.title" = "Kursdiagramme";

@@ -123,6 +123,11 @@ private struct ConvertContent: View {
                         .accessibilityIdentifier("historyButton")
                         .accessibilityLabel(String(localized: "nav.history"))
                         favoriteToggle
+                        Button { showChart = true } label: {
+                            Image(systemName: "chart.line.uptrend.xyaxis")
+                        }
+                        .accessibilityIdentifier("chartButton")
+                        .accessibilityLabel(String(localized: "convert.chart"))
                     }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -520,17 +525,6 @@ private struct ConvertContent: View {
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
-
-            HStack(spacing: 12) {
-                    Button { showChart = true } label: {
-                        Label(String(localized: "convert.chart"), systemImage: "chart.line.uptrend.xyaxis")
-                            .font(.caption.weight(.medium))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(Capsule().fill(Color.kanvertaAccent.opacity(0.12)))
-                            .foregroundStyle(Color.kanvertaAccent)
-                    }
-                }
 
             if let error = viewModel.errorMessage {
                 Text(error)

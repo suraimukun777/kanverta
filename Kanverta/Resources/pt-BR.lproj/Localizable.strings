@@ -267,7 +267,7 @@
 "help.conversion.title" = "Conversão de moedas";
 "help.conversion.body" = "Insira um valor usando o teclado numérico e toque nos botões de moeda para escolher a moeda de origem e destino. A conversão é atualizada automaticamente em tempo real.\n\nToque no botão de troca entre as duas moedas para inverter rapidamente a direção. O app suporta mais de 160 moedas fiduciárias, 10 criptomoedas (BTC, ETH, etc.) e metais preciosos (ouro/prata).";
 "help.formula.title" = "Entrada de fórmulas";
-"help.formula.body" = "Você pode digitar uma fórmula em vez de um único valor. Ao inserir \"100+50×2\", o resultado é convertido automaticamente.\n\nOperadores: + − × ÷. Útil para somar vários preços antes de converter.";
+"help.formula.body" = "Você pode digitar uma fórmula em vez de um único valor. Digite \"100+50×2\" e toque em = para converter o resultado.\n\nOperadores: + − × ÷. Útil para somar vários preços antes de converter.";
 "help.camera.title" = "Scanner de câmera (OCR)";
 "help.camera.body" = "Toque no botão da câmera para abrir o scanner. Aponte sua câmera para etiquetas de preço, menus, recibos ou placas — o app detecta números automaticamente.\n\nToque em um valor detectado para usá-lo como valor de entrada. Suporta reconhecimento de texto em 9 idiomas.";
 "help.chart.title" = "Gráficos de taxas";

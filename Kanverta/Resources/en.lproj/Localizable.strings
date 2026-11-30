@@ -267,7 +267,7 @@
 "help.conversion.title" = "Currency Conversion";
 "help.conversion.body" = "Enter an amount using the number pad, then tap the currency buttons to choose your source and target currencies. The conversion updates automatically in real time.\n\nTap the swap button between the two currencies to quickly reverse the direction. The app supports 160+ fiat currencies, 10 cryptocurrencies (BTC, ETH, etc.), and precious metals (gold/silver).";
 "help.formula.title" = "Formula Input";
-"help.formula.body" = "You can type a formula instead of a single amount. Entering \"100+50×2\" converts the result automatically.\n\nOperators: + − × ÷. Useful for totalling several prices before converting.";
+"help.formula.body" = "You can type a formula instead of a single amount. Enter \"100+50×2\" and tap = to convert the result.\n\nOperators: + − × ÷. Useful for totalling several prices before converting.";
 "help.camera.title" = "Camera Scan (OCR)";
 "help.camera.body" = "Tap the camera button to open the scanner. Point your camera at price tags, menus, receipts, or signs — the app detects numbers automatically.\n\nTap a detected value to use it as the input amount for conversion. Supports 9 languages for text recognition.";
 "help.chart.title" = "Rate Charts";
