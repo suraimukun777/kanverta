@@ -290,6 +290,38 @@ final class NumberFormattingHelperTests: XCTestCase {
         XCTAssertEqual(NumberFormattingHelper.parseNumber("1,23"), 1.23)
     }
 
+    // MARK: - parseNumber: 小数のない通貨
+
+    // 円・ウォンなど小数のない通貨では、区切り1つ＋後ろちょうど3桁は
+    // 桁区切りとしか読めない（¥1.234 は 1234円）。
+
+    func testZeroDecimalCurrencyReadsSingleDotWithThreeDigitsAsGrouping() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1.234", currencyCode: "JPY"), 1234)
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("12.345", currencyCode: "KRW"), 12345)
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("¥1.234", currencyCode: "JPY"), 1234)
+    }
+
+    func testZeroDecimalCurrencyReadsSingleCommaWithThreeDigitsAsGrouping() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1,234", currencyCode: "JPY"), 1234)
+    }
+
+    /// 後ろが3桁でなければ桁区切りとは言い切れないので、今の読み方のまま。
+    func testZeroDecimalCurrencyKeepsNonGroupingSeparator() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1.5", currencyCode: "JPY"), 1.5)
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1,23", currencyCode: "JPY"), 1.23)
+    }
+
+    func testZeroDecimalCurrencyLeavesMultiSeparatorParsingAlone() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1.234.567", currencyCode: "JPY"), 1234567)
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1.234,56", currencyCode: "JPY"), 1234.56)
+    }
+
+    /// 小数のある通貨は、通貨を渡しても読み方を変えない。
+    func testDecimalCurrencyKeepsAmbiguousDot() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1.234", currencyCode: "USD"), 1.234)
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1.234", currencyCode: "EUR"), 1.234)
+    }
+
     // MARK: - parseNumber: Unicode whitespace grouping (fixed)
     //
     // French and several other European locales group thousands with a

@@ -62,7 +62,7 @@ struct CameraFullScreenView: View {
     // MARK: - Handle Tapped Text
 
     private func handleTappedText(_ text: String) {
-        guard let value = NumberFormattingHelper.parseNumber(text), value >= 0.01 else { return }
+        guard let value = NumberFormattingHelper.parseNumber(text, currencyCode: fromCurrency), value >= 0.01 else { return }
         HapticManager.impact(.medium)
         onValueSelected(value, fromCurrency, toCurrency)
         dismiss()

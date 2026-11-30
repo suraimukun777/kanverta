@@ -116,7 +116,13 @@ enum NumberFormattingHelper {
     ///
     /// Originally extracted from `CameraFullScreenView.parseNumber` (was a
     /// `private func` on the view, so it could not be unit tested).
-    static func parseNumber(_ string: String) -> Double? {
+    ///
+    /// - Parameter currencyCode: The currency the scanned price is in. For a
+    ///   zero-decimal currency (JPY, KRW, …) a lone separator followed by
+    ///   exactly three digits can only be grouping, so `¥1.234` reads as 1234
+    ///   instead of 1.234. Other currencies, and `nil`, keep the ambiguous
+    ///   single-separator heuristic below unchanged.
+    static func parseNumber(_ string: String, currencyCode: String? = nil) -> Double? {
         // Strip all non-numeric characters except digits, commas, dots, spaces.
         //
         // Space-like separators are removed regardless of which Unicode space
@@ -139,6 +145,15 @@ enum NumberFormattingHelper {
         let commaCount = cleaned.filter { $0 == "," }.count
         let dotCount = cleaned.filter { $0 == "." }.count
         var normalized = cleaned
+
+        if let currencyCode,
+           AppConstants.Currency.zeroDecimalCurrencies.contains(currencyCode),
+           commaCount + dotCount == 1,
+           let separator = cleaned.firstIndex(where: { $0 == "," || $0 == "." }),
+           cleaned[cleaned.index(after: separator)...].count == 3,
+           cleaned[cleaned.index(after: separator)...].allSatisfy(\.isNumber) {
+            return Double(cleaned.filter { $0 != "," && $0 != "." })
+        }
 
         if commaCount > 0 && dotCount > 0 {
             // Both present: whichever comes last is the decimal separator.
