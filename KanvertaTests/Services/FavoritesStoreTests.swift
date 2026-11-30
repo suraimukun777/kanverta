@@ -107,4 +107,41 @@ final class FavoritesStoreTests: XCTestCase {
         XCTAssertFalse(didSeed)
         XCTAssertEqual(try fetchAll().count, 1)
     }
+
+    // MARK: - レートの取得（ウィジェット・一覧・複数通貨の行で使う）
+
+    /// cachedRate はどこからも書かれておらず、お気に入りウィジェットが
+    /// ずっと「--」だった。
+    func testRefreshRatesFillsCachedRateForEachFavorite() async throws {
+        store.add(from: "USD", to: "JPY")
+        store.add(from: "EUR", to: "USD")
+        let service = MockCurrencyService(ratesByBase: ["USD": ["JPY": 150], "EUR": ["USD": 1.1]])
+
+        await store.refreshRates(using: service)
+
+        let rates = Dictionary(uniqueKeysWithValues: try fetchAll().map { ("\($0.fromUnitSymbol)>\($0.toUnitSymbol)", $0.cachedRate) })
+        XCTAssertEqual(rates["USD>JPY"] ?? nil, 150)
+        XCTAssertEqual(rates["EUR>USD"] ?? nil, 1.1)
+    }
+
+    /// 取れなかった通貨は、前に取れたレートを残す（「--」に戻さない）。
+    func testRefreshRatesKeepsPreviousRateWhenFetchFails() async throws {
+        store.add(from: "EUR", to: "USD")
+        try fetchAll().first?.cachedRate = 1.05
+        let service = MockCurrencyService(throwingBases: ["EUR"])
+
+        await store.refreshRates(using: service)
+
+        XCTAssertEqual(try fetchAll().first?.cachedRate, 1.05)
+    }
+
+    /// お気に入りが無ければ、レートを取りに行かない。
+    func testRefreshRatesWithNoFavoritesMakesNoRequests() async {
+        let service = MockCurrencyService(rates: ["JPY": 150])
+
+        await store.refreshRates(using: service)
+
+        XCTAssertEqual(service.convertCallCount, 0)
+        XCTAssertEqual(service.fetchLatestRatesCallCount, 0)
+    }
 }

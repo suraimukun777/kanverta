@@ -125,3 +125,27 @@ struct LockScreenData {
 
     static let placeholder = LockScreenData(pair: "USD/JPY", rate: "--")
 }
+
+/// Rows of the Favorites widget, built here (Shared) so the app's tests can
+/// check them — the widget extension itself can't be imported by tests.
+enum WidgetFavoritesContent {
+    struct Row: Equatable {
+        let from: String
+        let to: String
+        let value: String
+    }
+
+    /// One row per favorite. No favorites gives no rows: the widget then shows
+    /// a hint instead of sample data that looked like real rates.
+    static func rows(for favorites: [SharedFavorite]) -> [Row] {
+        favorites.map { fav in
+            Row(from: fav.fromCurrency, to: fav.toCurrency, value: fav.rate.map(formatRate) ?? "--")
+        }
+    }
+
+    /// Two decimals from 1 up; below 1, four significant digits, so that
+    /// 1 JPY → 0.006268 USD doesn't round to "0.01".
+    static func formatRate(_ rate: Double) -> String {
+        rate >= 1 ? String(format: "%.2f", rate) : String(format: "%.4g", rate)
+    }
+}

@@ -87,6 +87,37 @@ struct FavoritesStore {
         syncToWidget()
     }
 
+    /// Fetches the current rate of every favorite into `cachedRate`, which the
+    /// Favorites widget, the favorites list and the multi-currency row read.
+    ///
+    /// Nothing else writes `cachedRate`, so without this the widget showed
+    /// "--" forever. One `convert` per favorite; the service caches rates per
+    /// base for an hour, so the default four favorites cost three requests at
+    /// most. A favorite whose rate can't be fetched keeps its previous rate.
+    /// No favorites, no requests.
+    func refreshRates(using service: CurrencyServiceProtocol) async {
+        let favorites = allFavorites()
+        guard !favorites.isEmpty else { return }
+        for favorite in favorites {
+            do {
+                let result = try await service.convert(
+                    amount: 1, from: favorite.fromUnitSymbol, to: favorite.toUnitSymbol
+                )
+                if result.rate.isFinite, result.rate > 0 {
+                    favorite.cachedRate = result.rate
+                }
+            } catch {
+                Logger.data.info("Favorite rate unavailable for \(favorite.fromUnitSymbol)→\(favorite.toUnitSymbol): \(error.localizedDescription)")
+            }
+        }
+        do {
+            try modelContext.save()
+        } catch {
+            Logger.data.error("Failed to save favorite rates: \(error.localizedDescription)")
+        }
+        syncToWidget()
+    }
+
     func syncToWidget() {
         let shared = allFavorites().map { fav in
             SharedFavorite(

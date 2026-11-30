@@ -10,6 +10,7 @@ struct ContentView: View {
     @AppStorage("hasSeededDefaultFavorites") private var hasSeededDefaultFavorites = false
     @State private var showSplash = true
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var preferences: [UserPreferences]
 
     private var userPrefs: UserPreferences {
@@ -55,6 +56,19 @@ struct ContentView: View {
         .onAppear {
             seedDefaultDataIfNeeded()
         }
+        // Keep the favorites' rates (widget, favorites list, multi-currency
+        // row) current: on launch and whenever the app comes back.
+        .task { await refreshFavoriteRates() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await refreshFavoriteRates() }
+            }
+        }
+    }
+
+    private func refreshFavoriteRates() async {
+        guard let service = DIContainer.shared.resolveOptional(CurrencyServiceProtocol.self) else { return }
+        await FavoritesStore(modelContext: modelContext).refreshRates(using: service)
     }
 
     private func seedDefaultDataIfNeeded() {

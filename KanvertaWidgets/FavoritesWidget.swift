@@ -20,16 +20,15 @@ struct FavoritesProvider: TimelineProvider {
     }
 
     private func entryFromService() -> FavoritesEntry {
-        let favorites = WidgetDataService.loadFavorites()
-        guard !favorites.isEmpty else {
-            return FavoritesEntry(date: Date(), conversions: FavoritesEntry.sampleConversions)
-        }
-        let conversions = favorites.map { fav in
+        // No favorites → no rows, and the view shows a hint. (It used to fall
+        // back to sample data: a fixed "152.00 JPY" and leftover km/kg/°C rows
+        // that looked like real values.)
+        let conversions = WidgetFavoritesContent.rows(for: WidgetDataService.loadFavorites()).map { row in
             FavoritesEntry.WidgetConversion(
-                fromUnit: fav.fromCurrency,
-                toUnit: fav.toCurrency,
+                fromUnit: row.from,
+                toUnit: row.to,
                 fromValue: "1",
-                toValue: fav.rate.map { String(format: "%.2f", $0) } ?? "--",
+                toValue: row.value,
                 icon: "arrow.triangle.2.circlepath"
             )
         }
@@ -52,11 +51,12 @@ struct FavoritesEntry: TimelineEntry {
         let icon: String
     }
 
+    /// Only for the widget gallery's placeholder, never for real content.
     static let sampleConversions: [WidgetConversion] = [
         .init(fromUnit: "USD", toUnit: "JPY", fromValue: "1", toValue: "152.00", icon: "dollarsign.circle"),
-        .init(fromUnit: "km", toUnit: "mi", fromValue: "1", toValue: "0.6214", icon: "ruler"),
-        .init(fromUnit: "kg", toUnit: "lb", fromValue: "1", toValue: "2.2046", icon: "scalemass"),
-        .init(fromUnit: "°C", toUnit: "°F", fromValue: "20", toValue: "68", icon: "thermometer.medium"),
+        .init(fromUnit: "EUR", toUnit: "USD", fromValue: "1", toValue: "1.09", icon: "eurosign.circle"),
+        .init(fromUnit: "GBP", toUnit: "USD", fromValue: "1", toValue: "1.27", icon: "sterlingsign.circle"),
+        .init(fromUnit: "USD", toUnit: "CNY", fromValue: "1", toValue: "7.20", icon: "dollarsign.circle"),
     ]
 }
 
@@ -75,6 +75,15 @@ struct FavoritesEntryView: View {
                 Text(entry.date, style: .time)
                     .font(.system(size: 9))
                     .foregroundStyle(.tertiary)
+            }
+
+            if entry.conversions.isEmpty {
+                Spacer(minLength: 0)
+                Text("widget.favorites.empty")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .multilineTextAlignment(.center)
             }
 
             ForEach(entry.conversions.prefix(4)) { conversion in
