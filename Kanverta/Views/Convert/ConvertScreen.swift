@@ -313,18 +313,6 @@ private struct ConvertContent: View {
                 )
                 .accessibilityIdentifier("convertFrom")
 
-                if let expression = viewModel.formulaExpression {
-                    Text(expression)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .transition(.opacity)
-                        .accessibilityIdentifier("formulaRow")
-                        .accessibilityLabel(String(localized: "accessibility.formulaBar \(expression)"))
-                }
-
                 Text(viewModel.formattedInput)
                     .font(.system(size: 56, weight: .semibold, design: .rounded))
                     .monospacedDigit()

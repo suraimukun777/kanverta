@@ -36,9 +36,6 @@ final class ConvertViewModel {
 
     private(set) var convertedAmount: Double?
     private(set) var rate: Double?
-    /// The value a formula evaluates to. nil when the input is a plain number
-    /// or the expression is still unfinished.
-    private(set) var formulaSubtotal: Double?
     var isLoading = false
     var errorMessage: String?
     var isOffline = false
@@ -61,6 +58,8 @@ final class ConvertViewModel {
 
     private let service: CurrencyServiceProtocol
     private let stateStore: ConversionStateStoring
+    /// Injected so tests can hold an evaluation open and type over it.
+    private let evaluateFormula: (String) async throws -> Double
     private var conversionTask: Task<Void, Never>?
     private let logger = Logger.conversion
     private var isBatchUpdate = false
@@ -79,15 +78,18 @@ final class ConvertViewModel {
         self.service = DIContainer.shared.resolveOptional(CurrencyServiceProtocol.self)
             ?? CurrencyService(modelContainer: modelContainer)
         self.stateStore = stateStore
+        self.evaluateFormula = FormulaEvaluator.evaluate
         restoreCurrencyPair()
     }
 
     init(
         service: CurrencyServiceProtocol,
-        stateStore: ConversionStateStoring = UserDefaultsConversionStateStore()
+        stateStore: ConversionStateStoring = UserDefaultsConversionStateStore(),
+        evaluateFormula: @escaping (String) async throws -> Double = FormulaEvaluator.evaluate
     ) {
         self.service = service
         self.stateStore = stateStore
+        self.evaluateFormula = evaluateFormula
         restoreCurrencyPair()
     }
 
@@ -146,26 +148,23 @@ final class ConvertViewModel {
 
     // MARK: - Computed Properties
 
+    /// True while the input holds an expression the user hasn't committed
+    /// with "=" yet. Nothing is evaluated or converted in this state.
+    var isFormulaPending: Bool {
+        FormulaInputRules.containsOperator(inputAmount)
+    }
+
     var formattedResult: String {
+        // A dash, not "0": the result is unknown until "=", not zero.
+        if isFormulaPending { return "―" }
         guard let amount = convertedAmount else { return "0" }
         return NumberFormattingHelper.formatAmount(amount, currencyCode: toCurrency)
     }
 
     var formattedInput: String {
-        // With a formula the big slot shows what it evaluates to; the raw
-        // expression appears on its own line above.
-        if let subtotal = formulaSubtotal {
-            return NumberFormattingHelper.formatAmount(subtotal, currencyCode: fromCurrency)
-        }
+        // A pending expression is shown as typed (`*` as `×`) in the big slot.
+        if isFormulaPending { return FormulaInputRules.displayString(inputAmount) }
         return NumberFormattingHelper.formatInputDisplay(inputAmount)
-    }
-
-    /// The expression as typed, rewritten for display (`*` becomes `×`).
-    /// nil when the input is a plain number, so the formula line stays hidden
-    /// during ordinary use.
-    var formulaExpression: String? {
-        guard FormulaInputRules.containsOperator(inputAmount) else { return nil }
-        return FormulaInputRules.displayString(inputAmount)
     }
 
     var rateDescription: String? {
@@ -315,9 +314,8 @@ final class ConvertViewModel {
 
     func convert() async {
         let text = inputAmount.trimmingCharacters(in: .whitespaces)
-        let amountOrNil = await resolveAmount(text)
-        // A2 (Task 4 review): resolveAmount() may have suspended. A task
-        // cancelled during that await must not fall through to the
+        let amountOrNil = resolveAmount(text)
+        // A task cancelled by the next keystroke must not fall through to the
         // early-return below — it would wipe `convertedAmount` and refetch
         // the rate for whatever input the user has since moved past.
         guard !Task.isCancelled else { return }
@@ -387,36 +385,39 @@ final class ConvertViewModel {
         }
     }
 
-    /// Resolves the input to a number, running the formula pipeline only when
-    /// the input actually contains an operator.
-    ///
-    /// A failure here usually means the expression is unfinished ("120+"), which
-    /// is not an error worth showing — the user is mid-keystroke. Division by
-    /// zero is the exception: the keypad cannot prevent it, the syntax is valid,
-    /// and it only fails at evaluation, so it gets a message.
-    private func resolveAmount(_ text: String) async -> Double? {
-        formulaSubtotal = nil
-        guard !text.isEmpty else { return nil }
-        guard FormulaInputRules.containsOperator(text) else { return Double(text) }
+    /// Resolves plain-number input. An expression is not evaluated here: it
+    /// waits for "=" (`commitFormula()`), so the result slot shows a dash
+    /// instead of converting a half-typed formula on every keystroke.
+    private func resolveAmount(_ text: String) -> Double? {
+        guard !text.isEmpty, !FormulaInputRules.containsOperator(text) else { return nil }
+        return Double(text)
+    }
 
+    /// Evaluates the pending expression and replaces it with its value,
+    /// rounded to the from-currency's decimals. The rewrite goes through
+    /// `inputAmount`'s normal validation and debounced conversion, so a value
+    /// the input field can't hold (negative, or longer than a plain amount
+    /// may be) is rejected there and the expression stays.
+    ///
+    /// An unfinished expression ("120+") is not an error. Division by zero is:
+    /// the keypad can't prevent it and the syntax is valid.
+    func commitFormula() async {
+        guard isFormulaPending else { return }
+        let expression = inputAmount
         do {
-            let value = try await FormulaEvaluator.evaluate(text)
-            // A2 (Task 4 review): `scheduleConversion()` cancels this task
-            // on the next keystroke and clears `errorMessage`. Writes after
-            // the await must honor that, or a superseded evaluation
-            // resurrects state the user has already typed past.
-            guard !Task.isCancelled else { return nil }
-            formulaSubtotal = value
-            return value
+            let value = try await evaluateFormula(expression)
+            // The user may have kept typing while this was suspended; the
+            // value belongs to an expression that is no longer on screen.
+            guard inputAmount == expression else { return }
+            inputAmount = NumberFormattingHelper.formatRawAmount(value, currencyCode: fromCurrency)
         } catch FormulaError.divisionByZero {
-            guard !Task.isCancelled else { return nil }
+            guard inputAmount == expression else { return }
             // FormulaError.errorDescription is an English literal for logs;
             // the user-facing message must go through the 8-language
             // `error.division.zero` key that AppError already maps.
             errorMessage = AppError.divisionByZero.errorDescription
-            return nil
         } catch {
-            return nil
+            return
         }
     }
 
@@ -426,9 +427,7 @@ final class ConvertViewModel {
 
         let prevFrom = fromCurrency
         let prevTo = toCurrency
-        // Formula input can't be parsed as Double, but its evaluated value
-        // is exactly what the optimistic update needs (Task 4 review).
-        let prevInput = formulaSubtotal ?? Double(inputAmount)
+        let prevInput = Double(inputAmount)
         let prevConverted = convertedAmount
         let prevRate = rate
 
@@ -448,11 +447,6 @@ final class ConvertViewModel {
         // pair on screen.
         if let prevConverted, let prevRate, prevRate > 0 {
             inputAmount = NumberFormattingHelper.formatRawAmount(prevConverted, currencyCode: prevTo)
-            // The line above rewrote the input to a plain number; a subtotal
-            // left standing would keep `formattedInput` showing the old
-            // formula's value in the new from-currency until the debounced
-            // convert() lands (Task 4 review).
-            formulaSubtotal = nil
             rate = 1.0 / prevRate
             convertedAmount = prevInput
         } else {
@@ -472,10 +466,7 @@ final class ConvertViewModel {
     }
 
     func saveToHistory(context: ModelContext) {
-        // Same rule as swapCurrencies(): a formula's evaluated value stands
-        // in for the unparseable expression, so manual save doesn't silently
-        // no-op where autoSave succeeds (Task 4 review).
-        guard let amount = formulaSubtotal ?? Double(inputAmount),
+        guard let amount = Double(inputAmount),
               let converted = convertedAmount else { return }
         persistHistory(amount: amount, converted: converted, from: fromCurrency, to: toCurrency, context: context)
     }

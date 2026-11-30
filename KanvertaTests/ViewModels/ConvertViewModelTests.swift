@@ -998,7 +998,7 @@ final class ConvertViewModelTests: XCTestCase {
         XCTAssertFalse(sut.isOffline, "レートを消したならオフライン表示も残してはいけない")
     }
 
-    // MARK: - 数式入力
+    // MARK: - 数式入力（= で確定する方式）
 
     func testFormulaWithTwoDecimalsIsAccepted() {
         // 旧 isValidInput は文字列全体で小数点1つまでだったのでこれを弾いた。
@@ -1006,22 +1006,11 @@ final class ConvertViewModelTests: XCTestCase {
         XCTAssertEqual(vm.inputAmount, "1.5+2.5")
     }
 
-    func testPlainNumberHasNoFormulaExpression() {
-        vm.inputAmount = "1234"
-        XCTAssertNil(vm.formulaExpression)
-    }
-
-    func testFormulaExpressionUsesDisplayOperators() {
-        vm.inputAmount = "12*3"
-        XCTAssertEqual(vm.formulaExpression, "12×3")
-    }
-
-    /// `convert()` を呼ぶテストは MockCurrencyService を注入すること。
+    /// `convert()` / `commitFormula()` を呼ぶテストは MockCurrencyService を注入すること。
     /// setUp の共有 `vm` は DIContainer 経由で実 CurrencyService を解決するため、
-    /// ネットワークに出て遅く不安定になる。とくに未完成の式は resolveAmount が
-    /// nil を返して early return し、そこから refreshRate() が走る。オフライン
-    /// では refreshRate() の catch が errorMessage を立てるので、
-    /// 「入力途中はエラーではない」の検証が実 サービスでは成立しない。
+    /// ネットワークに出て遅く不安定になる。式を入力中は convert() が
+    /// refreshRate() を走らせ、オフラインではその catch が errorMessage を立てるので、
+    /// 「入力途中はエラーではない」の検証が実サービスでは成立しない。
     private func makeFormulaViewModel() -> ConvertViewModel {
         ConvertViewModel(
             service: MockCurrencyService(rates: ["JPY": 150.0]),
@@ -1031,48 +1020,79 @@ final class ConvertViewModelTests: XCTestCase {
         )
     }
 
-    func testFormulaProducesSubtotal() async {
+    func testFormulaIsNotEvaluatedUntilCommitted() async {
         let sut = makeFormulaViewModel()
-        sut.inputAmount = "120+35+48"
+        sut.inputAmount = "2+3"
         await sut.convert()
-        XCTAssertEqual(sut.formulaSubtotal ?? 0, 203, accuracy: 0.001)
+        XCTAssertTrue(sut.isFormulaPending)
+        XCTAssertNil(sut.convertedAmount, "= を押すまで換算しない")
+        XCTAssertEqual(sut.formattedResult, "―")
+        XCTAssertEqual(sut.formattedInput, "2+3")
+        XCTAssertNil(sut.errorMessage)
     }
 
-    func testUnfinishedFormulaProducesNoSubtotalAndNoError() async {
+    func testPendingFormulaShowsDisplayOperators() {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "12*3"
+        XCTAssertEqual(sut.formattedInput, "12×3")
+    }
+
+    func testPendingFormulaStillShowsTheRate() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "2+3"
+        await sut.convert()
+        XCTAssertEqual(sut.rate ?? 0, 150, accuracy: 0.001, "レート行は消さない")
+    }
+
+    func testCommitReplacesTheExpressionWithItsValue() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "120+35+48"
+        await sut.commitFormula()
+        XCTAssertEqual(sut.inputAmount, "203.00", "USD は小数2桁")
+        XCTAssertFalse(sut.isFormulaPending)
+    }
+
+    func testCommitRoundsToZeroDecimalsForJPY() async {
+        let sut = ConvertViewModel(
+            service: MockCurrencyService(rates: ["USD": 0.0067]),
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "JPY", to: "USD")
+            )
+        )
+        sut.inputAmount = "100/3"
+        await sut.commitFormula()
+        XCTAssertEqual(sut.inputAmount, "33")
+    }
+
+    func testCommittedValueIsConverted() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "2+3"
+        await sut.commitFormula()
+        await sut.convert()
+        XCTAssertEqual(sut.convertedAmount ?? 0, 750, accuracy: 0.001)
+    }
+
+    func testCommitOnPlainNumberDoesNothing() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "120"
+        await sut.commitFormula()
+        XCTAssertEqual(sut.inputAmount, "120")
+    }
+
+    func testCommitOnUnfinishedFormulaDoesNothing() async {
         let sut = makeFormulaViewModel()
         sut.inputAmount = "120+"
-        await sut.convert()
-        XCTAssertNil(sut.formulaSubtotal)
+        await sut.commitFormula()
+        XCTAssertEqual(sut.inputAmount, "120+")
         XCTAssertNil(sut.errorMessage, "入力途中はエラーではない")
     }
 
     func testDivisionByZeroSetsErrorMessage() async {
         let sut = makeFormulaViewModel()
         sut.inputAmount = "120/0"
-        await sut.convert()
-        XCTAssertNil(sut.formulaSubtotal)
-        XCTAssertNotNil(sut.errorMessage, "ゼロ除算はキーパッドで防げないのでエラーを出す")
-    }
-
-    func testSubtotalFeedsTheConversion() async {
-        let sut = makeFormulaViewModel()
-        sut.inputAmount = "2+3"
-        await sut.convert()
-
-        XCTAssertEqual(sut.formulaSubtotal ?? 0, 5, accuracy: 0.001)
-        XCTAssertEqual(sut.convertedAmount ?? 0, 750, accuracy: 0.001, "5 USD が換算に流れる")
-    }
-
-    /// 履歴に残るのは式ではなく評価後の値。仕様 5.6。
-    func testHistoryRecordsTheEvaluatedValueNotTheExpression() async throws {
-        let sut = makeFormulaViewModel()
-        sut.modelContext = container.mainContext
-        sut.inputAmount = "2+3"
-        await sut.convert()
-
-        let entries = try container.mainContext.fetch(FetchDescriptor<ConversionHistory>())
-        XCTAssertEqual(entries.count, 1)
-        XCTAssertEqual(entries.first?.fromValue ?? 0, 5, accuracy: 0.001)
+        await sut.commitFormula()
+        XCTAssertEqual(sut.inputAmount, "120/0", "式は残る")
+        XCTAssertNotNil(sut.errorMessage)
     }
 
     /// FormulaError.errorDescription は英語リテラルなので UI に出さない。
@@ -1080,77 +1100,95 @@ final class ConvertViewModelTests: XCTestCase {
     func testDivisionByZeroErrorMessageIsLocalized() async {
         let sut = makeFormulaViewModel()
         sut.inputAmount = "120/0"
-        await sut.convert()
-
+        await sut.commitFormula()
         XCTAssertEqual(sut.errorMessage, AppError.divisionByZero.errorDescription)
     }
 
-    /// scheduleConversion() は次のキーストロークで旧タスクを取り消して
-    /// errorMessage を消す。取り消された旧タスクが await から復帰したあとに
-    /// errorMessage / convertedAmount を書き戻すと、消したはずのエラーが
-    /// 蘇る（:350 / :372 と同じ不変条件がここにも要る）。
-    /// テストは MainActor 上で Task 開始前に cancel するので決定的。
-    func testCancelledConvertDoesNotWriteStateAfterResume() async {
+    /// 入力欄は先頭の `-` を受け付けないので、負の答えは書き戻せない。
+    /// 式をそのまま残す（クラッシュも無言の0もしない）。
+    func testCommitWithNegativeResultLeavesTheExpression() async {
         let sut = makeFormulaViewModel()
-        sut.inputAmount = "5"
-        await sut.convert()
-        XCTAssertEqual(sut.convertedAmount ?? 0, 750, accuracy: 0.001)
+        sut.inputAmount = "5-10"
+        await sut.commitFormula()
+        XCTAssertEqual(sut.inputAmount, "5-10")
+    }
 
-        sut.inputAmount = "120/0"
-        let task = Task { await sut.convert() }
-        task.cancel()
+    /// 平文の入力上限（15文字）を超える答えも書き戻せないので、式を残す。
+    func testCommitWithOversizedResultLeavesTheExpression() async {
+        let sut = makeFormulaViewModel()
+        sut.inputAmount = "999999999*999999999"
+        await sut.commitFormula()
+        XCTAssertEqual(sut.inputAmount, "999999999*999999999")
+    }
+
+    /// 評価を待つ間に入力が進んだら、古い答えで上書きしない。
+    /// 評価を差し替えて「評価中」で止め、その間に入力を進めてから評価を終わらせる。
+    func testCommitDoesNotOverwriteInputTypedDuringEvaluation() async {
+        let gate = EvaluationGate()
+        let sut = ConvertViewModel(
+            service: MockCurrencyService(rates: ["JPY": 150.0]),
+            stateStore: InMemoryConversionStateStore(
+                lastCurrencyPair: CurrencyPair(from: "USD", to: "JPY")
+            ),
+            evaluateFormula: { _ in await gate.wait() }
+        )
+        sut.inputAmount = "2+3"
+        let task = Task { await sut.commitFormula() }
+        await gate.waitUntilStarted()
+        sut.inputAmount = "2+34"
+        await gate.finish(returning: 5)
         await task.value
-
-        XCTAssertNil(sut.errorMessage, "キャンセル済みタスクは errorMessage を書き戻さない")
-        XCTAssertEqual(sut.convertedAmount ?? 0, 750, accuracy: 0.001,
-                       "キャンセル済みタスクは convertedAmount に触らない")
+        XCTAssertEqual(sut.inputAmount, "2+34")
     }
 
-    /// swap の楽観更新は式の入力でも成立すること。旧実装は
-    /// Double("100+100") == nil で結果スロットが空白になり、さらに
-    /// formulaSubtotal が残るせいで、書き換え後の平文入力に対して
-    /// 古い小計が新しい from 通貨で表示されていた。
-    func testSwapWithFormulaUsesTheSubtotalAndClearsIt() async {
-        let sut = makeFormulaViewModel()
-        sut.inputAmount = "100+100"
-        await sut.convert()
-        XCTAssertEqual(sut.convertedAmount ?? 0, 30000, accuracy: 0.001)
-
-        sut.swapCurrencies()
-
-        XCTAssertEqual(sut.convertedAmount ?? 0, 200, accuracy: 0.001,
-                       "逆方向の楽観更新には式の評価値を使う")
-        XCTAssertNil(sut.formulaSubtotal,
-                     "swap は入力を平文の数値に書き換えるので小計は残さない")
-    }
-
-    /// 手動保存（swap ボタンの pre-swap 保存経路）も式の入力で
-    /// 無言の no-op にならないこと。
-    func testManualSaveToHistoryWithFormulaSavesTheSubtotal() async throws {
+    func testSwapWhileFormulaPendingKeepsTheExpression() async {
         let sut = makeFormulaViewModel()
         sut.inputAmount = "2+3"
         await sut.convert()
+        sut.swapCurrencies()
+        await sut.convert()
+        XCTAssertEqual(sut.inputAmount, "2+3")
+        XCTAssertEqual(sut.fromCurrency, "JPY")
+        XCTAssertNil(sut.convertedAmount)
+        XCTAssertEqual(sut.formattedResult, "―")
+    }
 
-        sut.saveToHistory(context: container.mainContext)
-
+    /// 履歴に残るのは式ではなく確定後の値。入力中は残さない。
+    func testCommittedFormulaIsSavedToHistoryAsItsValue() async throws {
+        let sut = makeFormulaViewModel()
+        sut.modelContext = container.mainContext
+        sut.inputAmount = "2+3"
+        await sut.convert()
+        XCTAssertEqual(try container.mainContext.fetch(FetchDescriptor<ConversionHistory>()).count, 0,
+                       "入力中は履歴に残さない")
+        await sut.commitFormula()
+        await sut.convert()
         let entries = try container.mainContext.fetch(FetchDescriptor<ConversionHistory>())
         XCTAssertEqual(entries.count, 1)
         XCTAssertEqual(entries.first?.fromValue ?? 0, 5, accuracy: 0.001)
     }
+}
 
-    /// 既存挙動のピン留め（レビュー Minor #4）: 式のとき大きいスロットは
-    /// 小計を from 通貨で整形して見せ、平文に戻れば元の表示に戻る。
-    func testFormattedInputShowsTheSubtotalForFormulas() async {
-        let sut = makeFormulaViewModel()
-        sut.inputAmount = "2+3"
-        await sut.convert()
-        XCTAssertEqual(sut.formattedInput,
-                       NumberFormattingHelper.formatAmount(5, currencyCode: "USD"))
+/// 数式の評価を任意のところで止めておくための部品。
+private actor EvaluationGate {
+    private var started: CheckedContinuation<Void, Never>?
+    private var hasStarted = false
+    private var result: CheckedContinuation<Double, Never>?
 
-        sut.inputAmount = "120"
-        await sut.convert()
-        XCTAssertEqual(sut.formattedInput,
-                       NumberFormattingHelper.formatInputDisplay("120"),
-                       "平文に戻れば小計表示も解除される")
+    func wait() async -> Double {
+        hasStarted = true
+        started?.resume()
+        started = nil
+        return await withCheckedContinuation { result = $0 }
+    }
+
+    func waitUntilStarted() async {
+        if hasStarted { return }
+        await withCheckedContinuation { started = $0 }
+    }
+
+    func finish(returning value: Double) {
+        result?.resume(returning: value)
+        result = nil
     }
 }
