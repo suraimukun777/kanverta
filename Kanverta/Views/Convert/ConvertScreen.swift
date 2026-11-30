@@ -211,13 +211,12 @@ private struct ConvertContent: View {
                 }
             }
             .onAppear {
-                // Catches GPS resolution that finished while this tab wasn't
-                // visible: the .onChange below only fires while the view is
-                // alive to observe the change, so switching tabs right after
-                // launch and back can otherwise miss the one-shot detection
-                // entirely for the rest of the session. evaluateGPSDetection
-                // is a no-op for a country already suggested, so re-running
-                // it here on every appearance is safe.
+                // Catches GPS resolution that finished before this view began
+                // observing: the .onChange below only fires for changes made
+                // while the view is alive, so a detection that resolved first
+                // would otherwise be missed for the rest of the session.
+                // evaluateGPSDetection is a no-op for a country already
+                // suggested, so re-running it on every appearance is safe.
                 if let location = locationService?.detectedLocation {
                     withAnimation(.snappy) {
                         viewModel.evaluateGPSDetection(countryCode: location.countryCode, currencyCode: location.currencyCode)

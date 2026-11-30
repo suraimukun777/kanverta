@@ -11,8 +11,6 @@ extension Color {
     static let kanvertaSuccess = Color(hex: "#4CAF50")
     static let kanvertaWarning = Color(hex: "#FFC107")
     static let kanvertaError = Color(hex: "#F44336")
-    static let kanvertaTeal = Color(hex: "#4ECDC4")
-    static let kanvertaPurple = Color(hex: "#6C5CE7")
 
     static var cardBackground: Color {
         Color(.systemBackground).opacity(0.8)
@@ -82,6 +80,4 @@ extension ShapeStyle where Self == Color {
     static var kanvertaSuccess: Color { .kanvertaSuccess }
     static var kanvertaWarning: Color { .kanvertaWarning }
     static var kanvertaError: Color { .kanvertaError }
-    static var kanvertaTeal: Color { .kanvertaTeal }
-    static var kanvertaPurple: Color { .kanvertaPurple }
 }

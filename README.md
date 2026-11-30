@@ -1,6 +1,6 @@
 # Kanverta
 
-iOS 17+ / watchOS 10+ 向け通貨換算アプリ。160+ 通貨のリアルタイム為替レート変換、暗号通貨・貴金属対応、OCR カメラスキャン、GPS 通貨自動検出、Apple Watch 対応、トラベルツールなどを提供。
+iOS 17+ 向け通貨換算アプリ。160+ 通貨のリアルタイム為替レート変換、暗号通貨・貴金属対応、OCR カメラスキャン、GPS 通貨自動検出、数式入力、ウィジェットなどを提供。
 
 ## 主な機能
 
@@ -9,12 +9,9 @@ iOS 17+ / watchOS 10+ 向け通貨換算アプリ。160+ 通貨のリアルタ�
 - **貴金属対応**（金 XAU / 銀 XAG — CoinGecko API）
 - OCR カメラスキャン（価格タグ・看板から金額を読み取り即時変換）
 - GPS 通貨自動検出（CoreLocation で現在地の通貨を自動選択）
-- チップ計算、税金計算、割り勘機能（トラベルモード）
-- お気に入り通貨ペア、変換履歴、レートアラート
+- お気に入り通貨ペア、変換履歴
 - レートチャート（1W / 1M / 3M / 1Y / 2Y / 5Y の履歴グラフ表示）
 - WidgetKit 対応（ホーム画面・ロック画面ウィジェット）
-- ActivityKit 対応（Live Activity でレート追跡）
-- **Apple Watch 対応**（watchOS アプリ + 文字盤コンプリケーション）
 - 広告表示（Google AdMob）、広告除去課金（StoreKit 2）
 - 8 言語ローカライズ対応（日本語・英語・中国語簡体字・韓国語・スペイン語・フランス語・ドイツ語・ポルトガル語）
 - ダークモード切替（システム連動 / ライト / ダーク）
@@ -33,8 +30,6 @@ iOS 17+ / watchOS 10+ 向け通貨換算アプリ。160+ 通貨のリアルタ�
 | UI | SwiftUI |
 | データ永続化 | SwiftData (iOS 17+) |
 | ウィジェット | WidgetKit |
-| ライブアクティビティ | ActivityKit |
-| Apple Watch | watchOS 10+ / WidgetKit Complications |
 | 為替レート API | ExchangeRate-API (primary) / Frankfurter (fallback) |
 | 暗号通貨・貴金属 API | CoinGecko |
 | GPS 検出 | CoreLocation / CLGeocoder |
@@ -50,7 +45,6 @@ iOS 17+ / watchOS 10+ 向け通貨換算アプリ。160+ 通貨のリアルタ�
 
 - Xcode 16.0 以上
 - iOS 17.0 以上のシミュレーターまたは実機
-- watchOS 10.0 以上（Apple Watch 機能を使用する場合）
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) がインストール済み
 
 ### ビルド手順
@@ -67,11 +61,6 @@ xcodebuild -project Kanverta.xcodeproj -scheme Kanverta -sdk iphonesimulator bui
 xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
   -sdk iphonesimulator \
   -destination 'platform=iOS Simulator,name=iPhone 16'
-
-# 4. watchOS ビルド（watchOS SDK が必要）
-xcodebuild -project Kanverta.xcodeproj -scheme KanvertaWatch \
-  -sdk watchsimulator \
-  -destination 'platform=watchOS Simulator,name=Apple Watch Series 10 (46mm)' build
 ```
 
 ## アーキテクチャ
@@ -98,7 +87,7 @@ App (エントリポイント・初期化)
 | `DIContainer` | サービスロケーター型 DI コンテナ |
 | `NumberFormattingHelper` | 通貨・レートの数値フォーマット統合ヘルパー |
 | `Constants.swift` | アプリ定数の一元管理（API, StoreKit, Ads, FormulaParser, Limits, Camera, Theme 等） |
-| `SharedConstants.swift` | iOS/watchOS/Widget 間の共有定数（App Group, WidgetKey, zeroDecimalCurrencies） |
+| `SharedConstants.swift` | iOS/Widget 間の共有定数（App Group, WidgetKey, zeroDecimalCurrencies） |
 
 ### API 構成
 
@@ -112,8 +101,7 @@ App (エントリポイント・初期化)
 
 - ネットワーク I/O: `URLSession.shared` でバックグラウンド実行
 - SwiftData 操作: `modelContainer.mainContext` は MainActor 限定
-- ViewModel / Service: `@MainActor` で UI 状態管理。`CurrencyService`、`HistoricalRateService`、`StoreManager`、`AdManager`、`NetworkMonitor`、`RateAlertService`、`NumberFormattingHelper`、`LocationService` も `@MainActor` で統一
-- `CameraViewModel`: `@MainActor` で統一、カメラセッション操作は `nonisolated` で `sessionQueue` 上に維持。フレームカウンタは `NSLock` で同期保護。`captureSession`/`ciContext`/`videoOutput` は `nonisolated(unsafe) let` で Swift 6 互換
+- ViewModel / Service: `@MainActor` で UI 状態管理。`CurrencyService`、`HistoricalRateService`、`StoreManager`、`AdManager`、`NetworkMonitor`、`NumberFormattingHelper`、`LocationService` も `@MainActor` で統一
 - プロトコル: `CurrencyServiceProtocol` は `@MainActor` で宣言し、Swift 6 互換性を確保
 - OCR 結果デバウンス: 値あり→即時更新、値なし→300ms 遅延で UI のちらつきを防止
 
@@ -123,15 +111,14 @@ App (エントリポイント・初期化)
 Kanverta/
 ├── Kanverta/               # メインアプリターゲット (iOS)
 │   ├── App/                # エントリポイント、AppDelegate、ContentView
-│   ├── Models/             # SwiftData @Model (6ファイル)
-│   ├── ViewModels/         # @Observable ViewModel (2ファイル)
+│   ├── Models/             # SwiftData @Model (7ファイル、RateAlert はスキーマ互換のためのみ残置)
+│   ├── ViewModels/         # @Observable ViewModel (1ファイル)
 │   ├── Views/              # SwiftUI Views (30+ ファイル)
 │   │   ├── Convert/        # 通貨変換画面 (ConvertScreen, CurrencyPicker, Chart等)
-│   │   ├── Travel/         # トラベルモード (Tip, Tax, BillSplit)
 │   │   ├── Camera/         # OCRカメラ
 │   │   ├── Onboarding/     # オンボーディング
 │   │   └── Shared/         # 共通UIコンポーネント、スプラッシュスクリーン
-│   ├── Services/           # ビジネスロジック (16ファイル)
+│   ├── Services/           # ビジネスロジック (11ファイル + FormulaParser/)
 │   │   ├── CurrencyService.swift      # デュアルAPI + CoinGecko
 │   │   ├── LocationService.swift      # GPS通貨検出
 │   │   ├── FormulaParser/             # 数式パーサー
@@ -140,8 +127,6 @@ Kanverta/
 │   ├── Utilities/          # 定数、エラー型、Logger、フォーマットヘルパー、HapticManager
 │   └── Resources/          # ローカライズ (8言語)、通貨データJSON
 ├── KanvertaWidgets/        # WidgetKit 拡張ターゲット (iOS)
-├── KanvertaWatch/          # Apple Watch アプリターゲット (watchOS)
-├── KanvertaWatchWidgets/   # Watch コンプリケーションターゲット (watchOS)
 ├── Shared/                 # App Group 共有コード
 ├── KanvertaTests/          # ユニットテスト
 ├── KanvertaUITests/        # UIテスト
@@ -161,7 +146,6 @@ Kanverta/
 | `ConvertViewModel` | `isValidInput` の `CharacterSet` をスタティック定数化 |
 | `RateChartView` | `minRate`/`maxRate` を1回のイテレーションで算出する `rateBounds` に統合 |
 | `FormulaBarView` | `formulaText()` の重複呼び出しを排除 |
-| `CameraViewModel` | `CIContext` をインスタンスプロパティとしてキャッシュ（毎フレーム生成を排除） |
 
 ## テスト
 
@@ -191,7 +175,6 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
 
 - `AppConstants.API` - API URL（ExchangeRate-API / Frankfurter / CoinGecko）、タイムアウト値
 - `AppConstants.StoreKit` - 課金 Product ID
-- `AppConstants.BackgroundTask` - BGTask 識別子
 - `AppConstants.Ads` - AdMob 広告ユニットID
 - `AppConstants.FormulaParser` - 数式入力のセキュリティ制限（入力長、ネスト深度、トークン数、桁数上限）
 - `AppConstants.Limits` - キャッシュ期限、最大件数等
@@ -222,7 +205,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
 - [ ] `PrivacyInfo.xcprivacy` に位置情報データ収集宣言を追加
 - [ ] `SKAdNetworkItems` に Google AdMob 推奨の全 ID を追加
 - [ ] プライバシーポリシー URL をホスティング・App Store Connect に登録
-- [ ] 実機テスト（カメラ OCR、GPS、Live Activity、ウィジェット、Watch、IAP）
+- [ ] 実機テスト（カメラ OCR、GPS、ウィジェット、IAP）
 
 ## 注意事項
 
@@ -232,4 +215,3 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
 - 数値フォーマットは `NumberFormattingHelper` に統合。新規フォーマット処理はここに追加すること
 - 新しいサービスを追加する場合は `KanvertaApp.registerServices()` で DIContainer に登録すること
 - URL やメールアドレスは `AppConstants.URLs` に集約
-- watchOS ビルドには watchOS SDK のインストールが必要（project.yml の KanvertaWatch 依存は SDK インストール後にアンコメントする）

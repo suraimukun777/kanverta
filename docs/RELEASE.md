@@ -7,7 +7,6 @@
 - **XcodeGen** がインストール済み（`brew install xcodegen`）
 - **Google AdMob アカウント** を保有
 - **実機テスト用 iPhone**（iOS 17.0+）
-- **Apple Watch**（watchOS 10.0+）※ Watch アプリをテストする場合
 
 ---
 
@@ -24,8 +23,6 @@
 |--------|-----------|-----------------|
 | メインアプリ | `com.kanverta.app` | App Groups, In-App Purchase |
 | iOS Widget | `com.kanverta.app.widgets` | App Groups |
-| watchOS アプリ | `com.kanverta.app.watchkitapp` | App Groups |
-| watchOS Widget | `com.kanverta.app.watchkitapp.widgets` | App Groups |
 
 - **App Groups** はすべて `group.com.kanverta.shared` を指定
 
@@ -267,8 +264,6 @@ xcodegen generate
    - カメラ OCR が動作すること
    - GPS 通貨検出が動作すること
    - オフライン時にキャッシュが機能すること
-   - Apple Watch アプリが連携すること
-   - Live Activity が正常に動作すること
    - ATT ダイアログが表示されること
 
 ### 4.6 審査提出
@@ -308,28 +303,12 @@ xcodegen generate
 - [ ] 権限を拒否した場合でもアプリが正常に動作する
 - [ ] VPN 等で異なる地域を模擬した場合の挙動確認
 
-### 5.3 Live Activity（ロック画面）
-
-- [ ] Live Activity が正しく開始される
-- [ ] ロック画面にレート情報が表示される
-- [ ] Dynamic Island 対応機種で正しく表示される
-- [ ] Live Activity の更新が反映される
-- [ ] Live Activity を終了できる
-
 ### 5.4 ホーム画面ウィジェット
 
 - [ ] ウィジェットギャラリーに Kanverta のウィジェットが表示される
 - [ ] Small / Medium / Large サイズが正しく表示される
 - [ ] ウィジェットのレートが更新される
 - [ ] ウィジェットをタップするとアプリが開く
-
-### 5.5 Apple Watch アプリ
-
-- [ ] Watch アプリがインストール・起動できる
-- [ ] 通貨変換が正しく動作する
-- [ ] Digital Crown で操作できる
-- [ ] 文字盤コンプリケーション（Circular / Rectangular / Inline / Corner）が表示される
-- [ ] コンプリケーションのレートが更新される
 
 ### 5.6 StoreKit 2 App 内課金（サンドボックス環境）
 
@@ -353,12 +332,6 @@ xcodegen generate
 - [ ] 「許可」を選択した場合、パーソナライズ広告が配信される
 - [ ] 「許可しない」を選択した場合でもアプリの全機能が使える
 - [ ] ATT ダイアログは1回のみ表示される（2回目以降は表示されない）
-
-### 5.9 プッシュ通知（レートアラート）
-
-- [ ] レートアラートを設定できる
-- [ ] 目標レートに到達した時に通知が届く
-- [ ] バックグラウンドタスク (`com.kanverta.ratecheck`) が正しく動作する
 
 ### 5.10 ネットワーク・オフライン
 
@@ -471,9 +444,7 @@ xcodegen generate
 
 - [ ] カメラ OCR が実機で動作確認済み
 - [ ] GPS 通貨検出が実機で動作確認済み
-- [ ] Live Activity が実機で動作確認済み
 - [ ] ウィジェットが実機で動作確認済み
-- [ ] Apple Watch アプリが実機で動作確認済み
 - [ ] StoreKit 2 サンドボックス購入が動作確認済み
 - [ ] AdMob 広告が Release ビルドで表示確認済み
 - [ ] ATT ダイアログが表示確認済み
@@ -511,5 +482,5 @@ xcodegen generate
 | DEVELOPMENT_TEAM | 未設定 | 空文字列。提出前に Team ID を設定すること |
 | Bundle ID | 合格 | `com.kanverta.app` |
 | バージョン | 合格 | 1.0.0 (build 1) |
-| デプロイターゲット | 合格 | iOS 17.0 / watchOS 10.0 |
+| デプロイターゲット | 合格 | iOS 17.0 |
 | App Icon | 合格（クリーンアップ必要） | 1024x1024 PNG 設定済み。.bak ファイルを削除すること |

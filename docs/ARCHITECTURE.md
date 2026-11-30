@@ -2,7 +2,7 @@
 
 ## 概要
 
-Kanverta は iOS 17+ / watchOS 10+ 向けの通貨換算アプリケーションです。160+ 法定通貨（ExchangeRate-API / Frankfurter デュアル構成）、暗号通貨・貴金属（CoinGecko API）のリアルタイムレート取得、OCR カメラ読み取り、GPS 通貨自動検出、旅行向けツール（チップ計算・税金計算・割り勘）、ウィジェット、Live Activity、Apple Watch 対応など多機能な通貨変換体験を提供します。
+Kanverta は iOS 17+ 向けの通貨換算アプリケーションです。160+ 法定通貨（ExchangeRate-API / Frankfurter デュアル構成）、暗号通貨・貴金属（CoinGecko API）のリアルタイムレート取得、OCR カメラ読み取り、GPS 通貨自動検出、数式入力、ウィジェットなど多機能な通貨変換体験を提供します。
 
 SwiftUI + SwiftData を中心に、MVVM アーキテクチャで構成されています。XcodeGen (`project.yml`) によるプロジェクト管理を採用しています。
 
@@ -40,38 +40,29 @@ Kanverta/
 ├── Kanverta/                            # メインアプリターゲット
 │   ├── App/
 │   │   ├── KanvertaApp.swift            # @main エントリポイント、ModelContainer 初期化
-│   │   ├── ContentView.swift            # ルートView、タブ管理、初期データシード
-│   │   └── AppDelegate.swift            # バックグラウンドタスク、通知デリゲート
+│   │   ├── ContentView.swift            # ルートView（ConvertScreen を直接表示、下部に AdMob バナー）、初期データシード
+│   │   └── AppDelegate.swift            # 旧バージョンの通知・BGTask のクリーンアップ
 │   ├── Models/
 │   │   ├── CachedExchangeRate.swift     # 為替レートキャッシュ (@Model)
 │   │   ├── ConversionHistory.swift      # 変換履歴 (@Model)
 │   │   ├── FavoriteConversion.swift     # お気に入り通貨ペア (@Model)
-│   │   ├── RateAlert.swift             # レートアラート (@Model)
+│   │   ├── RateAlert.swift             # SwiftData スキーマ互換のためのみ残置 (@Model、機能は削除済み)
 │   │   ├── UsageFrequency.swift        # 使用頻度トラッキング (@Model)
 │   │   └── UserPreferences.swift       # ユーザー設定 (@Model)
 │   ├── ViewModels/
 │   │   ├── ConvertViewModel.swift       # 通貨変換画面のViewModel
-│   │   └── CameraViewModel.swift        # カメラ/OCR画面のViewModel
 │   ├── Views/
 │   │   ├── Convert/
 │   │   │   ├── ConvertScreen.swift      # メイン変換画面
 │   │   │   ├── CurrencyPickerSheet.swift # 通貨選択シート
-│   │   │   ├── FavoritesSheet.swift     # お気に入り管理シート
+│   │   │   ├── FavoritesListView.swift  # お気に入り一覧
 │   │   │   ├── HistorySheet.swift       # 変換履歴シート
-│   │   │   ├── RateAlertSheet.swift     # レートアラート設定シート
 │   │   │   ├── RateChartView.swift      # 為替レートチャート
 │   │   │   ├── SettingsSheet.swift      # 設定画面
 │   │   │   ├── FormulaBarView.swift     # 数式入力バー
 │   │   │   └── ContextPresetPills.swift # コンテキストプリセット
-│   │   ├── Travel/
-│   │   │   ├── TravelScreen.swift       # 旅行ツール画面
-│   │   │   ├── TipCalculatorView.swift  # チップ計算
-│   │   │   ├── TaxCalculatorView.swift  # 税金計算
-│   │   │   └── BillSplitView.swift      # 割り勘計算
 │   │   ├── Camera/
-│   │   │   ├── CameraFullScreenView.swift # カメラ全画面表示
-│   │   │   ├── CameraPreviewLayer.swift   # カメラプレビュー
-│   │   │   └── OCROverlayView.swift       # OCR結果オーバーレイ
+│   │   │   └── CameraFullScreenView.swift # カメラ全画面表示
 │   │   ├── Onboarding/
 │   │   │   └── OnboardingView.swift     # オンボーディング画面
 │   │   └── Shared/
@@ -88,16 +79,14 @@ Kanverta/
 │   │   ├── CurrencyService.swift        # デュアルAPI通信（ExchangeRate-API + Frankfurter）+ CoinGecko
 │   │   ├── StoreManager.swift           # StoreKit 2 課金管理（エラーリカバリ・リトライ対応）
 │   │   ├── AdManager.swift              # 広告表示状態管理
-│   │   ├── OCRService.swift             # Vision フレームワーク OCR
+│   │   ├── LocationService.swift        # GPS 通貨検出
+│   │   ├── ConversionStateStore.swift   # 変換状態の保存
+│   │   ├── FavoritesStore.swift         # お気に入り管理
+│   │   ├── FormulaEvaluator.swift       # 数式評価の入口
 │   │   ├── HistoricalRateService.swift  # 過去レート取得（URLSession.shared）
-│   │   ├── LiveActivityService.swift    # Live Activity 管理
 │   │   ├── NetworkMonitor.swift         # ネットワーク接続監視
-│   │   ├── RateAlertService.swift       # レートアラート管理
 │   │   ├── SharingService.swift         # 変換結果共有
 │   │   ├── ExportService.swift          # 変換履歴エクスポート（CSV/JSON）
-│   │   ├── BillSplitService.swift       # 割り勘計算ロジック
-│   │   ├── TaxCalculatorService.swift   # 税金計算ロジック
-│   │   ├── TipCalculatorService.swift   # チップ計算ロジック
 │   │   └── FormulaParser/
 │   │       ├── Tokenizer.swift          # 数式トークナイザー
 │   │       ├── Parser.swift             # 数式パーサー（入力バリデーション付き）
@@ -117,19 +106,15 @@ Kanverta/
 │   │   └── Logger.swift                 # OSLog カテゴリ定義
 │   └── Resources/
 │       ├── CurrencyData.json            # 通貨マスターデータ
-│       ├── TaxRateData.json             # 各国税率データ
-│       ├── TipCultureData.json          # 各国チップ文化データ
 ├── KanvertaWidgets/                     # ウィジェットターゲット
 │   ├── KanvertaWidgets.swift            # WidgetBundle エントリポイント
 │   ├── FavoritesWidget.swift            # お気に入りウィジェット
 │   ├── QuickConvertWidget.swift         # クイック変換ウィジェット
 │   ├── RateTrackerWidget.swift          # レート追跡ウィジェット
 │   ├── LockScreenWidget.swift           # ロック画面ウィジェット
-│   ├── LiveActivityView.swift           # Live Activity UI
 │   └── Assets.xcassets/                 # ウィジェット用アセット
 ├── Shared/                              # App Group 共有コード
 │   ├── WidgetDataService.swift          # ウィジェットデータ読み書き
-│   ├── RateTrackingActivity.swift       # Activity 型共有定義
 │   └── SharedConstants.swift            # appGroupID, WidgetKey 等の共有定数
 ├── KanvertaTests/                       # ユニットテスト
 │   ├── KanvertaTests.swift
@@ -170,8 +155,7 @@ CurrencyService (API通信 @MainActor)
 
 - **ネットワーク I/O**: `URLSession.shared` を使用し、バックグラウンドで実行。リクエスト単位で `URLRequest.timeoutInterval` を設定。
 - **SwiftData 操作**: `modelContainer.mainContext` は MainActor 限定。サービスクラス自体が `@MainActor` のため、直接アクセス可能（冗長な `MainActor.run` ラッパーは不要）。
-- **ViewModel / Service**: `@MainActor` で UI 状態を管理。`CurrencyService`、`HistoricalRateService`、`StoreManager`、`AdManager`、`NetworkMonitor`、`RateAlertService`、`NumberFormattingHelper`、`LocationService` もクラスレベルで `@MainActor` を適用。
-- **CameraViewModel**: `@MainActor` で統一。カメラセッション操作は `nonisolated` で `sessionQueue` 上に維持。フレーム処理のコールバックから `MainActor.run` でUI状態を更新。
+- **ViewModel / Service**: `@MainActor` で UI 状態を管理。`CurrencyService`、`HistoricalRateService`、`StoreManager`、`AdManager`、`NetworkMonitor`、`NumberFormattingHelper`、`LocationService` もクラスレベルで `@MainActor` を適用。
 
 ### オフライン時のフォールバック
 
@@ -240,9 +224,7 @@ Widget UI 描画
 | **StoreKit 2** | App内課金（広告非表示） | Apple フレームワーク |
 | **Vision** | OCR（カメラからの数値読み取り） | Apple フレームワーク |
 | **WidgetKit** | ホーム画面・ロック画面ウィジェット | Apple フレームワーク |
-| **ActivityKit** | Live Activity（リアルタイムレート表示） | Apple フレームワーク |
 | **SwiftData** | ローカルデータ永続化 | Apple フレームワーク |
-| **BackgroundTasks** | バックグラウンドレートチェック | Apple フレームワーク |
 | **Frankfurter API** | 為替レートデータ（APIキー不要） | HTTP REST |
 
 ## 状態管理
@@ -267,7 +249,7 @@ Widget UI 描画
 
 ## ウィジェット
 
-`Shared/` ディレクトリに配置されたコードは、メインアプリ・`KanvertaWidgets`・`KanvertaWatchWidgets` の各ターゲットから参照されます。App Group (`group.com.kanverta.shared`) を介して `UserDefaults` でデータを共有します。`SharedConstants.WidgetKey` で UserDefaults キーを一元管理し、全ターゲット間の一貫性を保証します。
+`Shared/` ディレクトリに配置されたコードは、メインアプリ・`KanvertaWidgets` の各ターゲットから参照されます。App Group (`group.com.kanverta.shared`) を介して `UserDefaults` でデータを共有します。`SharedConstants.WidgetKey` で UserDefaults キーを一元管理し、全ターゲット間の一貫性を保証します。
 
 ### ウィジェット種別
 
@@ -277,7 +259,6 @@ Widget UI 描画
 | クイック変換 | `QuickConvertWidget.swift` | 素早い通貨変換 |
 | レート追跡 | `RateTrackerWidget.swift` | 特定通貨ペアのレート監視 |
 | ロック画面 | `LockScreenWidget.swift` | ロック画面用コンパクト表示 |
-| Live Activity | `LiveActivityView.swift` | Dynamic Island / ロック画面でのリアルタイム表示 |
 
 ### SwiftData 共有
 
