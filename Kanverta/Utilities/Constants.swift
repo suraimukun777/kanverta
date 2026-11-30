@@ -78,11 +78,12 @@ enum AppConstants {
         static let bannerAdHeight: CGFloat = 50
         static let numberPadButtonHeight: CGFloat = 56
         /// 大きい画面でテンキーを伸ばすときの、キー1つの高さの上限。
-        static let numberPadMaxButtonHeight: CGFloat = 84
+        static let numberPadMaxButtonHeight: CGFloat = 96
         /// テンキーを伸ばしても、上の内容との間に残すゆとり。
         static let numberPadBreathingRoom: CGFloat = 24
-        /// 換算画面の上下の余白（内容の上 4、テンキーの上 4、画面の下 4）。
-        static let convertScreenVerticalPadding: CGFloat = 12
+        /// 換算画面の上下の余白（内容の上 4、テンキーの上 4、画面の下 4）に、
+        /// テンキーの下端を広告バナーにかぶせないための 8 を足したもの。
+        static let convertScreenVerticalPadding: CGFloat = 20
         static let numberPadRowSpacing: CGFloat = 10
         /// Gap between the five keys of the operator column (÷ × − + =).
         /// Tighter than the row spacing so each key stays above 44pt while
