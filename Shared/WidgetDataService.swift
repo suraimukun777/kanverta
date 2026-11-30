@@ -37,6 +37,22 @@ enum WidgetDataService {
         defaults.set(history, forKey: Key.rateHistory)
     }
 
+    /// Swaps the widget's pair and inverts its rates, so 1 USD = 160 JPY
+    /// becomes 1 JPY = 0.00625 USD. (The widget's swap button used to swap
+    /// only the names, leaving the old rate under the new pair.)
+    static func swapPair() {
+        guard let defaults else { return }
+        let from = defaults.string(forKey: Key.fromCurrency) ?? "USD"
+        let to = defaults.string(forKey: Key.toCurrency) ?? "JPY"
+        defaults.set(to, forKey: Key.fromCurrency)
+        defaults.set(from, forKey: Key.toCurrency)
+        func inverted(_ rate: Double) -> Double { rate > 0 ? 1 / rate : 0 }
+        defaults.set(inverted(defaults.double(forKey: Key.currentRate)), forKey: Key.currentRate)
+        defaults.set(inverted(defaults.double(forKey: Key.previousRate)), forKey: Key.previousRate)
+        let history = defaults.array(forKey: Key.rateHistory) as? [Double] ?? []
+        defaults.set(history.map(inverted), forKey: Key.rateHistory)
+    }
+
     static func saveFavorites(_ favorites: [SharedFavorite]) {
         guard let defaults else { return }
         if let data = try? JSONEncoder().encode(favorites) {

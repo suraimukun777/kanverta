@@ -8,11 +8,7 @@ struct SwapCurrencyIntent: AppIntent {
     static var title: LocalizedStringResource = "Swap Currencies"
 
     func perform() async throws -> some IntentResult {
-        let defaults = UserDefaults(suiteName: SharedConstants.appGroupID)
-        let from = defaults?.string(forKey: SharedConstants.WidgetKey.fromCurrency) ?? "USD"
-        let to = defaults?.string(forKey: SharedConstants.WidgetKey.toCurrency) ?? "JPY"
-        defaults?.set(to, forKey: SharedConstants.WidgetKey.fromCurrency)
-        defaults?.set(from, forKey: SharedConstants.WidgetKey.toCurrency)
+        WidgetDataService.swapPair()
         return .result()
     }
 }
@@ -20,6 +16,7 @@ struct SwapCurrencyIntent: AppIntent {
 // MARK: - Timeline Provider
 
 struct QuickConvertProvider: TimelineProvider {
+    /// Only for the widget gallery's placeholder, never for real content.
     private static let sampleEntry = QuickConvertEntry(
         date: Date(), fromValue: "100", fromUnit: "USD", toValue: "15,200", toUnit: "JPY", rate: "152.00"
     )
@@ -40,15 +37,17 @@ struct QuickConvertProvider: TimelineProvider {
     }
 
     private func entryFromService() -> QuickConvertEntry {
+        // No rate yet (nothing converted in the app) shows dashes for the
+        // real pair, not the sample's fixed "152.00" that looked like a rate.
         let data = WidgetDataService.loadQuickConvert()
-        guard data.rate > 0 else { return Self.sampleEntry }
+        let rate = data.rate > 0 ? WidgetFavoritesContent.formatRate(data.rate) : "--"
         return QuickConvertEntry(
             date: Date(),
             fromValue: "1",
             fromUnit: data.fromCurrency,
-            toValue: String(format: "%.2f", data.rate),
+            toValue: rate,
             toUnit: data.toCurrency,
-            rate: String(format: "%.2f", data.rate)
+            rate: rate
         )
     }
 }

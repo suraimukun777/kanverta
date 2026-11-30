@@ -37,4 +37,21 @@ final class WidgetDataServiceTests: XCTestCase {
         XCTAssertEqual(placeholder.toCurrency, "JPY")
         XCTAssertEqual(placeholder.rate, 0)
     }
+
+    /// ウィジェットの入れ替えボタンは通貨名だけを入れ替え、レートはそのまま
+    /// だった（1 USD = 159.5 JPY を入れ替えると「1 JPY → 159.5 USD」）。
+    func testSwapPairInvertsRatesAndHistory() {
+        WidgetDataService.saveConversion(from: "USD", to: "JPY", rate: 160, previousRate: 150)
+        WidgetDataService.swapPair()
+
+        let data = WidgetDataService.loadRateTracker()
+        XCTAssertEqual(data.fromCurrency, "JPY")
+        XCTAssertEqual(data.toCurrency, "USD")
+        XCTAssertEqual(data.currentRate, 1.0 / 160, accuracy: 1e-12)
+        XCTAssertEqual(data.previousRate, 1.0 / 150, accuracy: 1e-12)
+        XCTAssertEqual(data.rateHistory.last ?? 0, 1.0 / 160, accuracy: 1e-12)
+
+        WidgetDataService.swapPair()
+        XCTAssertEqual(WidgetDataService.loadRateTracker().currentRate, 160, accuracy: 1e-9)
+    }
 }

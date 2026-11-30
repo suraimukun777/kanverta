@@ -20,15 +20,17 @@ struct RateTrackerProvider: TimelineProvider {
     }
 
     private func entryFromService() -> RateTrackerEntry {
+        // Real data only. With no rate yet the view shows dashes, and with
+        // fewer than two recorded rates it draws no chart — it used to fall
+        // back to the sample's fixed 152.35 and a made-up trend line.
         let data = WidgetDataService.loadRateTracker()
-        guard data.currentRate > 0 else { return RateTrackerEntry.sample }
         return RateTrackerEntry(
             date: Date(),
             fromCurrency: data.fromCurrency,
             toCurrency: data.toCurrency,
             currentRate: data.currentRate,
             previousRate: data.previousRate,
-            rateHistory: data.rateHistory.isEmpty ? RateTrackerEntry.sample.rateHistory : data.rateHistory
+            rateHistory: data.rateHistory
         )
     }
 }
@@ -50,6 +52,7 @@ struct RateTrackerEntry: TimelineEntry {
 
     var isPositive: Bool { currentRate >= previousRate }
 
+    /// Only for the widget gallery's placeholder, never for real content.
     static let sample = RateTrackerEntry(
         date: Date(),
         fromCurrency: "USD",
@@ -80,22 +83,28 @@ struct RateTrackerEntryView: View {
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(String(format: "%.2f", entry.currentRate))
+                    Text(entry.currentRate > 0 ? WidgetFavoritesContent.formatRate(entry.currentRate) : "--")
                         .font(.system(.title2, design: .rounded, weight: .bold))
 
-                    HStack(spacing: 2) {
-                        Image(systemName: entry.isPositive ? "arrow.up.right" : "arrow.down.right")
-                            .font(.system(size: 10, weight: .bold))
-                        Text(String(format: "%+.2f%%", entry.changePercent))
-                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    if entry.currentRate > 0, entry.previousRate > 0 {
+                        HStack(spacing: 2) {
+                            Image(systemName: entry.isPositive ? "arrow.up.right" : "arrow.down.right")
+                                .font(.system(size: 10, weight: .bold))
+                            Text(String(format: "%+.2f%%", entry.changePercent))
+                                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        }
+                        .foregroundStyle(entry.isPositive ? .green : .red)
                     }
-                    .foregroundStyle(entry.isPositive ? .green : .red)
                 }
             }
 
             // Mini chart
-            MiniChartView(data: entry.rateHistory, isPositive: entry.isPositive)
-                .frame(height: 60)
+            if entry.rateHistory.count >= 2 {
+                MiniChartView(data: entry.rateHistory, isPositive: entry.isPositive)
+                    .frame(height: 60)
+            } else {
+                Spacer(minLength: 0)
+            }
         }
         .padding(14)
     }
