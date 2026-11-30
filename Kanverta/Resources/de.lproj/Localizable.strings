@@ -1,18 +1,11 @@
-/* Tabs */
-"tab.convert" = "Umrechnen";
-"tab.travel" = "Reise";
 
 /* Navigation */
 "nav.convert" = "Umrechnen";
 "nav.history" = "Verlauf";
 "nav.favorites" = "Favoriten";
 "nav.settings" = "Einstellungen";
-"nav.travelTools" = "Reise-Tools";
 "nav.addFavorite" = "Favorit hinzufügen";
 "nav.selectCurrency" = "Währung auswählen";
-"nav.tipCalculator" = "Trinkgeldrechner";
-"nav.billSplit" = "Rechnung teilen";
-"nav.taxCalculator" = "Steuerrechner";
 
 /* Onboarding */
 "onboarding.welcome.title" = "Willkommen bei Kanverta";
@@ -97,52 +90,6 @@
 "camera.denied" = "Kamerazugriff verweigert";
 "camera.deniedDescription" = "Aktivieren Sie den Kamerazugriff in den Einstellungen, um Preise und Zahlen zu scannen.";
 "camera.openSettings" = "Einstellungen öffnen";
-
-/* Reise */
-"travel.toolkit" = "Reise-Toolkit";
-"travel.toolkitSubtitle" = "Wichtige Tools für Ihre Reise";
-"travel.tipCalculator" = "Trinkgeldrechner";
-"travel.tipSubtitle" = "Trinkgeld nach Land";
-"travel.taxCalculator" = "Steuerrechner";
-"travel.taxSubtitle" = "MwSt. & Steuern";
-"travel.billSplit" = "Rechnung teilen";
-"travel.billSubtitle" = "Einfach & fair";
-
-/* Trinkgeldrechner */
-"tip.billAmount" = "Rechnungsbetrag";
-"tip.country" = "Land";
-"tip.tipPercentage" = "Trinkgeld-Prozentsatz";
-"tip.custom" = "Benutzerdefiniert";
-"tip.summary" = "Zusammenfassung";
-"tip.tipAmount" = "Trinkgeldbetrag";
-"tip.total" = "Gesamt";
-"tip.min" = "Min";
-"tip.common" = "Üblich";
-"tip.max" = "Max";
-
-/* Rechnung teilen */
-"bill.totalBill" = "Gesamtbetrag";
-"bill.numberOfPeople" = "Anzahl der Personen";
-"bill.addTip" = "Trinkgeld hinzufügen";
-"bill.includeTip" = "Trinkgeld einbeziehen";
-"bill.splitSummary" = "Aufteilungsergebnis";
-"bill.subtotal" = "Zwischensumme";
-"bill.totalWithTip" = "Gesamt mit Trinkgeld";
-"bill.perPerson" = "Pro Person";
-"bill.tipEach %@" = "inkl. %@ Trinkgeld pro Person";
-"bill.tip %lld%%" = "Trinkgeld (%lld%%)";
-
-/* Steuerrechner */
-"tax.totalInclusive" = "Gesamt (inkl. Steuer)";
-"tax.amountBeforeTax" = "Betrag (vor Steuer)";
-"tax.countryRegion" = "Land / Region";
-"tax.calculationMode" = "Berechnungsmodus";
-"tax.addTax" = "Steuer hinzufügen";
-"tax.extractTax" = "Steuer extrahieren";
-"tax.summary" = "Zusammenfassung";
-"tax.baseAmount" = "Nettobetrag";
-"tax.taxRate %@%%" = "Steuer (%@%%)";
-"tax.total" = "Gesamt";
 
 /* Voreinstellungen */
 "preset.10k" = "10K";
@@ -250,12 +197,6 @@
 "location.deniedDescription" = "Aktivieren Sie den Standortzugriff in den Einstellungen, um die lokale Währung automatisch zu erkennen.";
 "accessibility.gpsDetected" = "GPS hat lokale Währung erkannt";
 
-/* Slider */
-"slider.tipPercent" = "Trinkgeld %";
-"slider.rate" = "Steuersatz";
-"slider.min" = "0%";
-"slider.max" = "50%";
-
 /* Settings Formats */
 "settings.format.us" = "1,234.56 (US)";
 "settings.format.eu" = "1.234,56 (EU)";
@@ -276,8 +217,6 @@
 "help.favorites.body" = "Speichern Sie Ihre meistgenutzten Währungspaare für schnellen Zugriff. Tippen Sie auf das Stern-Symbol, um das angezeigte Paar hinzuzufügen oder zu entfernen; halten Sie es gedrückt, um Ihre Favoritenliste zu öffnen – auch über den Tab „Favoriten“ im Verlauf erreichbar.\n\nSie können bis zu 50 Favoriten hinzufügen. Tippen Sie auf einen Favoriten, um das Währungspaar sofort zu laden. Häufig verwendete Paare werden automatisch oben sortiert.";
 "help.history.title" = "Verlauf und Export";
 "help.history.body" = "Alle Umrechnungen werden automatisch gespeichert (bis zu 1.000 Einträge). Tippen Sie auf das Verlauf-Symbol, um vergangene Umrechnungen nach Datum oder Währungscode zu filtern.\n\nExportieren Sie Ihren Verlauf als CSV oder JSON über die Teilen-Schaltfläche — ideal für die Ausgabenverfolgung auf Reisen.";
-"help.travel.title" = "Reise-Tools";
-"help.travel.body" = "Der Reise-Tab bietet drei praktische Werkzeuge:\n\n- Trinkgeldrechner — Wählen Sie ein Land, um lokale Trinkgeldgewohnheiten zu sehen (über 25 Länder). Passen Sie den Prozentsatz an oder verwenden Sie Vorschläge.\n\n- Steuerrechner — MwSt./Steuern hinzufügen oder herausrechnen. Wählen Sie Ihr Land für den lokalen Steuersatz.\n\n- Rechnungsteiler — Geben Sie die Gesamtsumme, Personenanzahl und optionales Trinkgeld ein, um den Anteil pro Person zu berechnen.";
 "help.widgets.title" = "Widgets";
 "help.widgets.body" = "Fügen Sie Widgets zu Ihrem Startbildschirm oder Sperrbildschirm hinzu, um Kurse auf einen Blick zu sehen. 4 Widget-Typen verfügbar: Schnellumrechnung, Kursverfolgung, Favoriten und Sperrbildschirm.\n\nHalten Sie den Startbildschirm gedrückt und tippen Sie auf +.";
 "help.gps.title" = "GPS-Währungserkennung";
@@ -302,106 +241,6 @@
 /* Einstellungen */
 "settings.privacySettings" = "Datenschutzeinstellungen";
 "store.restoreHint" = "Vorherige Käufe mit derselben Apple-ID wiederherstellen";
-
-/* Reise - Gebührenrechner */
-"travel.feeCalculator" = "Gebührenrechner";
-"travel.feeSubtitle" = "Gebühren & Provisionen";
-"travel.currentConversion" = "Aktuelle Umrechnung";
-"travel.fee.amount" = "Betrag";
-"travel.fee.rate" = "Gebührenrate (%)";
-"travel.fee.country" = "Land";
-"travel.fee.summary" = "Zusammenfassung";
-"travel.fee.result" = "Nach Gebühren";
-"travel.fee.deducted" = "Gebührenbetrag";
-
-/* Reise - Rechnungsteilung */
-"bill.country" = "Land";
-
-/* Trinkgeld-Kultur Hinweise */
-"tip.notes.US" = "Erwartet in Restaurants, Bars und für Dienstleistungen";
-"tip.notes.CA" = "Erwartet in Restaurants, ähnlich wie in den USA";
-"tip.notes.GB" = "Oft als Servicegebühr enthalten; sonst optional";
-"tip.notes.FR" = "Service inbegriffen; kleines Extra für hervorragenden Service";
-"tip.notes.DE" = "Aufrunden oder 5-10% für guten Service hinzufügen";
-"tip.notes.IT" = "Coperto üblich; kleines Trinkgeld für guten Service";
-"tip.notes.ES" = "Nicht erwartet, aber geschätzt; in Cafés aufrunden";
-"tip.notes.JP" = "Nicht üblich und kann als unhöflich angesehen werden";
-"tip.notes.KR" = "Trinkgeld nicht erwartet; Servicegebühr kann erhoben werden";
-"tip.notes.CN" = "Nicht üblich; außerhalb touristischer Gebiete möglicherweise abgelehnt";
-"tip.notes.AU" = "Nicht erwartet, aber für guten Service geschätzt";
-"tip.notes.NZ" = "Nicht erwartet; Trinkgeldkultur ist minimal";
-"tip.notes.BR" = "10% Servicegebühr normalerweise in der Rechnung enthalten";
-"tip.notes.MX" = "Erwartet in Restaurants; 10-15% ist Standard";
-"tip.notes.TH" = "Nicht erwartet, aber in gehobenen Restaurants geschätzt";
-"tip.notes.IN" = "Wird immer üblicher; prüfen ob Servicegebühr enthalten";
-"tip.notes.EG" = "Bakschisch-Kultur; Trinkgeld für die meisten Dienstleistungen erwartet";
-"tip.notes.ZA" = "Erwartet in Restaurants; 10% ist Standard";
-"tip.notes.AE" = "Servicegebühr oft enthalten; zusätzliches Trinkgeld geschätzt";
-"tip.notes.TR" = "Wird immer üblicher; aufrunden oder 5-10%";
-"tip.notes.SE" = "Service inbegriffen; für guten Service aufrunden";
-"tip.notes.NO" = "Service in Preisen enthalten; Trinkgeld ist optional";
-"tip.notes.DK" = "Service inbegriffen; Trinkgeld nicht erwartet";
-"tip.notes.NL" = "Service inbegriffen; aufrunden oder kleines Extra";
-"tip.notes.BE" = "Service inbegriffen; kleines Trinkgeld für außergewöhnlichen Service";
-"tip.notes.CH" = "Service inbegriffen; auf den nächsten Franken aufrunden";
-"tip.notes.AT" = "Aufrunden oder 5-10% für Tischservice hinzufügen";
-"tip.notes.GR" = "Kleines Trinkgeld oder aufrunden in Tavernen";
-"tip.notes.PT" = "Aufrunden oder 5-10% in Restaurants geben";
-"tip.notes.CZ" = "Aufrunden oder 10% in Restaurants hinzufügen";
-"tip.notes.PL" = "10% ist Standard in Restaurants";
-"tip.notes.HU" = "10% erwartet; prüfen ob in der Rechnung enthalten";
-"tip.notes.RU" = "In Städten immer üblicher; 10% im Restaurant";
-"tip.notes.SG" = "10% Servicegebühr üblich; kein zusätzliches Trinkgeld nötig";
-"tip.notes.HK" = "10% Service normalerweise enthalten; kleines Extra für besonderen Service";
-"tip.notes.TW" = "10% Servicegebühr im Restaurant; kein zusätzliches Trinkgeld nötig";
-"tip.notes.PH" = "10% Servicegebühr üblich; zusätzliches Trinkgeld geschätzt";
-"tip.notes.ID" = "Servicegebühr oft enthalten; kleines Extra geschätzt";
-"tip.notes.VN" = "Nicht erwartet, aber in Touristenrestaurants geschätzt";
-"tip.notes.MY" = "10% Servicegebühr oft enthalten; kein Extra nötig";
-
-/* Steuersatz-Hinweise */
-"tax.notes.US" = "Keine Bundesverkaufssteuer; Staatssteuern 0-10,25%";
-"tax.notes.CA" = "Bundes-GST 5%; Provinzsteuern 0-10% zusätzlich";
-"tax.notes.GB" = "Standard-MwSt-Satz; 5% ermäßigt für einige Artikel";
-"tax.notes.FR" = "Standard-TVA-Satz; 5,5% ermäßigt für Lebensmittel";
-"tax.notes.DE" = "Standard-MwSt-Satz; 7% ermäßigt für Lebensmittel";
-"tax.notes.IT" = "Standard-IVA-Satz; 4-10% ermäßigte Sätze";
-"tax.notes.ES" = "Standard-IVA-Satz; 10% ermäßigt, 4% stark ermäßigt";
-"tax.notes.JP" = "Verbrauchssteuer; 8% ermäßigt für Lebensmittel";
-"tax.notes.KR" = "Standard-MwSt-Satz";
-"tax.notes.CN" = "Standard-MwSt-Satz; 9% und 6% ermäßigte Sätze";
-"tax.notes.AU" = "Waren- und Dienstleistungssteuer (GST)";
-"tax.notes.NZ" = "Waren- und Dienstleistungssteuer (GST)";
-"tax.notes.IN" = "Standard-GST-Satz; 5%, 12%, 28% Stufen vorhanden";
-"tax.notes.BR" = "ICMS je nach Staat 7-18%; komplexes Steuersystem";
-"tax.notes.MX" = "Landesweiter Standard-IVA-Satz";
-"tax.notes.TH" = "Standard-MwSt-Satz";
-"tax.notes.SG" = "Waren- und Dienstleistungssteuer (GST)";
-"tax.notes.HK" = "Keine Verkaufssteuer oder MwSt";
-"tax.notes.TW" = "Gewerbesteuer (MwSt) Satz";
-"tax.notes.AE" = "MwSt 2018 eingeführt";
-"tax.notes.CH" = "Standard-MWST-Satz; 2,6% ermäßigter Satz";
-"tax.notes.SE" = "Standard-moms-Satz; 12% und 6% ermäßigt";
-"tax.notes.NO" = "Standard-MVA-Satz; 15% und 12% ermäßigt";
-"tax.notes.DK" = "Standard-moms-Satz; keine ermäßigten Sätze";
-"tax.notes.NL" = "Standard-BTW-Satz; 9% ermäßigter Satz";
-"tax.notes.BE" = "Standard-BTW/TVA-Satz; 6% und 12% ermäßigt";
-"tax.notes.AT" = "Standard-USt-Satz; 10% und 13% ermäßigt";
-"tax.notes.PL" = "Standard-MwSt-Satz; 8% und 5% ermäßigt";
-"tax.notes.CZ" = "Standard-DPH-Satz; 12% ermäßigter Satz";
-"tax.notes.HU" = "Höchster MwSt-Satz der Welt; 5% und 18% ermäßigt";
-"tax.notes.RU" = "Standard-NDS-Satz; 10% ermäßigt für Lebensmittel";
-"tax.notes.ZA" = "Standard-MwSt-Satz";
-"tax.notes.EG" = "Standard-MwSt-Satz";
-"tax.notes.TR" = "Standard-KDV-Satz; 1% und 10% ermäßigt";
-"tax.notes.PH" = "Standard-MwSt-Satz";
-"tax.notes.ID" = "Standard-PPN-Satz";
-"tax.notes.VN" = "Standard-MwSt-Satz; 5% ermäßigter Satz";
-"tax.notes.MY" = "Verkaufs- und Dienstleistungssteuer (SST) Satz";
-
-/* Steuermodusbeschreibungen */
-"tax.mode.add.description" = "Steuer zum Nettopreis hinzufügen";
-"tax.mode.extract.description" = "Steuer aus dem Bruttopreis berechnen";
 
 /* Startbildschirm */
 "splash.tapToSkip" = "Zum Überspringen tippen";

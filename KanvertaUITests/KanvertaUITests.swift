@@ -124,15 +124,9 @@ final class NavigationUITests: KanvertaUITestBase {
         XCTAssertTrue(chartTitle.waitForExistence(timeout: 5), "通貨ペアのタイトルのチャート画面が開く")
     }
 
-    func testSwitchToTravelTab() {
-        let travelTab = app.tabBars.buttons.element(boundBy: 1)
-        XCTAssertTrue(travelTab.waitForExistence(timeout: 3))
-        travelTab.tap()
-
-        // Verify we're on the travel screen (number pad should no longer be primary)
-        sleep(1)
-        // Just verify tab switch succeeded without crash
-        XCTAssertTrue(travelTab.isSelected, "Travel tab should be selected")
+    func testAppHasNoTabBar() {
+        XCTAssertTrue(app.buttons["numpad.1"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.tabBars.count, 0, "換算だけのアプリなのでタブバーは出さない")
     }
 
     func testOpenSettings() {
@@ -157,24 +151,6 @@ final class NavigationUITests: KanvertaUITestBase {
 
         // Verify some content appeared (history sheet)
         XCTAssertTrue(app.staticTexts.count > 0, "History sheet should show content")
-    }
-
-    func testTravelToolsNavigation() {
-        // Switch to travel tab
-        let travelTab = app.tabBars.buttons.element(boundBy: 1)
-        XCTAssertTrue(travelTab.waitForExistence(timeout: 3))
-        travelTab.tap()
-
-        sleep(1)
-
-        // Try to tap the Tip Calculator
-        let tipCard = app.buttons["travelTip"]
-        if tipCard.waitForExistence(timeout: 3) {
-            tipCard.tap()
-            sleep(1)
-            // Should navigate to tip calculator
-            XCTAssertTrue(app.staticTexts.count > 0, "Tip calculator should show content")
-        }
     }
 }
 

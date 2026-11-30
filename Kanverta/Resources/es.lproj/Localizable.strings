@@ -1,18 +1,11 @@
-/* Pestañas */
-"tab.convert" = "Convertir";
-"tab.travel" = "Viaje";
 
 /* Navegación */
 "nav.convert" = "Convertir";
 "nav.history" = "Historial";
 "nav.favorites" = "Favoritos";
 "nav.settings" = "Ajustes";
-"nav.travelTools" = "Herramientas de viaje";
 "nav.addFavorite" = "Añadir favorito";
 "nav.selectCurrency" = "Seleccionar moneda";
-"nav.tipCalculator" = "Calculadora de propinas";
-"nav.billSplit" = "Dividir cuenta";
-"nav.taxCalculator" = "Calculadora de impuestos";
 
 /* Incorporación */
 "onboarding.welcome.title" = "Bienvenido a Kanverta";
@@ -97,52 +90,6 @@
 "camera.denied" = "Acceso a la cámara denegado";
 "camera.deniedDescription" = "Activa el acceso a la cámara en Ajustes para escanear precios y números.";
 "camera.openSettings" = "Abrir Ajustes";
-
-/* Viaje */
-"travel.toolkit" = "Kit de viaje";
-"travel.toolkitSubtitle" = "Herramientas esenciales para tu viaje";
-"travel.tipCalculator" = "Calculadora de propinas";
-"travel.tipSubtitle" = "Propinas por país";
-"travel.taxCalculator" = "Calculadora de impuestos";
-"travel.taxSubtitle" = "IVA e impuestos";
-"travel.billSplit" = "Dividir cuenta";
-"travel.billSubtitle" = "Fácil y justo";
-
-/* Calculadora de propinas */
-"tip.billAmount" = "Importe de la cuenta";
-"tip.country" = "País";
-"tip.tipPercentage" = "Porcentaje de propina";
-"tip.custom" = "Personalizado";
-"tip.summary" = "Resumen";
-"tip.tipAmount" = "Propina";
-"tip.total" = "Total";
-"tip.min" = "Mín";
-"tip.common" = "Común";
-"tip.max" = "Máx";
-
-/* Dividir cuenta */
-"bill.totalBill" = "Total de la cuenta";
-"bill.numberOfPeople" = "Número de personas";
-"bill.addTip" = "Añadir propina";
-"bill.includeTip" = "Incluir propina";
-"bill.splitSummary" = "Resumen de la división";
-"bill.subtotal" = "Subtotal";
-"bill.totalWithTip" = "Total con propina";
-"bill.perPerson" = "Por persona";
-"bill.tipEach %@" = "incl. %@ de propina c/u";
-"bill.tip %lld%%" = "Propina (%lld%%)";
-
-/* Calculadora de impuestos */
-"tax.totalInclusive" = "Total (impuestos incluidos)";
-"tax.amountBeforeTax" = "Importe (antes de impuestos)";
-"tax.countryRegion" = "País / Región";
-"tax.calculationMode" = "Modo de cálculo";
-"tax.addTax" = "Añadir impuesto";
-"tax.extractTax" = "Extraer impuesto";
-"tax.summary" = "Resumen";
-"tax.baseAmount" = "Importe base";
-"tax.taxRate %@%%" = "Impuesto (%@%%)";
-"tax.total" = "Total";
 
 /* Preajustes */
 "preset.10k" = "10K";
@@ -250,12 +197,6 @@
 "location.deniedDescription" = "Activa el acceso a la ubicación en Ajustes para detectar automáticamente la moneda local.";
 "accessibility.gpsDetected" = "GPS detectó la moneda local";
 
-/* Slider */
-"slider.tipPercent" = "Propina %";
-"slider.rate" = "Tasa";
-"slider.min" = "0%";
-"slider.max" = "50%";
-
 /* Settings Formats */
 "settings.format.us" = "1,234.56 (EE.UU.)";
 "settings.format.eu" = "1.234,56 (UE)";
@@ -276,8 +217,6 @@
 "help.favorites.body" = "Guarda tus pares de divisas más usados para acceso rápido. Pulsa el icono de estrella para añadir o quitar el par que estás viendo; mantenlo pulsado para abrir tu lista de favoritos, disponible también en la pestaña Favoritos del historial.\n\nPuedes añadir hasta 50 favoritos. Pulsa un favorito para cargar ese par de divisas al instante. Los pares más usados se ordenan automáticamente arriba.";
 "help.history.title" = "Historial y exportación";
 "help.history.body" = "Todas las conversiones se guardan automáticamente (hasta 1.000 entradas). Pulsa el icono de historial para navegar por conversiones pasadas, filtradas por fecha o código de divisa.\n\nPuedes exportar tu historial en formato CSV o JSON mediante el botón de compartir, ideal para controlar gastos en viajes.";
-"help.travel.title" = "Herramientas de viaje";
-"help.travel.body" = "La pestaña Viaje ofrece tres herramientas esenciales:\n\n- Calculadora de propinas — Selecciona un país para ver las costumbres locales de propina (más de 25 países). Ajusta el porcentaje o usa las cantidades sugeridas.\n\n- Calculadora de impuestos — Añade o extrae IVA/impuestos. Selecciona tu país para aplicar la tasa local.\n\n- Dividir cuenta — Introduce el total, número de personas y propina opcional para calcular la parte de cada uno.";
 "help.widgets.title" = "Widgets";
 "help.widgets.body" = "Añade widgets a tu pantalla de inicio o pantalla de bloqueo para ver tasas de un vistazo. 4 tipos disponibles: Conversión rápida, Seguimiento de tasa, Favoritos y Pantalla de bloqueo.\n\nPara añadir un widget, mantén pulsada la pantalla de inicio y pulsa el botón +.";
 "help.gps.title" = "Detección GPS de divisa";
@@ -302,106 +241,6 @@
 /* Ajustes */
 "settings.privacySettings" = "Configuración de privacidad";
 "store.restoreHint" = "Restaura compras anteriores realizadas con el mismo Apple ID";
-
-/* Viaje - calculadora de comisiones */
-"travel.feeCalculator" = "Calculadora de comisiones";
-"travel.feeSubtitle" = "Tarifas y comisiones";
-"travel.currentConversion" = "Conversión actual";
-"travel.fee.amount" = "Monto";
-"travel.fee.rate" = "Tasa de comisión (%)";
-"travel.fee.country" = "País";
-"travel.fee.summary" = "Resumen";
-"travel.fee.result" = "Después de comisiones";
-"travel.fee.deducted" = "Monto de comisión";
-
-/* Viaje - división de cuenta */
-"bill.country" = "País";
-
-/* Notas de cultura de propinas */
-"tip.notes.US" = "Esperada en restaurantes, bares y servicios";
-"tip.notes.CA" = "Esperada en restaurantes, similar a EE.UU.";
-"tip.notes.GB" = "A menudo incluida como cargo por servicio; opcional en otros casos";
-"tip.notes.FR" = "Servicio incluido; pequeño extra por gran servicio";
-"tip.notes.DE" = "Redondear o agregar 5-10% por buen servicio";
-"tip.notes.IT" = "Coperto común; pequeña propina por buen servicio";
-"tip.notes.ES" = "No esperada pero apreciada; redondear en cafés";
-"tip.notes.JP" = "No es costumbre y puede considerarse grosero";
-"tip.notes.KR" = "No se espera propina; puede haber cargo por servicio";
-"tip.notes.CN" = "No es costumbre; puede ser rechazada fuera de zonas turísticas";
-"tip.notes.AU" = "No esperada pero apreciada por buen servicio";
-"tip.notes.NZ" = "No esperada; cultura de propinas mínima";
-"tip.notes.BR" = "10% de cargo por servicio generalmente incluido";
-"tip.notes.MX" = "Esperada en restaurantes; 10-15% es estándar";
-"tip.notes.TH" = "No esperada pero apreciada en restaurantes de lujo";
-"tip.notes.IN" = "Cada vez más común; verificar si incluye cargo por servicio";
-"tip.notes.EG" = "Cultura de baksheesh; propinas esperadas en la mayoría de servicios";
-"tip.notes.ZA" = "Esperada en restaurantes; 10% es estándar";
-"tip.notes.AE" = "Cargo por servicio a menudo incluido; propina extra apreciada";
-"tip.notes.TR" = "Cada vez más común; redondear o 5-10%";
-"tip.notes.SE" = "Servicio incluido; redondear por buen servicio";
-"tip.notes.NO" = "Servicio incluido en precios; propina es opcional";
-"tip.notes.DK" = "Servicio incluido; propina no esperada";
-"tip.notes.NL" = "Servicio incluido; redondear o pequeño extra";
-"tip.notes.BE" = "Servicio incluido; pequeña propina por servicio excepcional";
-"tip.notes.CH" = "Servicio incluido; redondear al franco más cercano";
-"tip.notes.AT" = "Redondear o agregar 5-10% por servicio de mesa";
-"tip.notes.GR" = "Pequeña propina o redondear en tabernas";
-"tip.notes.PT" = "Redondear o dejar 5-10% en restaurantes";
-"tip.notes.CZ" = "Redondear o agregar 10% en restaurantes";
-"tip.notes.PL" = "10% es estándar en restaurantes";
-"tip.notes.HU" = "10% esperado; verificar si está incluido";
-"tip.notes.RU" = "Cada vez más común en ciudades; 10% en restaurantes";
-"tip.notes.SG" = "10% de cargo por servicio; no se necesita propina extra";
-"tip.notes.HK" = "10% de servicio generalmente incluido; pequeña propina extra apreciada";
-"tip.notes.TW" = "10% de servicio en restaurantes; no se necesita propina extra";
-"tip.notes.PH" = "10% de cargo por servicio común; propina extra apreciada";
-"tip.notes.ID" = "Cargo por servicio a menudo incluido; pequeño extra apreciado";
-"tip.notes.VN" = "No esperada pero apreciada en restaurantes turísticos";
-"tip.notes.MY" = "10% de cargo por servicio a menudo incluido; no se necesita extra";
-
-/* Notas de tasas impositivas */
-"tax.notes.US" = "Sin impuesto federal; tasas estatales varían 0-10.25%";
-"tax.notes.CA" = "GST federal 5%; tasas provinciales suman 0-10%";
-"tax.notes.GB" = "Tasa estándar de IVA; 5% reducida para algunos artículos";
-"tax.notes.FR" = "Tasa estándar de TVA; 5.5% reducida para alimentos";
-"tax.notes.DE" = "Tasa estándar de MwSt; 7% reducida para alimentos";
-"tax.notes.IT" = "Tasa estándar de IVA; 4-10% tasas reducidas";
-"tax.notes.ES" = "Tasa estándar de IVA; 10% reducida, 4% superreducida";
-"tax.notes.JP" = "Impuesto al consumo; 8% reducida para alimentos";
-"tax.notes.KR" = "Tasa estándar de IVA";
-"tax.notes.CN" = "Tasa estándar de IVA; 9% y 6% tasas reducidas";
-"tax.notes.AU" = "Impuesto sobre bienes y servicios (GST)";
-"tax.notes.NZ" = "Impuesto sobre bienes y servicios (GST)";
-"tax.notes.IN" = "Tasa estándar de GST; existen tramos de 5%, 12%, 28%";
-"tax.notes.BR" = "ICMS varía 7-18% por estado; sistema tributario complejo";
-"tax.notes.MX" = "Tasa estándar de IVA a nivel nacional";
-"tax.notes.TH" = "Tasa estándar de IVA";
-"tax.notes.SG" = "Impuesto sobre bienes y servicios (GST)";
-"tax.notes.HK" = "Sin impuesto de ventas ni IVA";
-"tax.notes.TW" = "Tasa de impuesto empresarial (IVA)";
-"tax.notes.AE" = "IVA introducido en 2018";
-"tax.notes.CH" = "Tasa estándar de MWST; 2.6% tasa reducida";
-"tax.notes.SE" = "Tasa estándar de moms; 12% y 6% reducidas";
-"tax.notes.NO" = "Tasa estándar de MVA; 15% y 12% reducidas";
-"tax.notes.DK" = "Tasa estándar de moms; sin tasas reducidas";
-"tax.notes.NL" = "Tasa estándar de BTW; 9% tasa reducida";
-"tax.notes.BE" = "Tasa estándar de BTW/TVA; 6% y 12% reducidas";
-"tax.notes.AT" = "Tasa estándar de USt; 10% y 13% reducidas";
-"tax.notes.PL" = "Tasa estándar de IVA; 8% y 5% reducidas";
-"tax.notes.CZ" = "Tasa estándar de DPH; 12% tasa reducida";
-"tax.notes.HU" = "Tasa de IVA más alta del mundo; 5% y 18% reducidas";
-"tax.notes.RU" = "Tasa estándar de NDS; 10% reducida para alimentos";
-"tax.notes.ZA" = "Tasa estándar de IVA";
-"tax.notes.EG" = "Tasa estándar de IVA";
-"tax.notes.TR" = "Tasa estándar de KDV; 1% y 10% reducidas";
-"tax.notes.PH" = "Tasa estándar de IVA";
-"tax.notes.ID" = "Tasa estándar de PPN";
-"tax.notes.VN" = "Tasa estándar de IVA; 5% tasa reducida";
-"tax.notes.MY" = "Tasa de impuesto de ventas y servicios (SST)";
-
-/* Descripciones de modo de impuesto */
-"tax.mode.add.description" = "Agregar impuesto al precio sin impuesto";
-"tax.mode.extract.description" = "Extraer impuesto del precio con impuesto incluido";
 
 /* Pantalla de inicio */
 "splash.tapToSkip" = "Toca para omitir";

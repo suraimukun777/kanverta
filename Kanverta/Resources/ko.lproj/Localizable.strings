@@ -1,18 +1,11 @@
-/* 탭 */
-"tab.convert" = "환산";
-"tab.travel" = "여행";
 
 /* 내비게이션 */
 "nav.convert" = "환산";
 "nav.history" = "기록";
 "nav.favorites" = "즐겨찾기";
 "nav.settings" = "설정";
-"nav.travelTools" = "여행 도구";
 "nav.addFavorite" = "즐겨찾기 추가";
 "nav.selectCurrency" = "통화 선택";
-"nav.tipCalculator" = "팁 계산기";
-"nav.billSplit" = "더치페이";
-"nav.taxCalculator" = "세금 계산기";
 
 /* 온보딩 */
 "onboarding.welcome.title" = "Kanverta에 오신 것을 환영합니다";
@@ -97,52 +90,6 @@
 "camera.denied" = "카메라 접근이 거부되었습니다";
 "camera.deniedDescription" = "설정에서 카메라 접근을 활성화하세요.";
 "camera.openSettings" = "설정 열기";
-
-/* 여행 */
-"travel.toolkit" = "여행 도구 모음";
-"travel.toolkitSubtitle" = "여행에 필수적인 도구";
-"travel.tipCalculator" = "팁 계산기";
-"travel.tipSubtitle" = "나라별 팁 가이드";
-"travel.taxCalculator" = "세금 계산기";
-"travel.taxSubtitle" = "부가세 & 소비세";
-"travel.billSplit" = "더치페이";
-"travel.billSubtitle" = "쉽고 공평하게";
-
-/* 팁 계산기 */
-"tip.billAmount" = "청구 금액";
-"tip.country" = "국가";
-"tip.tipPercentage" = "팁 비율";
-"tip.custom" = "사용자 지정";
-"tip.summary" = "요약";
-"tip.tipAmount" = "팁 금액";
-"tip.total" = "합계";
-"tip.min" = "최소";
-"tip.common" = "일반";
-"tip.max" = "최대";
-
-/* 더치페이 */
-"bill.totalBill" = "총 금액";
-"bill.numberOfPeople" = "인원 수";
-"bill.addTip" = "팁 추가";
-"bill.includeTip" = "팁 포함";
-"bill.splitSummary" = "분할 결과";
-"bill.subtotal" = "소계";
-"bill.totalWithTip" = "팁 포함 합계";
-"bill.perPerson" = "1인당";
-"bill.tipEach %@" = "팁 %@ /인";
-"bill.tip %lld%%" = "팁 (%lld%%)";
-
-/* 세금 계산기 */
-"tax.totalInclusive" = "합계 (세금 포함)";
-"tax.amountBeforeTax" = "금액 (세전)";
-"tax.countryRegion" = "국가 / 지역";
-"tax.calculationMode" = "계산 방식";
-"tax.addTax" = "세금 추가";
-"tax.extractTax" = "세금 추출";
-"tax.summary" = "요약";
-"tax.baseAmount" = "세전 금액";
-"tax.taxRate %@%%" = "세율 (%@%%)";
-"tax.total" = "합계";
 
 /* 프리셋 */
 "preset.10k" = "1만";
@@ -250,12 +197,6 @@
 "location.deniedDescription" = "설정에서 위치 접근을 활성화하여 현지 통화를 자동 감지하세요.";
 "accessibility.gpsDetected" = "GPS로 현지 통화 감지됨";
 
-/* Slider */
-"slider.tipPercent" = "팁 %";
-"slider.rate" = "세율";
-"slider.min" = "0%";
-"slider.max" = "50%";
-
 /* Settings Formats */
 "settings.format.us" = "1,234.56 (미국)";
 "settings.format.eu" = "1.234,56 (유럽)";
@@ -276,8 +217,6 @@
 "help.favorites.body" = "자주 사용하는 통화 쌍을 저장하여 빠르게 접근할 수 있습니다. 별 아이콘을 탭하면 현재 통화 쌍이 추가 또는 삭제되고, 길게 누르면 즐겨찾기 목록이 열립니다(기록 화면의 '즐겨찾기' 탭에서도 열 수 있습니다).\n\n최대 50개까지 등록 가능합니다. 즐겨찾기를 탭하면 해당 통화 쌍이 즉시 로드됩니다. 자주 사용하는 쌍은 자동으로 상위에 표시됩니다.";
 "help.history.title" = "기록 및 내보내기";
 "help.history.body" = "모든 변환은 자동 저장됩니다(최대 1,000건). 기록 아이콘을 탭하여 날짜 또는 통화 코드로 필터링하여 확인할 수 있습니다.\n\n공유 버튼으로 CSV 또는 JSON 형식으로 내보낼 수 있습니다. 여행 중 경비 관리에 유용합니다.";
-"help.travel.title" = "여행 도구";
-"help.travel.body" = "여행 탭에는 세 가지 유용한 도구가 있습니다:\n\n・팁 계산기 — 국가를 선택하면 현지 팁 문화를 확인할 수 있습니다(25개국 이상 지원). 퍼센트 조정 및 추천 금액 확인이 가능합니다.\n\n・세금 계산기 — 부가세/소비세를 추가하거나 추출합니다. 국가를 선택하면 현지 세율이 적용됩니다.\n\n・더치페이 — 총 금액, 인원수, 선택적 팁을 입력하여 1인당 금액을 계산합니다.";
 "help.widgets.title" = "위젯";
 "help.widgets.body" = "홈 화면이나 잠금 화면에 위젯을 추가하여 환율을 한눈에 확인하세요. 빠른 변환, 환율 추적, 즐겨찾기, 잠금 화면 등 4종류의 위젯이 있습니다.\n\n위젯 추가: 홈 화면을 길게 누른 후 + 버튼을 탭합니다.";
 "help.gps.title" = "GPS 통화 자동 감지";
@@ -302,106 +241,6 @@
 /* 설정 */
 "settings.privacySettings" = "개인 정보 설정";
 "store.restoreHint" = "동일한 Apple ID로 이전에 구매한 항목 복원";
-
-/* 여행 - 수수료 계산기 */
-"travel.feeCalculator" = "수수료 계산기";
-"travel.feeSubtitle" = "수수료 및 커미션";
-"travel.currentConversion" = "현재 환산";
-"travel.fee.amount" = "금액";
-"travel.fee.rate" = "수수료율 (%)";
-"travel.fee.country" = "국가";
-"travel.fee.summary" = "계산 결과";
-"travel.fee.result" = "수수료 차감 후";
-"travel.fee.deducted" = "수수료 금액";
-
-/* 여행 - 더치페이 */
-"bill.country" = "국가";
-
-/* 팁 문화 설명 */
-"tip.notes.US" = "레스토랑, 바, 서비스업에서 필수";
-"tip.notes.CA" = "레스토랑에서 필수, 미국과 유사한 관습";
-"tip.notes.GB" = "서비스 요금이 포함된 경우가 많음; 그 외에는 선택";
-"tip.notes.FR" = "서비스 요금 포함; 훌륭한 서비스에 소액 추가";
-"tip.notes.DE" = "올림 처리하거나 5-10% 추가";
-"tip.notes.IT" = "좌석료(코페르토)가 일반적; 좋은 서비스에 소액 팁";
-"tip.notes.ES" = "필수는 아니지만 환영; 카페에서는 올림";
-"tip.notes.JP" = "팁 관습이 없으며 실례가 될 수 있음";
-"tip.notes.KR" = "팁 불필요; 서비스 요금이 추가될 수 있음";
-"tip.notes.CN" = "관습 없음; 관광지 외에서는 거부될 수 있음";
-"tip.notes.AU" = "필수는 아니지만 좋은 서비스에 환영";
-"tip.notes.NZ" = "필수 아님; 팁 문화가 거의 없음";
-"tip.notes.BR" = "보통 10% 서비스 요금이 청구서에 포함";
-"tip.notes.MX" = "레스토랑에서 필수; 10-15%가 표준";
-"tip.notes.TH" = "필수는 아니지만 고급 레스토랑에서 환영";
-"tip.notes.IN" = "점차 보편화 중; 서비스 요금 포함 여부 확인";
-"tip.notes.EG" = "박시시 문화; 대부분의 서비스에서 팁 기대";
-"tip.notes.ZA" = "레스토랑에서 필수; 10%가 표준";
-"tip.notes.AE" = "서비스 요금이 포함된 경우가 많음; 추가 팁 환영";
-"tip.notes.TR" = "점차 보편화 중; 올림 또는 5-10%";
-"tip.notes.SE" = "서비스 요금 포함; 좋은 서비스에 올림";
-"tip.notes.NO" = "가격에 서비스 요금 포함; 팁은 선택";
-"tip.notes.DK" = "서비스 요금 포함; 팁 불필요";
-"tip.notes.NL" = "서비스 요금 포함; 올림 또는 소액 추가";
-"tip.notes.BE" = "서비스 요금 포함; 특별한 서비스에 소액 팁";
-"tip.notes.CH" = "서비스 요금 포함; 가장 가까운 프랑으로 올림";
-"tip.notes.AT" = "올림 또는 테이블 서비스에 5-10% 추가";
-"tip.notes.GR" = "타베르나에서 소액 팁 또는 올림";
-"tip.notes.PT" = "레스토랑에서 올림 또는 5-10%";
-"tip.notes.CZ" = "레스토랑에서 올림 또는 10% 추가";
-"tip.notes.PL" = "레스토랑에서 10%가 표준";
-"tip.notes.HU" = "10% 기대; 청구서에 포함 여부 확인";
-"tip.notes.RU" = "도시에서 점차 보편화; 레스토랑에서 10%";
-"tip.notes.SG" = "보통 10% 서비스 요금 추가; 추가 팁 불필요";
-"tip.notes.HK" = "보통 10% 서비스 요금 포함; 특별한 서비스에 소액 추가 팁";
-"tip.notes.TW" = "레스토랑에서 10% 서비스 요금; 추가 팁 불필요";
-"tip.notes.PH" = "10% 서비스 요금 일반적; 추가 팁 환영";
-"tip.notes.ID" = "서비스 요금 포함이 많음; 소액 추가 환영";
-"tip.notes.VN" = "필수는 아니지만 관광 레스토랑에서 환영";
-"tip.notes.MY" = "10% 서비스 요금 포함이 많음; 추가 불필요";
-
-/* 세율 설명 */
-"tax.notes.US" = "연방 판매세 없음; 주별 세율 0-10.25%";
-"tax.notes.CA" = "연방 GST 5%; 주별 0-10% 추가";
-"tax.notes.GB" = "표준 부가세율; 일부 품목 5% 경감세율";
-"tax.notes.FR" = "표준 TVA 세율; 식품 5.5% 경감세율";
-"tax.notes.DE" = "표준 MwSt 세율; 식품 7% 경감세율";
-"tax.notes.IT" = "표준 IVA 세율; 4-10% 경감세율";
-"tax.notes.ES" = "표준 IVA 세율; 10% 경감, 4% 초경감";
-"tax.notes.JP" = "소비세; 식품 8% 경감세율";
-"tax.notes.KR" = "표준 부가가치세율";
-"tax.notes.CN" = "표준 증치세율; 9%와 6% 경감세율";
-"tax.notes.AU" = "상품서비스세(GST)";
-"tax.notes.NZ" = "상품서비스세(GST)";
-"tax.notes.IN" = "표준 GST 세율; 5%, 12%, 28% 구간 존재";
-"tax.notes.BR" = "ICMS 주별 7-18%; 복잡한 세제";
-"tax.notes.MX" = "전국 통일 IVA 표준세율";
-"tax.notes.TH" = "표준 부가세율";
-"tax.notes.SG" = "상품서비스세(GST)";
-"tax.notes.HK" = "판매세 또는 부가세 없음";
-"tax.notes.TW" = "영업세(부가세) 세율";
-"tax.notes.AE" = "2018년 도입된 부가세";
-"tax.notes.CH" = "표준 MWST 세율; 2.6% 경감세율";
-"tax.notes.SE" = "표준 moms 세율; 12%와 6% 경감";
-"tax.notes.NO" = "표준 MVA 세율; 15%와 12% 경감";
-"tax.notes.DK" = "표준 moms 세율; 경감세율 없음";
-"tax.notes.NL" = "표준 BTW 세율; 9% 경감세율";
-"tax.notes.BE" = "표준 BTW/TVA 세율; 6%와 12% 경감";
-"tax.notes.AT" = "표준 USt 세율; 10%와 13% 경감";
-"tax.notes.PL" = "표준 부가세율; 8%와 5% 경감";
-"tax.notes.CZ" = "표준 DPH 세율; 12% 경감세율";
-"tax.notes.HU" = "세계 최고 부가세율; 5%와 18% 경감";
-"tax.notes.RU" = "표준 NDS 세율; 식품 10% 경감";
-"tax.notes.ZA" = "표준 부가세율";
-"tax.notes.EG" = "표준 부가세율";
-"tax.notes.TR" = "표준 KDV 세율; 1%와 10% 경감";
-"tax.notes.PH" = "표준 부가세율";
-"tax.notes.ID" = "표준 PPN 세율";
-"tax.notes.VN" = "표준 부가세율; 5% 경감세율";
-"tax.notes.MY" = "판매서비스세(SST) 세율";
-
-/* 세금 계산 모드 설명 */
-"tax.mode.add.description" = "세전 가격에 세금 추가";
-"tax.mode.extract.description" = "세금 포함 가격에서 세액 추출";
 
 /* 스플래시 */
 "splash.tapToSkip" = "탭하여 건너뛰기";

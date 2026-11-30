@@ -3,23 +3,12 @@ import SwiftData
 import OSLog
 import WidgetKit
 
-/// Convert → Travel 間で通貨ペア・金額を共有するための軽量モデル
-@Observable
-final class SharedConversionState {
-    var fromCurrency: String = "USD"
-    var toCurrency: String = "JPY"
-    var amount: String = ""
-    var convertedAmount: Double?
-}
-
 struct ContentView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     /// 既定のお気に入りを入れたかどうか。お気に入りが空かどうかで代用すると、
     /// 全部消したユーザーが起動のたびに既定を蘇らせられる。
     @AppStorage("hasSeededDefaultFavorites") private var hasSeededDefaultFavorites = false
-    @State private var selectedTab: AppTab = .convert
     @State private var showSplash = true
-    @State private var sharedConversion = SharedConversionState()
     @Environment(\.modelContext) private var modelContext
     @Query private var preferences: [UserPreferences]
 
@@ -53,22 +42,7 @@ struct ContentView: View {
     @ViewBuilder
     private var mainContent: some View {
         VStack(spacing: 0) {
-            TabView(selection: $selectedTab) {
-                ConvertScreen(sharedConversion: sharedConversion)
-                    .tabItem {
-                        Label(String(localized: "tab.convert"), systemImage: "coloncurrencysign.arrow.trianglehead.counterclockwise.rotate.90")
-                    }
-                    .tag(AppTab.convert)
-                    .accessibilityIdentifier("tab.convert")
-
-                TravelScreen(sharedConversion: sharedConversion)
-                    .tabItem {
-                        Label(String(localized: "tab.travel"), systemImage: "airplane.departure")
-                    }
-                    .tag(AppTab.travel)
-                    .accessibilityIdentifier("tab.travel")
-            }
-            .tint(Color.kanvertaAccent)
+            ConvertScreen()
 
             if !AdManager.shared.isAdFree {
                 BannerAdView()
@@ -78,7 +52,6 @@ struct ContentView: View {
         }
         .onAppear {
             seedDefaultDataIfNeeded()
-            configureTabBarAppearance()
         }
     }
 
@@ -101,14 +74,4 @@ struct ContentView: View {
         }
         store.syncToWidget()
     }
-
-    private func configureTabBarAppearance() {
-        let appearance = UITabBarAppearance()
-        appearance.configureWithDefaultBackground()
-        UITabBar.appearance().scrollEdgeAppearance = appearance
-    }
-}
-
-enum AppTab: String, Hashable {
-    case convert, travel
 }

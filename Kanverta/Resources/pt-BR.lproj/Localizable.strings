@@ -1,18 +1,11 @@
-/* Abas */
-"tab.convert" = "Converter";
-"tab.travel" = "Viagem";
 
 /* Navegação */
 "nav.convert" = "Converter";
 "nav.history" = "Histórico";
 "nav.favorites" = "Favoritos";
 "nav.settings" = "Ajustes";
-"nav.travelTools" = "Ferramentas de viagem";
 "nav.addFavorite" = "Adicionar favorito";
 "nav.selectCurrency" = "Selecionar moeda";
-"nav.tipCalculator" = "Calculadora de gorjeta";
-"nav.billSplit" = "Dividir conta";
-"nav.taxCalculator" = "Calculadora de impostos";
 
 /* Introdução */
 "onboarding.welcome.title" = "Bem-vindo ao Kanverta";
@@ -97,52 +90,6 @@
 "camera.denied" = "Acesso à câmera negado";
 "camera.deniedDescription" = "Ative o acesso à câmera nos Ajustes para escanear preços e números.";
 "camera.openSettings" = "Abrir Ajustes";
-
-/* Viagem */
-"travel.toolkit" = "Kit de viagem";
-"travel.toolkitSubtitle" = "Ferramentas essenciais para sua viagem";
-"travel.tipCalculator" = "Calculadora de gorjeta";
-"travel.tipSubtitle" = "Gorjetas por país";
-"travel.taxCalculator" = "Calculadora de impostos";
-"travel.taxSubtitle" = "IVA e impostos";
-"travel.billSplit" = "Dividir conta";
-"travel.billSubtitle" = "Fácil e justo";
-
-/* Calculadora de gorjeta */
-"tip.billAmount" = "Valor da conta";
-"tip.country" = "País";
-"tip.tipPercentage" = "Porcentagem de gorjeta";
-"tip.custom" = "Personalizado";
-"tip.summary" = "Resumo";
-"tip.tipAmount" = "Gorjeta";
-"tip.total" = "Total";
-"tip.min" = "Mín";
-"tip.common" = "Comum";
-"tip.max" = "Máx";
-
-/* Dividir conta */
-"bill.totalBill" = "Total da conta";
-"bill.numberOfPeople" = "Número de pessoas";
-"bill.addTip" = "Adicionar gorjeta";
-"bill.includeTip" = "Incluir gorjeta";
-"bill.splitSummary" = "Resumo da divisão";
-"bill.subtotal" = "Subtotal";
-"bill.totalWithTip" = "Total com gorjeta";
-"bill.perPerson" = "Por pessoa";
-"bill.tipEach %@" = "incl. gorjeta de %@ cada";
-"bill.tip %lld%%" = "Gorjeta (%lld%%)";
-
-/* Calculadora de impostos */
-"tax.totalInclusive" = "Total (com impostos)";
-"tax.amountBeforeTax" = "Valor (antes dos impostos)";
-"tax.countryRegion" = "País / Região";
-"tax.calculationMode" = "Modo de cálculo";
-"tax.addTax" = "Adicionar imposto";
-"tax.extractTax" = "Extrair imposto";
-"tax.summary" = "Resumo";
-"tax.baseAmount" = "Valor base";
-"tax.taxRate %@%%" = "Imposto (%@%%)";
-"tax.total" = "Total";
 
 /* Predefinições */
 "preset.10k" = "10K";
@@ -250,12 +197,6 @@
 "location.deniedDescription" = "Ative o acesso à localização nos Ajustes para detectar automaticamente a moeda local.";
 "accessibility.gpsDetected" = "GPS detectou a moeda local";
 
-/* Slider */
-"slider.tipPercent" = "Gorjeta %";
-"slider.rate" = "Taxa";
-"slider.min" = "0%";
-"slider.max" = "50%";
-
 /* Settings Formats */
 "settings.format.us" = "1,234.56 (EUA)";
 "settings.format.eu" = "1.234,56 (UE)";
@@ -276,8 +217,6 @@
 "help.favorites.body" = "Salve seus pares de moedas mais usados para acesso rápido. Toque no ícone de estrela para adicionar ou remover o par exibido; mantenha pressionado para abrir sua lista de favoritos, também disponível na aba Favoritos do histórico.\n\nVocê pode adicionar até 50 favoritos. Toque em um favorito para carregar o par de moedas instantaneamente. Pares mais usados são ordenados automaticamente no topo.";
 "help.history.title" = "Histórico e exportação";
 "help.history.body" = "Todas as conversões são salvas automaticamente (até 1.000 entradas). Toque no ícone de histórico para navegar por conversões anteriores, filtradas por data ou código de moeda.\n\nExporte seu histórico em formato CSV ou JSON pelo botão de compartilhar — ideal para controle de gastos em viagens.";
-"help.travel.title" = "Ferramentas de viagem";
-"help.travel.body" = "A aba Viagem oferece três ferramentas essenciais:\n\n- Calculadora de gorjeta — Selecione um país para ver os costumes locais de gorjeta (mais de 25 países). Ajuste a porcentagem ou use valores sugeridos.\n\n- Calculadora de impostos — Adicione ou extraia IVA/impostos. Selecione seu país para aplicar a taxa local.\n\n- Dividir conta — Insira o total, número de pessoas e gorjeta opcional para calcular a parte de cada um.";
 "help.widgets.title" = "Widgets";
 "help.widgets.body" = "Adicione widgets à tela inicial ou de bloqueio para ver taxas rapidamente. 4 tipos disponíveis: Conversão rápida, Rastreamento de taxa, Favoritos e Tela de bloqueio.\n\nPara adicionar, mantenha a tela inicial pressionada e toque em +.";
 "help.gps.title" = "Detecção GPS de moeda";
@@ -302,106 +241,6 @@
 /* Ajustes */
 "settings.privacySettings" = "Configurações de privacidade";
 "store.restoreHint" = "Restaure compras anteriores feitas com o mesmo Apple ID";
-
-/* Viagem - calculadora de taxas */
-"travel.feeCalculator" = "Calculadora de taxas";
-"travel.feeSubtitle" = "Taxas e comissões";
-"travel.currentConversion" = "Conversão atual";
-"travel.fee.amount" = "Valor";
-"travel.fee.rate" = "Taxa de comissão (%)";
-"travel.fee.country" = "País";
-"travel.fee.summary" = "Resumo";
-"travel.fee.result" = "Após taxas";
-"travel.fee.deducted" = "Valor da taxa";
-
-/* Viagem - divisão de conta */
-"bill.country" = "País";
-
-/* Notas de cultura de gorjetas */
-"tip.notes.US" = "Esperada em restaurantes, bares e serviços";
-"tip.notes.CA" = "Esperada em restaurantes, similar aos EUA";
-"tip.notes.GB" = "Frequentemente incluída como taxa de serviço; opcional caso contrário";
-"tip.notes.FR" = "Serviço incluído; pequeno extra por ótimo serviço";
-"tip.notes.DE" = "Arredondar ou adicionar 5-10% por bom serviço";
-"tip.notes.IT" = "Coperto comum; pequena gorjeta por bom serviço";
-"tip.notes.ES" = "Não esperada mas apreciada; arredondar em cafés";
-"tip.notes.JP" = "Não é costume e pode ser considerado rude";
-"tip.notes.KR" = "Gorjeta não esperada; taxa de serviço pode ser adicionada";
-"tip.notes.CN" = "Não é costume; pode ser recusada fora de áreas turísticas";
-"tip.notes.AU" = "Não esperada mas apreciada por bom serviço";
-"tip.notes.NZ" = "Não esperada; cultura de gorjetas é mínima";
-"tip.notes.BR" = "10% de taxa de serviço geralmente incluída na conta";
-"tip.notes.MX" = "Esperada em restaurantes; 10-15% é padrão";
-"tip.notes.TH" = "Não esperada mas apreciada em restaurantes sofisticados";
-"tip.notes.IN" = "Cada vez mais comum; verificar se taxa de serviço está incluída";
-"tip.notes.EG" = "Cultura de baksheesh; gorjetas esperadas na maioria dos serviços";
-"tip.notes.ZA" = "Esperada em restaurantes; 10% é padrão";
-"tip.notes.AE" = "Taxa de serviço frequentemente incluída; gorjeta extra apreciada";
-"tip.notes.TR" = "Cada vez mais comum; arredondar ou 5-10%";
-"tip.notes.SE" = "Serviço incluído; arredondar por bom serviço";
-"tip.notes.NO" = "Serviço incluído nos preços; gorjeta é opcional";
-"tip.notes.DK" = "Serviço incluído; gorjeta não esperada";
-"tip.notes.NL" = "Serviço incluído; arredondar ou pequeno extra";
-"tip.notes.BE" = "Serviço incluído; pequena gorjeta por serviço excepcional";
-"tip.notes.CH" = "Serviço incluído; arredondar para o franco mais próximo";
-"tip.notes.AT" = "Arredondar ou adicionar 5-10% por serviço de mesa";
-"tip.notes.GR" = "Pequena gorjeta ou arredondar em tabernas";
-"tip.notes.PT" = "Arredondar ou deixar 5-10% em restaurantes";
-"tip.notes.CZ" = "Arredondar ou adicionar 10% em restaurantes";
-"tip.notes.PL" = "10% é padrão em restaurantes";
-"tip.notes.HU" = "10% esperado; verificar se incluído na conta";
-"tip.notes.RU" = "Cada vez mais comum nas cidades; 10% em restaurantes";
-"tip.notes.SG" = "10% de taxa de serviço; gorjeta extra não necessária";
-"tip.notes.HK" = "10% de serviço geralmente incluído; pequena gorjeta extra por serviço excepcional";
-"tip.notes.TW" = "10% de serviço em restaurantes; gorjeta extra não necessária";
-"tip.notes.PH" = "10% de taxa de serviço comum; gorjeta extra apreciada";
-"tip.notes.ID" = "Taxa de serviço frequentemente incluída; pequeno extra apreciado";
-"tip.notes.VN" = "Não esperada mas apreciada em restaurantes turísticos";
-"tip.notes.MY" = "10% de taxa de serviço frequentemente incluída; extra não necessário";
-
-/* Notas de taxas de impostos */
-"tax.notes.US" = "Sem imposto federal; taxas estaduais variam 0-10,25%";
-"tax.notes.CA" = "GST federal 5%; taxas provinciais adicionam 0-10%";
-"tax.notes.GB" = "Taxa padrão de IVA; 5% reduzida para alguns itens";
-"tax.notes.FR" = "Taxa padrão de TVA; 5,5% reduzida para alimentos";
-"tax.notes.DE" = "Taxa padrão de MwSt; 7% reduzida para alimentos";
-"tax.notes.IT" = "Taxa padrão de IVA; 4-10% taxas reduzidas";
-"tax.notes.ES" = "Taxa padrão de IVA; 10% reduzida, 4% super-reduzida";
-"tax.notes.JP" = "Imposto sobre consumo; 8% reduzida para alimentos";
-"tax.notes.KR" = "Taxa padrão de IVA";
-"tax.notes.CN" = "Taxa padrão de IVA; 9% e 6% taxas reduzidas";
-"tax.notes.AU" = "Imposto sobre bens e serviços (GST)";
-"tax.notes.NZ" = "Imposto sobre bens e serviços (GST)";
-"tax.notes.IN" = "Taxa padrão de GST; faixas de 5%, 12%, 28%";
-"tax.notes.BR" = "ICMS varia 7-18% por estado; sistema tributário complexo";
-"tax.notes.MX" = "Taxa padrão de IVA nacional";
-"tax.notes.TH" = "Taxa padrão de IVA";
-"tax.notes.SG" = "Imposto sobre bens e serviços (GST)";
-"tax.notes.HK" = "Sem imposto sobre vendas ou IVA";
-"tax.notes.TW" = "Taxa de imposto comercial (IVA)";
-"tax.notes.AE" = "IVA introduzido em 2018";
-"tax.notes.CH" = "Taxa padrão de MWST; 2,6% taxa reduzida";
-"tax.notes.SE" = "Taxa padrão de moms; 12% e 6% reduzidas";
-"tax.notes.NO" = "Taxa padrão de MVA; 15% e 12% reduzidas";
-"tax.notes.DK" = "Taxa padrão de moms; sem taxas reduzidas";
-"tax.notes.NL" = "Taxa padrão de BTW; 9% taxa reduzida";
-"tax.notes.BE" = "Taxa padrão de BTW/TVA; 6% e 12% reduzidas";
-"tax.notes.AT" = "Taxa padrão de USt; 10% e 13% reduzidas";
-"tax.notes.PL" = "Taxa padrão de IVA; 8% e 5% reduzidas";
-"tax.notes.CZ" = "Taxa padrão de DPH; 12% taxa reduzida";
-"tax.notes.HU" = "Maior taxa de IVA do mundo; 5% e 18% reduzidas";
-"tax.notes.RU" = "Taxa padrão de NDS; 10% reduzida para alimentos";
-"tax.notes.ZA" = "Taxa padrão de IVA";
-"tax.notes.EG" = "Taxa padrão de IVA";
-"tax.notes.TR" = "Taxa padrão de KDV; 1% e 10% reduzidas";
-"tax.notes.PH" = "Taxa padrão de IVA";
-"tax.notes.ID" = "Taxa padrão de PPN";
-"tax.notes.VN" = "Taxa padrão de IVA; 5% taxa reduzida";
-"tax.notes.MY" = "Taxa de imposto sobre vendas e serviços (SST)";
-
-/* Descrições dos modos de imposto */
-"tax.mode.add.description" = "Adicionar imposto ao preço sem imposto";
-"tax.mode.extract.description" = "Extrair imposto do preço com imposto incluído";
 
 /* Tela inicial */
 "splash.tapToSkip" = "Toque para pular";

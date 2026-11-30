@@ -1,18 +1,11 @@
-/* Onglets */
-"tab.convert" = "Convertir";
-"tab.travel" = "Voyage";
 
 /* Navigation */
 "nav.convert" = "Convertir";
 "nav.history" = "Historique";
 "nav.favorites" = "Favoris";
 "nav.settings" = "Réglages";
-"nav.travelTools" = "Outils de voyage";
 "nav.addFavorite" = "Ajouter un favori";
 "nav.selectCurrency" = "Choisir une devise";
-"nav.tipCalculator" = "Calcul de pourboire";
-"nav.billSplit" = "Partager l'addition";
-"nav.taxCalculator" = "Calcul de taxes";
 
 /* Accueil */
 "onboarding.welcome.title" = "Bienvenue sur Kanverta";
@@ -97,52 +90,6 @@
 "camera.denied" = "Accès à l'appareil photo refusé";
 "camera.deniedDescription" = "Activez l'accès à l'appareil photo dans Réglages pour scanner les prix et nombres.";
 "camera.openSettings" = "Ouvrir les Réglages";
-
-/* Voyage */
-"travel.toolkit" = "Kit de voyage";
-"travel.toolkitSubtitle" = "Outils essentiels pour votre voyage";
-"travel.tipCalculator" = "Calcul de pourboire";
-"travel.tipSubtitle" = "Pourboires par pays";
-"travel.taxCalculator" = "Calcul de taxes";
-"travel.taxSubtitle" = "TVA et taxes";
-"travel.billSplit" = "Partager l'addition";
-"travel.billSubtitle" = "Simple et équitable";
-
-/* Calcul de pourboire */
-"tip.billAmount" = "Montant de la facture";
-"tip.country" = "Pays";
-"tip.tipPercentage" = "Pourcentage de pourboire";
-"tip.custom" = "Personnalisé";
-"tip.summary" = "Résumé";
-"tip.tipAmount" = "Pourboire";
-"tip.total" = "Total";
-"tip.min" = "Min";
-"tip.common" = "Courant";
-"tip.max" = "Max";
-
-/* Partager l'addition */
-"bill.totalBill" = "Total de l'addition";
-"bill.numberOfPeople" = "Nombre de personnes";
-"bill.addTip" = "Ajouter un pourboire";
-"bill.includeTip" = "Inclure le pourboire";
-"bill.splitSummary" = "Résumé du partage";
-"bill.subtotal" = "Sous-total";
-"bill.totalWithTip" = "Total avec pourboire";
-"bill.perPerson" = "Par personne";
-"bill.tipEach %@" = "incl. %@ de pourboire chacun";
-"bill.tip %lld%%" = "Pourboire (%lld%%)";
-
-/* Calcul de taxes */
-"tax.totalInclusive" = "Total (taxes incluses)";
-"tax.amountBeforeTax" = "Montant (hors taxes)";
-"tax.countryRegion" = "Pays / Région";
-"tax.calculationMode" = "Mode de calcul";
-"tax.addTax" = "Ajouter la taxe";
-"tax.extractTax" = "Extraire la taxe";
-"tax.summary" = "Résumé";
-"tax.baseAmount" = "Montant de base";
-"tax.taxRate %@%%" = "Taxe (%@%%)";
-"tax.total" = "Total";
 
 /* Préréglages */
 "preset.10k" = "10K";
@@ -250,12 +197,6 @@
 "location.deniedDescription" = "Activez l'accès à la localisation dans Réglages pour détecter automatiquement la devise locale.";
 "accessibility.gpsDetected" = "GPS a détecté la devise locale";
 
-/* Slider */
-"slider.tipPercent" = "Pourboire %";
-"slider.rate" = "Taux";
-"slider.min" = "0%";
-"slider.max" = "50%";
-
 /* Settings Formats */
 "settings.format.us" = "1,234.56 (US)";
 "settings.format.eu" = "1.234,56 (UE)";
@@ -276,8 +217,6 @@
 "help.favorites.body" = "Enregistrez vos paires de devises les plus utilisées pour un accès rapide. Appuyez sur l'icône étoile pour ajouter ou retirer la paire affichée ; maintenez-la enfoncée pour ouvrir votre liste de favoris, également accessible depuis l'onglet Favoris de l'historique.\n\nVous pouvez ajouter jusqu'à 50 favoris. Appuyez sur un favori pour charger instantanément cette paire de devises. Les paires les plus utilisées sont triées automatiquement en haut.";
 "help.history.title" = "Historique et exportation";
 "help.history.body" = "Toutes les conversions sont enregistrées automatiquement (jusqu'à 1 000 entrées). Appuyez sur l'icône historique pour parcourir les conversions passées, filtrées par date ou code de devise.\n\nExportez votre historique en format CSV ou JSON via le bouton de partage — idéal pour le suivi des dépenses en voyage.";
-"help.travel.title" = "Outils de voyage";
-"help.travel.body" = "L'onglet Voyage propose trois outils essentiels :\n\n- Calculateur de pourboire — Sélectionnez un pays pour voir les coutumes locales (plus de 25 pays). Ajustez le pourcentage ou utilisez les montants suggérés.\n\n- Calculateur de taxes — Ajoutez ou extrayez la TVA/taxes. Sélectionnez votre pays pour appliquer le taux local.\n\n- Partage de l'addition — Entrez le total, le nombre de personnes et le pourboire optionnel pour calculer la part de chacun.";
 "help.widgets.title" = "Widgets";
 "help.widgets.body" = "Ajoutez des widgets à votre écran d'accueil ou de verrouillage pour voir les taux d'un coup d'œil. 4 types disponibles : Conversion rapide, Suivi de taux, Favoris et Écran de verrouillage.\n\nPour ajouter un widget, maintenez l'écran d'accueil et appuyez sur +.";
 "help.gps.title" = "Détection GPS de devise";
@@ -302,106 +241,6 @@
 /* Réglages */
 "settings.privacySettings" = "Paramètres de confidentialité";
 "store.restoreHint" = "Restaurez les achats précédents effectués avec le même identifiant Apple";
-
-/* Voyage - calculateur de frais */
-"travel.feeCalculator" = "Calculateur de frais";
-"travel.feeSubtitle" = "Frais et commissions";
-"travel.currentConversion" = "Conversion actuelle";
-"travel.fee.amount" = "Montant";
-"travel.fee.rate" = "Taux de frais (%)";
-"travel.fee.country" = "Pays";
-"travel.fee.summary" = "Résumé";
-"travel.fee.result" = "Après frais";
-"travel.fee.deducted" = "Montant des frais";
-
-/* Voyage - partage de l'addition */
-"bill.country" = "Pays";
-
-/* Notes sur la culture du pourboire */
-"tip.notes.US" = "Attendu dans les restaurants, bars et services";
-"tip.notes.CA" = "Attendu dans les restaurants, similaire aux États-Unis";
-"tip.notes.GB" = "Souvent inclus comme frais de service ; facultatif sinon";
-"tip.notes.FR" = "Service compris ; petit supplément pour un excellent service";
-"tip.notes.DE" = "Arrondir ou ajouter 5-10% pour un bon service";
-"tip.notes.IT" = "Coperto courant ; petit pourboire pour un bon service";
-"tip.notes.ES" = "Non attendu mais apprécié ; arrondir dans les cafés";
-"tip.notes.JP" = "Non coutumier et peut être considéré comme impoli";
-"tip.notes.KR" = "Pourboire non attendu ; des frais de service peuvent s'appliquer";
-"tip.notes.CN" = "Non coutumier ; peut être refusé hors zones touristiques";
-"tip.notes.AU" = "Non attendu mais apprécié pour un bon service";
-"tip.notes.NZ" = "Non attendu ; culture du pourboire minimale";
-"tip.notes.BR" = "10% de frais de service généralement inclus";
-"tip.notes.MX" = "Attendu dans les restaurants ; 10-15% est standard";
-"tip.notes.TH" = "Non attendu mais apprécié dans les restaurants haut de gamme";
-"tip.notes.IN" = "De plus en plus courant ; vérifier si frais de service inclus";
-"tip.notes.EG" = "Culture du bakchich ; pourboires attendus pour la plupart des services";
-"tip.notes.ZA" = "Attendu dans les restaurants ; 10% est standard";
-"tip.notes.AE" = "Frais de service souvent inclus ; pourboire supplémentaire apprécié";
-"tip.notes.TR" = "De plus en plus courant ; arrondir ou 5-10%";
-"tip.notes.SE" = "Service inclus ; arrondir pour un bon service";
-"tip.notes.NO" = "Service inclus dans les prix ; pourboire facultatif";
-"tip.notes.DK" = "Service inclus ; pourboire non attendu";
-"tip.notes.NL" = "Service inclus ; arrondir ou petit supplément";
-"tip.notes.BE" = "Service inclus ; petit pourboire pour un service exceptionnel";
-"tip.notes.CH" = "Service inclus ; arrondir au franc le plus proche";
-"tip.notes.AT" = "Arrondir ou ajouter 5-10% pour le service à table";
-"tip.notes.GR" = "Petit pourboire ou arrondir dans les tavernes";
-"tip.notes.PT" = "Arrondir ou laisser 5-10% dans les restaurants";
-"tip.notes.CZ" = "Arrondir ou ajouter 10% dans les restaurants";
-"tip.notes.PL" = "10% est standard dans les restaurants";
-"tip.notes.HU" = "10% attendu ; vérifier si inclus dans l'addition";
-"tip.notes.RU" = "De plus en plus courant en ville ; 10% au restaurant";
-"tip.notes.SG" = "10% de frais de service ; pas de pourboire supplémentaire nécessaire";
-"tip.notes.HK" = "10% de service généralement inclus ; petit pourboire supplémentaire apprécié";
-"tip.notes.TW" = "10% de service au restaurant ; pas de pourboire supplémentaire";
-"tip.notes.PH" = "10% de frais de service courant ; pourboire supplémentaire apprécié";
-"tip.notes.ID" = "Frais de service souvent inclus ; petit supplément apprécié";
-"tip.notes.VN" = "Non attendu mais apprécié dans les restaurants touristiques";
-"tip.notes.MY" = "10% de frais de service souvent inclus ; pas de supplément nécessaire";
-
-/* Notes sur les taux d'imposition */
-"tax.notes.US" = "Pas de taxe fédérale ; taux des États varient de 0 à 10,25%";
-"tax.notes.CA" = "TPS fédérale 5% ; taux provinciaux ajoutent 0-10%";
-"tax.notes.GB" = "Taux standard de TVA ; 5% réduit pour certains articles";
-"tax.notes.FR" = "Taux standard de TVA ; 5,5% réduit pour l'alimentation";
-"tax.notes.DE" = "Taux standard de MwSt ; 7% réduit pour l'alimentation";
-"tax.notes.IT" = "Taux standard d'IVA ; 4-10% taux réduits";
-"tax.notes.ES" = "Taux standard d'IVA ; 10% réduit, 4% super-réduit";
-"tax.notes.JP" = "Taxe à la consommation ; 8% réduit pour l'alimentation";
-"tax.notes.KR" = "Taux standard de TVA";
-"tax.notes.CN" = "Taux standard de TVA ; 9% et 6% taux réduits";
-"tax.notes.AU" = "Taxe sur les biens et services (GST)";
-"tax.notes.NZ" = "Taxe sur les biens et services (GST)";
-"tax.notes.IN" = "Taux standard de GST ; tranches de 5%, 12%, 28%";
-"tax.notes.BR" = "ICMS varie 7-18% par État ; système fiscal complexe";
-"tax.notes.MX" = "Taux standard d'IVA national";
-"tax.notes.TH" = "Taux standard de TVA";
-"tax.notes.SG" = "Taxe sur les biens et services (GST)";
-"tax.notes.HK" = "Pas de taxe de vente ni de TVA";
-"tax.notes.TW" = "Taux de taxe commerciale (TVA)";
-"tax.notes.AE" = "TVA introduite en 2018";
-"tax.notes.CH" = "Taux standard de MWST ; 2,6% taux réduit";
-"tax.notes.SE" = "Taux standard de moms ; 12% et 6% réduits";
-"tax.notes.NO" = "Taux standard de MVA ; 15% et 12% réduits";
-"tax.notes.DK" = "Taux standard de moms ; pas de taux réduits";
-"tax.notes.NL" = "Taux standard de BTW ; 9% taux réduit";
-"tax.notes.BE" = "Taux standard de BTW/TVA ; 6% et 12% réduits";
-"tax.notes.AT" = "Taux standard d'USt ; 10% et 13% réduits";
-"tax.notes.PL" = "Taux standard de TVA ; 8% et 5% réduits";
-"tax.notes.CZ" = "Taux standard de DPH ; 12% taux réduit";
-"tax.notes.HU" = "Taux de TVA le plus élevé au monde ; 5% et 18% réduits";
-"tax.notes.RU" = "Taux standard de NDS ; 10% réduit pour l'alimentation";
-"tax.notes.ZA" = "Taux standard de TVA";
-"tax.notes.EG" = "Taux standard de TVA";
-"tax.notes.TR" = "Taux standard de KDV ; 1% et 10% réduits";
-"tax.notes.PH" = "Taux standard de TVA";
-"tax.notes.ID" = "Taux standard de PPN";
-"tax.notes.VN" = "Taux standard de TVA ; 5% taux réduit";
-"tax.notes.MY" = "Taux de taxe de vente et services (SST)";
-
-/* Descriptions des modes de taxe */
-"tax.mode.add.description" = "Ajouter la taxe au prix hors taxe";
-"tax.mode.extract.description" = "Extraire la taxe du prix TTC";
 
 /* Écran de démarrage */
 "splash.tapToSkip" = "Appuyez pour passer";

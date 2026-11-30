@@ -17,7 +17,6 @@ struct HelpView: View {
         HelpSection(titleKey: "help.chart.title", bodyKey: "help.chart.body", icon: "chart.line.uptrend.xyaxis"),
         HelpSection(titleKey: "help.favorites.title", bodyKey: "help.favorites.body", icon: "star"),
         HelpSection(titleKey: "help.history.title", bodyKey: "help.history.body", icon: "clock.arrow.circlepath"),
-        HelpSection(titleKey: "help.travel.title", bodyKey: "help.travel.body", icon: "airplane.departure"),
         HelpSection(titleKey: "help.widgets.title", bodyKey: "help.widgets.body", icon: "rectangle.3.group"),
         HelpSection(titleKey: "help.gps.title", bodyKey: "help.gps.body", icon: "location"),
         HelpSection(titleKey: "help.offline.title", bodyKey: "help.offline.body", icon: "wifi.slash"),

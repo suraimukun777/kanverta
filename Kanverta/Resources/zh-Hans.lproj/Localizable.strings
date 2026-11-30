@@ -1,18 +1,11 @@
-/* 标签栏 */
-"tab.convert" = "换算";
-"tab.travel" = "旅行";
 
 /* 导航 */
 "nav.convert" = "换算";
 "nav.history" = "历史记录";
 "nav.favorites" = "收藏";
 "nav.settings" = "设置";
-"nav.travelTools" = "旅行工具";
 "nav.addFavorite" = "添加收藏";
 "nav.selectCurrency" = "选择货币";
-"nav.tipCalculator" = "小费计算";
-"nav.billSplit" = "AA制";
-"nav.taxCalculator" = "税费计算";
 
 /* 引导页 */
 "onboarding.welcome.title" = "欢迎使用 Kanverta";
@@ -97,52 +90,6 @@
 "camera.denied" = "相机权限被拒绝";
 "camera.deniedDescription" = "请在设置中开启相机权限以扫描价格和数字。";
 "camera.openSettings" = "打开设置";
-
-/* 旅行 */
-"travel.toolkit" = "旅行工具箱";
-"travel.toolkitSubtitle" = "旅行必备工具";
-"travel.tipCalculator" = "小费计算";
-"travel.tipSubtitle" = "各国小费指南";
-"travel.taxCalculator" = "税费计算";
-"travel.taxSubtitle" = "增值税与消费税";
-"travel.billSplit" = "AA制";
-"travel.billSubtitle" = "简单公平";
-
-/* 小费计算 */
-"tip.billAmount" = "账单金额";
-"tip.country" = "国家";
-"tip.tipPercentage" = "小费比例";
-"tip.custom" = "自定义";
-"tip.summary" = "汇总";
-"tip.tipAmount" = "小费金额";
-"tip.total" = "总计";
-"tip.min" = "最低";
-"tip.common" = "常见";
-"tip.max" = "最高";
-
-/* AA制 */
-"bill.totalBill" = "总金额";
-"bill.numberOfPeople" = "人数";
-"bill.addTip" = "添加小费";
-"bill.includeTip" = "包含小费";
-"bill.splitSummary" = "分账结果";
-"bill.subtotal" = "小计";
-"bill.totalWithTip" = "含小费总计";
-"bill.perPerson" = "每人";
-"bill.tipEach %@" = "含小费 %@ /人";
-"bill.tip %lld%%" = "小费 (%lld%%)";
-
-/* 税费计算 */
-"tax.totalInclusive" = "总计（含税）";
-"tax.amountBeforeTax" = "金额（税前）";
-"tax.countryRegion" = "国家 / 地区";
-"tax.calculationMode" = "计算模式";
-"tax.addTax" = "加税";
-"tax.extractTax" = "提取税额";
-"tax.summary" = "汇总";
-"tax.baseAmount" = "税前金额";
-"tax.taxRate %@%%" = "税率 (%@%%)";
-"tax.total" = "总计";
 
 /* 预设 */
 "preset.10k" = "1万";
@@ -250,12 +197,6 @@
 "location.deniedDescription" = "请在设置中开启位置权限以自动检测当地货币。";
 "accessibility.gpsDetected" = "GPS 检测到当地货币";
 
-/* Slider */
-"slider.tipPercent" = "小费 %";
-"slider.rate" = "税率";
-"slider.min" = "0%";
-"slider.max" = "50%";
-
 /* Settings Formats */
 "settings.format.us" = "1,234.56 (美国)";
 "settings.format.eu" = "1.234,56 (欧盟)";
@@ -276,8 +217,6 @@
 "help.favorites.body" = "保存常用货币对以便快速访问。点击星标图标可将当前货币对加入或移出收藏，长按可打开收藏列表（也可从历史记录页面的「收藏」标签打开）。\n\n最多可添加50个收藏。点击收藏项即可立即加载该货币对。常用货币对会自动排在前面。";
 "help.history.title" = "历史记录与导出";
 "help.history.body" = "所有换算记录自动保存（最多1,000条）。点击历史图标，可按日期或货币代码筛选查看。\n\n通过分享按钮可导出为CSV或JSON格式，方便旅行中的费用管理。";
-"help.travel.title" = "旅行工具";
-"help.travel.body" = "旅行标签页提供三个实用工具：\n\n・小费计算器 — 选择国家查看当地小费习惯（支持25+国家）。可调整百分比或参考建议金额。\n\n・税费计算器 — 添加或提取增值税/消费税。选择国家自动应用当地税率。\n\n・AA制 — 输入总金额、人数和可选小费，计算每人应付金额。";
 "help.widgets.title" = "小组件";
 "help.widgets.body" = "将小组件添加到主屏幕或锁定屏幕，随时查看汇率。提供4种小组件：快速换算、汇率追踪、收藏夹和锁屏。\n\n添加小组件：长按主屏幕后点击+按钮。";
 "help.gps.title" = "GPS货币自动检测";
@@ -302,106 +241,6 @@
 /* 设置 */
 "settings.privacySettings" = "隐私设置";
 "store.restoreHint" = "恢复使用同一Apple ID的先前购买";
-
-/* 旅行 - 手续费计算 */
-"travel.feeCalculator" = "手续费计算";
-"travel.feeSubtitle" = "手续费和佣金";
-"travel.currentConversion" = "当前换算";
-"travel.fee.amount" = "金额";
-"travel.fee.rate" = "手续费率 (%)";
-"travel.fee.country" = "国家";
-"travel.fee.summary" = "计算结果";
-"travel.fee.result" = "扣除手续费后";
-"travel.fee.deducted" = "手续费金额";
-
-/* 旅行 - AA制 */
-"bill.country" = "国家";
-
-/* 小费文化说明 */
-"tip.notes.US" = "餐厅、酒吧和服务行业必须给小费";
-"tip.notes.CA" = "餐厅必须给小费，与美国习惯相似";
-"tip.notes.GB" = "通常已含服务费；否则为自愿";
-"tip.notes.FR" = "已含服务费；优质服务可额外给少量小费";
-"tip.notes.DE" = "凑整或加5-10%";
-"tip.notes.IT" = "常收座位费；优质服务可给少量小费";
-"tip.notes.ES" = "非必须但受欢迎；咖啡馆可凑整";
-"tip.notes.JP" = "没有小费习惯，给小费可能被视为不礼貌";
-"tip.notes.KR" = "不需要小费；可能会加收服务费";
-"tip.notes.CN" = "没有小费习惯；旅游区外可能被拒绝";
-"tip.notes.AU" = "非必须但优质服务会受欢迎";
-"tip.notes.NZ" = "非必须；小费文化很少";
-"tip.notes.BR" = "通常账单已含10%服务费";
-"tip.notes.MX" = "餐厅必须给；10-15%为标准";
-"tip.notes.TH" = "非必须但高档餐厅会受欢迎";
-"tip.notes.IN" = "逐渐普及中；请确认是否已含服务费";
-"tip.notes.EG" = "巴克希什文化；大多数服务都期望小费";
-"tip.notes.ZA" = "餐厅必须给；10%为标准";
-"tip.notes.AE" = "通常已含服务费；额外小费受欢迎";
-"tip.notes.TR" = "逐渐普及中；凑整或加5-10%";
-"tip.notes.SE" = "已含服务费；优质服务可凑整";
-"tip.notes.NO" = "价格已含服务费；小费为自愿";
-"tip.notes.DK" = "已含服务费；不需要小费";
-"tip.notes.NL" = "已含服务费；可凑整或加少量";
-"tip.notes.BE" = "已含服务费；特别服务可给少量小费";
-"tip.notes.CH" = "已含服务费；凑整到最近法郎";
-"tip.notes.AT" = "凑整或加5-10%用于桌边服务";
-"tip.notes.GR" = "小酒馆可给少量小费或凑整";
-"tip.notes.PT" = "餐厅可凑整或给5-10%";
-"tip.notes.CZ" = "餐厅凑整或加10%";
-"tip.notes.PL" = "餐厅10%为标准";
-"tip.notes.HU" = "期望10%；请确认是否已含在账单中";
-"tip.notes.RU" = "城市中逐渐普及；餐厅10%";
-"tip.notes.SG" = "通常加收10%服务费；无需额外小费";
-"tip.notes.HK" = "通常已含10%服务费；特别服务可给少量额外小费";
-"tip.notes.TW" = "餐厅收10%服务费；无需额外小费";
-"tip.notes.PH" = "10%服务费常见；额外小费受欢迎";
-"tip.notes.ID" = "通常已含服务费；少量额外费用受欢迎";
-"tip.notes.VN" = "非必须但旅游餐厅会受欢迎";
-"tip.notes.MY" = "通常已含10%服务费；无需额外";
-
-/* 税率说明 */
-"tax.notes.US" = "无联邦消费税；各州税率0-10.25%不等";
-"tax.notes.CA" = "联邦GST 5%；各省额外加收0-10%";
-"tax.notes.GB" = "标准增值税率；部分商品5%优惠税率";
-"tax.notes.FR" = "标准TVA税率；食品5.5%优惠税率";
-"tax.notes.DE" = "标准MwSt税率；食品7%优惠税率";
-"tax.notes.IT" = "标准IVA税率；4-10%优惠税率";
-"tax.notes.ES" = "标准IVA税率；10%优惠，4%超优惠";
-"tax.notes.JP" = "消费税；食品8%优惠税率";
-"tax.notes.KR" = "标准增值税率";
-"tax.notes.CN" = "标准增值税率；9%和6%优惠税率";
-"tax.notes.AU" = "商品及服务税（GST）";
-"tax.notes.NZ" = "商品及服务税（GST）";
-"tax.notes.IN" = "标准GST税率；存在5%、12%、28%等级";
-"tax.notes.BR" = "ICMS各州7-18%不等；税制复杂";
-"tax.notes.MX" = "全国统一IVA标准税率";
-"tax.notes.TH" = "标准增值税率";
-"tax.notes.SG" = "商品及服务税（GST）";
-"tax.notes.HK" = "无消费税或增值税";
-"tax.notes.TW" = "营业税（增值税）税率";
-"tax.notes.AE" = "2018年引入的增值税";
-"tax.notes.CH" = "标准MWST税率；2.6%优惠税率";
-"tax.notes.SE" = "标准moms税率；12%和6%优惠";
-"tax.notes.NO" = "标准MVA税率；15%和12%优惠";
-"tax.notes.DK" = "标准moms税率；无优惠税率";
-"tax.notes.NL" = "标准BTW税率；9%优惠税率";
-"tax.notes.BE" = "标准BTW/TVA税率；6%和12%优惠";
-"tax.notes.AT" = "标准USt税率；10%和13%优惠";
-"tax.notes.PL" = "标准增值税率；8%和5%优惠";
-"tax.notes.CZ" = "标准DPH税率；12%优惠税率";
-"tax.notes.HU" = "全球最高增值税率；5%和18%优惠";
-"tax.notes.RU" = "标准NDS税率；食品10%优惠";
-"tax.notes.ZA" = "标准增值税率";
-"tax.notes.EG" = "标准增值税率";
-"tax.notes.TR" = "标准KDV税率；1%和10%优惠";
-"tax.notes.PH" = "标准增值税率";
-"tax.notes.ID" = "标准PPN税率";
-"tax.notes.VN" = "标准增值税率；5%优惠税率";
-"tax.notes.MY" = "销售和服务税（SST）税率";
-
-/* 税计算模式描述 */
-"tax.mode.add.description" = "将税金加到税前价格";
-"tax.mode.extract.description" = "从含税价格中提取税额";
 
 /* 启动画面 */
 "splash.tapToSkip" = "点击跳过";

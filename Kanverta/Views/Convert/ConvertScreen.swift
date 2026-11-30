@@ -2,7 +2,6 @@ import SwiftUI
 import SwiftData
 
 struct ConvertScreen: View {
-    var sharedConversion: SharedConversionState
     @Environment(\.modelContext) private var modelContext
     @State private var viewModel: ConvertViewModel?
     @State private var locationService: LocationService?
@@ -10,7 +9,7 @@ struct ConvertScreen: View {
     var body: some View {
         Group {
             if let viewModel {
-                ConvertContent(viewModel: viewModel, locationService: locationService, sharedConversion: sharedConversion)
+                ConvertContent(viewModel: viewModel, locationService: locationService)
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -38,7 +37,6 @@ struct ConvertScreen: View {
 private struct ConvertContent: View {
     @Bindable var viewModel: ConvertViewModel
     var locationService: LocationService?
-    var sharedConversion: SharedConversionState
     @Environment(\.modelContext) private var modelContext
     @Query private var favoriteConversions: [FavoriteConversion]
 
@@ -226,17 +224,7 @@ private struct ConvertContent: View {
                     }
                 }
             }
-            .onChange(of: viewModel.fromCurrency) { _, newValue in
-                sharedConversion.fromCurrency = newValue
-            }
-            .onChange(of: viewModel.toCurrency) { _, newValue in
-                sharedConversion.toCurrency = newValue
-            }
-            .onChange(of: viewModel.inputAmount) { _, newValue in
-                sharedConversion.amount = newValue
-            }
             .onChange(of: viewModel.convertedAmount) { _, newValue in
-                sharedConversion.convertedAmount = newValue
                 if newValue != nil {
                     HapticManager.play(.light)
                     withAnimation(.spring(duration: 0.25)) {
