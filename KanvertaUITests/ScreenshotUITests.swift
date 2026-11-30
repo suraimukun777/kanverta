@@ -99,6 +99,9 @@ final class ScreenshotUITests: XCTestCase {
     /// 置かなくても本物の見た目が撮れる。先にアプリを起動してウィジェット用の
     /// データ（お気に入りのレートなど）を書かせておく。
     func testCaptureWidgets() {
+        // 1回換算して、クイック換算ウィジェットにも本物のレートを書かせる
+        clearInput()
+        tap("1", "0", "0")
         Thread.sleep(forTimeInterval: 6.0)  // レート取得とウィジェットへの書き込みを待つ
         dismissSpringboardAlerts()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
