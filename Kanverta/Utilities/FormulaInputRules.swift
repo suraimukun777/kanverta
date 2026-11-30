@@ -9,6 +9,9 @@ enum NumberKey: Hashable {
     case decimal
     case backspace
     case op(Operator)
+    /// Commits the expression. Evaluation belongs to the caller
+    /// (`NumberPadView.onCommit`), so `apply` leaves the text alone.
+    case equals
 }
 
 /// Applies keypad input to the expression string.
@@ -41,6 +44,8 @@ enum FormulaInputRules {
             return text.isEmpty ? text : String(text.dropLast())
         case .op(let op):
             return applyIfValid(applyOperator(op, to: text), keeping: text)
+        case .equals:
+            return text
         }
     }
 

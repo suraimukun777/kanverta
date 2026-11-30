@@ -662,7 +662,11 @@ private struct ConvertContent: View {
     // MARK: - Number Pad
 
     private var numberPad: some View {
-        NumberPadView(text: $viewModel.inputAmount, showsOperators: true)
+        NumberPadView(
+            text: $viewModel.inputAmount,
+            showsOperators: true,
+            onCommit: { Task { await viewModel.commitFormula() } }
+        )
             .padding(.top, 4)
             // A keypad is a spatial target, not text to read. Letting it grow
             // with Dynamic Type pushed the bottom row (0 / . / ⌫) off screen on

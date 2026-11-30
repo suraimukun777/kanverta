@@ -14,29 +14,36 @@ final class NumberPadViewTests: XCTestCase {
     /// 混じると変換結果が無言で0になってしまう。換算画面以外の全呼び出し元は
     /// 元の12キー・演算子なしレイアウトのままでなければならない。
     func testDefaultKeypadHasOriginalTwelveKeysAndNoOperators() {
-        let rows = NumberPadView.keyLayout(showsOperators: false)
-        let allKeys = rows.flatMap { $0 }
-
-        XCTAssertEqual(allKeys.count, 12, "デフォルトのキーパッドは元の12キーのままであるべき")
-        XCTAssertFalse(
-            allKeys.contains { if case .op = $0 { return true } else { return false } },
-            "デフォルトのキーパッドに演算子キーが含まれてはいけない"
-        )
+        let layout = NumberPadView.keyLayout(showsOperators: false)
+        XCTAssertEqual(layout.digitRows.flatMap { $0 }.count, 12,
+                       "デフォルトのキーパッドは元の12キーのままであるべき")
+        XCTAssertTrue(layout.operatorColumn.isEmpty, "トラベル画面に演算子や = を出してはいけない")
     }
 
-    /// 換算画面が `showsOperators: true` を渡したときは、4演算子すべてを
-    /// 含む16キー(4列×4行)のレイアウトになる。
-    func testShowsOperatorsAddsAllFourOperators() {
-        let rows = NumberPadView.keyLayout(showsOperators: true)
-        let allKeys = rows.flatMap { $0 }
-
-        XCTAssertEqual(allKeys.count, 16, "演算子ありのキーパッドは16キー(4列×4行)であるべき")
-        for op: Operator in [.add, .subtract, .multiply, .divide] {
-            XCTAssertTrue(allKeys.contains(.op(op)), "\(op) キーが見つからない")
-        }
+    /// 換算画面の右端の列は ÷ × − + = の5キー（上から）。
+    func testOperatorColumnIsDivideMultiplySubtractAddEquals() {
+        let layout = NumberPadView.keyLayout(showsOperators: true)
+        XCTAssertEqual(layout.operatorColumn,
+                       [.op(.divide), .op(.multiply), .op(.subtract), .op(.add), .equals])
     }
 
-    /// 上の2つは `keyLayout(showsOperators:)` を引数明示で呼ぶだけなので、
+    func testDigitRowsAreUnchangedWhenOperatorsAreShown() {
+        XCTAssertEqual(NumberPadView.keyLayout(showsOperators: true).digitRows,
+                       NumberPadView.keyLayout(showsOperators: false).digitRows,
+                       "数字の 3×4 は演算子の有無で変えない")
+    }
+
+    /// 右の列の5キーは、左の数字4段と同じ高さに収める（テンキー全体を高くしない）。
+    func testOperatorKeyHeightKeepsTheKeypadHeight() {
+        let h = AppConstants.Layout.numberPadButtonHeight
+        let opH = NumberPadView.operatorKeyHeight(buttonHeight: h)
+        XCTAssertEqual(opH * 5 + AppConstants.Layout.operatorColumnSpacing * 4,
+                       h * 4 + AppConstants.Layout.numberPadRowSpacing * 3, accuracy: 0.001,
+                       "右の列は左の4段と同じ高さに収める")
+        XCTAssertGreaterThanOrEqual(opH, 44, "Apple の押しやすさの目安")
+    }
+
+    /// 上のテストは `keyLayout(showsOperators:)` を引数明示で呼ぶだけなので、
     /// **既定値そのもの**は検証していない。トラベル4画面を演算子から守って
     /// いるのはその既定値なので、ここが変わると高速スイートを素通りしたまま
     /// 無言の0バグが復活する。既定値を直接固定する。

@@ -300,4 +300,9 @@ final class FormulaInputRulesTests: XCTestCase {
     func testDisplayStringRewritesOperators() {
         XCTAssertEqual(FormulaInputRules.displayString("12*3/4-1+2"), "12×3÷4−1+2")
     }
+
+    /// = は評価のきっかけで、文字列には何も足さない（評価は ViewModel の仕事）。
+    func testEqualsKeyDoesNotChangeTheText() {
+        XCTAssertEqual(FormulaInputRules.apply(.equals, to: "2+3"), "2+3")
+    }
 }

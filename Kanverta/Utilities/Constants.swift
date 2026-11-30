@@ -75,6 +75,11 @@ enum AppConstants {
     enum Layout {
         static let bannerAdHeight: CGFloat = 50
         static let numberPadButtonHeight: CGFloat = 56
+        static let numberPadRowSpacing: CGFloat = 10
+        /// Gap between the five keys of the operator column (÷ × − + =).
+        /// Tighter than the row spacing so each key stays above 44pt while
+        /// the column matches the height of the four digit rows.
+        static let operatorColumnSpacing: CGFloat = 6
         static let numberPadCornerRadius: CGFloat = 12
         static let swapButtonSize: CGFloat = 44
     }

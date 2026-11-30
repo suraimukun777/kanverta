@@ -1,5 +1,14 @@
 import SwiftUI
 
+/// Keys of the number pad: a 3×4 block of digits, plus — on the conversion
+/// screen only — a column of operators ending in "=". The column is a
+/// separate list because its five keys share the height of the four digit
+/// rows instead of lining up with them.
+struct KeypadLayout: Equatable {
+    let digitRows: [[NumberKey]]
+    let operatorColumn: [NumberKey]
+}
+
 struct NumberPadView: View {
     @Binding var text: String
     @ScaledMetric(relativeTo: .title2) private var buttonHeight: CGFloat = AppConstants.Layout.numberPadButtonHeight
@@ -14,7 +23,11 @@ struct NumberPadView: View {
     /// `FormulaInputRules` and evaluates it — opts in.
     var showsOperators: Bool = false
 
-    private var keys: [[NumberKey]] {
+    /// Called when "=" is tapped. Evaluation is async and lives in the
+    /// caller's view model, so the keypad only reports the tap.
+    var onCommit: (() -> Void)? = nil
+
+    private var layout: KeypadLayout {
         Self.keyLayout(showsOperators: showsOperators)
     }
 
@@ -23,28 +36,58 @@ struct NumberPadView: View {
     /// Exposed as an internal static func (rather than kept as a private
     /// instance property) purely so `NumberPadViewTests` can pin both
     /// layouts without constructing or rendering the view.
-    static func keyLayout(showsOperators: Bool) -> [[NumberKey]] {
-        if showsOperators {
-            return [
-                [.digit("1"), .digit("2"), .digit("3"), .op(.divide)],
-                [.digit("4"), .digit("5"), .digit("6"), .op(.multiply)],
-                [.digit("7"), .digit("8"), .digit("9"), .op(.subtract)],
-                [.decimal, .digit("0"), .backspace, .op(.add)],
-            ]
-        } else {
-            return [
+    static func keyLayout(showsOperators: Bool) -> KeypadLayout {
+        KeypadLayout(
+            digitRows: [
                 [.digit("1"), .digit("2"), .digit("3")],
                 [.digit("4"), .digit("5"), .digit("6")],
                 [.digit("7"), .digit("8"), .digit("9")],
                 [.decimal, .digit("0"), .backspace],
-            ]
-        }
+            ],
+            operatorColumn: showsOperators
+                ? [.op(.divide), .op(.multiply), .op(.subtract), .op(.add), .equals]
+                : []
+        )
+    }
+
+    /// Height of one key in the operator column: five keys fit the height of
+    /// the four digit rows, so adding "=" never makes the keypad taller.
+    static func operatorKeyHeight(buttonHeight: CGFloat) -> CGFloat {
+        let rowSpacing = AppConstants.Layout.numberPadRowSpacing
+        let columnSpacing = AppConstants.Layout.operatorColumnSpacing
+        return (4 * buttonHeight + 3 * rowSpacing - 4 * columnSpacing) / 5
+    }
+
+    private var digitBlockHeight: CGFloat {
+        4 * buttonHeight + 3 * AppConstants.Layout.numberPadRowSpacing
     }
 
     var body: some View {
-        VStack(spacing: 10) {
-            ForEach(keys, id: \.self) { row in
-                HStack(spacing: 10) {
+        Group {
+            if layout.operatorColumn.isEmpty {
+                digitRows
+            } else {
+                // The operator column is one key wide; the digits take the
+                // other three columns' worth, as in the old 4×4 grid.
+                GeometryReader { geo in
+                    let spacing = AppConstants.Layout.numberPadRowSpacing
+                    let keyWidth = (geo.size.width - 3 * spacing) / 4
+                    HStack(spacing: spacing) {
+                        digitRows
+                        operatorColumn
+                            .frame(width: keyWidth)
+                    }
+                }
+                .frame(height: digitBlockHeight)
+            }
+        }
+        .padding(.horizontal)
+    }
+
+    private var digitRows: some View {
+        VStack(spacing: AppConstants.Layout.numberPadRowSpacing) {
+            ForEach(layout.digitRows, id: \.self) { row in
+                HStack(spacing: AppConstants.Layout.numberPadRowSpacing) {
                     ForEach(row, id: \.self) { key in
                         NumberKeyButton(key: key, buttonHeight: buttonHeight, action: {
                             handleTap(key)
@@ -53,11 +96,26 @@ struct NumberPadView: View {
                 }
             }
         }
-        .padding(.horizontal)
+    }
+
+    private var operatorColumn: some View {
+        VStack(spacing: AppConstants.Layout.operatorColumnSpacing) {
+            ForEach(layout.operatorColumn, id: \.self) { key in
+                NumberKeyButton(
+                    key: key,
+                    buttonHeight: Self.operatorKeyHeight(buttonHeight: buttonHeight),
+                    action: { handleTap(key) }
+                )
+            }
+        }
     }
 
     private func handleTap(_ key: NumberKey) {
         HapticManager.play(.light)
+        if key == .equals {
+            onCommit?()
+            return
+        }
         text = FormulaInputRules.apply(key, to: text)
     }
 
@@ -95,13 +153,17 @@ private struct NumberKeyButton: View {
                     Text(FormulaInputRules.displayString(op.rawValue))
                         .font(.title.weight(.medium))
                         .foregroundStyle(Color.kanvertaAccent)
+                case .equals:
+                    Text("=")
+                        .font(.title.weight(.semibold))
+                        .foregroundStyle(.white)
                 }
             }
             .frame(maxWidth: .infinity)
             .frame(height: buttonHeight)
             .background(
                 RoundedRectangle(cornerRadius: AppConstants.Layout.numberPadCornerRadius)
-                    .fill(Color(.systemGray6))
+                    .fill(key == .equals ? Color.kanvertaAccent : Color(.systemGray6))
                     .opacity(isPressed ? 0.5 : 1.0)
             )
         }
@@ -140,6 +202,8 @@ private struct NumberKeyButton: View {
             case .multiply: "numpad.multiply"
             case .divide: "numpad.divide"
             }
+        case .equals:
+            "numpad.equals"
         }
     }
 
@@ -158,6 +222,8 @@ private struct NumberKeyButton: View {
             case .multiply: Text(String(localized: "accessibility.multiply"))
             case .divide: Text(String(localized: "accessibility.divide"))
             }
+        case .equals:
+            Text(String(localized: "accessibility.equals"))
         }
     }
 }
