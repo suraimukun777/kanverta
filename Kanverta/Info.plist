@@ -22,6 +22,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-2763721533442169~5190400155</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Kanverta uses the camera to scan values from price tags, signs, and documents for instant conversion.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

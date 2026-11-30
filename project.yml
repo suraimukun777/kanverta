@@ -29,7 +29,7 @@ settings:
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "Apple Distribution"
     MARKETING_VERSION: "1.0.1"
-    CURRENT_PROJECT_VERSION: "24"
+    CURRENT_PROJECT_VERSION: "25"
     INFOPLIST_KEY_CFBundleDevelopmentRegion: en
 
 targets:
@@ -52,6 +52,10 @@ targets:
         # アーカイブに反映されない（過去は手動で書き換えていた）。
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDisplayName: Kanverta
+        # 独自の暗号化は使っていない（通信は HTTPS のみ）。これが無いと
+        # アップロードのたびに TestFlight が「輸出コンプライアンス情報が
+        # ありません」で止まり、手で回答するまで配信されない。
+        ITSAppUsesNonExemptEncryption: false
         UIApplicationSupportsIndirectInputEvents: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
