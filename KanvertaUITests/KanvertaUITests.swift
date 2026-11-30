@@ -99,6 +99,21 @@ final class ConvertScreenUITests: KanvertaUITestBase {
         XCTAssertFalse(label.contains("12"), "Input should not contain '12' after backspace")
     }
 
+    /// 1桁目を打つと複数通貨の行が現れる。キーの大きさをその高さから決めていたため、
+    /// 打っている途中でキーが動いた（最初のタップが空振りする原因にもなった）。
+    func testKeypadDoesNotMoveWhileTyping() {
+        let one = app.buttons["numpad.1"]
+        XCTAssertTrue(one.waitForExistence(timeout: 5))
+        let zero = app.buttons["numpad.0"]
+        Thread.sleep(forTimeInterval: 2.0)  // 起動直後の読み込みが落ち着くのを待つ
+        app.buttons["numpad.delete"].press(forDuration: 0.8)
+        Thread.sleep(forTimeInterval: 1.0)
+        let before = zero.frame
+        one.tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertEqual(zero.frame, before, "1桁目を打ってもキーの位置と大きさは変わらない")
+    }
+
     func testSwapCurrencies() {
         let swapButton = app.buttons["swapButton"]
         XCTAssertTrue(swapButton.waitForExistence(timeout: 5), "Swap button should be visible")
@@ -179,9 +194,13 @@ final class FormulaInputUITests: XCTestCase {
             "-AppleLanguages", "(ja)",
         ]
         app.launch()
-        // 存在するだけでは、起動直後のスプラッシュが消える前で最初のタップを
-        // 取りこぼすことがある（1回目の実行で「1」が抜けて 20+35+48 になった）。
-        // 実際に押せる状態になるまで待つ。
+        // 起動直後の3秒はスプラッシュ（ロゴ）が重なっている。下の換算画面は
+        // 透明なだけで既にあるので、テンキーは「押せる」と判定されるが、
+        // タップはスプラッシュの「タップでスキップ」に吸われて「1」が抜ける
+        // （20+35+48 になる）。スプラッシュのアプリ名が消えるまで待つ。
+        let splashName = app.staticTexts["Kanverta"]
+        let splashGone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: splashName)
+        wait(for: [splashGone], timeout: 10)
         let key = app.buttons["numpad.1"]
         let hittable = expectation(for: NSPredicate(format: "hittable == true"), evaluatedWith: key)
         wait(for: [hittable], timeout: 10)

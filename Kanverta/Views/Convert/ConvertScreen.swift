@@ -53,7 +53,33 @@ private struct ConvertContent: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     private var layout: ConvertLayout { ConvertLayout(isRegularWidth: horizontalSizeClass == .regular) }
-    @State private var contentHeight: CGFloat = 0
+    @State private var cardsBottom: CGFloat = 0
+    @State private var rateBlockHeight: CGFloat = 0
+    private static let contentSpace = "convertContent"
+
+    /// Height the keypad has to leave room for: the two cards and the swap
+    /// button, plus room for the rate and "updated" lines.
+    ///
+    /// Deliberately not the content's actual height. The multi-currency row
+    /// appears on the first digit typed, and the rate/error lines come and go
+    /// while loading — sizing the keys from those made them change size
+    /// mid-typing. Those rows scroll instead; the keys stay put.
+    private var stableContentHeight: CGFloat {
+        guard cardsBottom > 0 else { return 0 }
+        return 4 + cardsBottom + 10 + rateBlockHeight
+    }
+
+    /// Invisible stand-in for the rate and "updated" lines, measured for
+    /// `stableContentHeight` whether or not the rate has loaded yet.
+    private var rateTemplate: some View {
+        VStack(spacing: 8) {
+            Text(verbatim: "1 USD = 0").font(.subheadline.weight(.medium))
+            Text(verbatim: "0").font(.caption2)
+        }
+        .fixedSize()
+        .hidden()
+        .accessibilityHidden(true)
+    }
 
     var body: some View {
         NavigationStack {
@@ -84,17 +110,24 @@ private struct ConvertContent: View {
                                     .padding(.vertical, compact ? -26 : 0)
                                     .zIndex(2)  // above toCard, which itself sits at zIndex 1
                                 toCard
+                                    // The keypad sizes itself to what the cards leave
+                                    // (see stableContentHeight). Measured inside the
+                                    // ScrollView, so it is the content's own position
+                                    // and not the keypad-dependent scroll frame.
+                                    .onGeometryChange(for: CGFloat.self) {
+                                        $0.frame(in: .named(Self.contentSpace)).maxY
+                                    } action: { cardsBottom = $0 }
                                 multiCurrencySection
                                 rateInfoSection
+                                    .background(alignment: .top) {
+                                        rateTemplate
+                                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                                                rateBlockHeight = $0
+                                            }
+                                    }
                             }
+                            .coordinateSpace(.named(Self.contentSpace))
                             .padding(.top, 4)
-                            // The keypad sizes itself to what this content leaves.
-                            // Measured here, inside the ScrollView, so it is the
-                            // content's own height and not the (keypad-dependent)
-                            // scroll frame — no feedback loop.
-                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
-                                contentHeight = $0
-                            }
                         }
                         // Don't bounce when everything already fits, so the screen
                         // feels identical to before at default text sizes.
@@ -674,7 +707,7 @@ private struct ConvertContent: View {
                 ? nil
                 : NumberPadView.fittedButtonHeight(
                     availableHeight: availableHeight,
-                    contentHeight: contentHeight,
+                    contentHeight: stableContentHeight,
                     maxHeight: AppConstants.Layout.numberPadMaxButtonHeight * layout.scale
                 ),
             onCommit: { Task { await viewModel.commitFormula() } }
