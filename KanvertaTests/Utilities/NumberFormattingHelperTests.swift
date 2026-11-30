@@ -305,6 +305,24 @@ final class NumberFormattingHelperTests: XCTestCase {
         XCTAssertEqual(NumberFormattingHelper.parseNumber("1,234", currencyCode: "JPY"), 1234)
     }
 
+    /// 先頭の数字を読み落とした「¥.234」を、もっともらしい 234円にしてはいけない。
+    func testZeroDecimalCurrencyDoesNotTreatLeadingSeparatorAsGrouping() {
+        XCTAssertNotEqual(NumberFormattingHelper.parseNumber(".234", currencyCode: "JPY"), 234)
+        XCTAssertNotEqual(NumberFormattingHelper.parseNumber("¥.234", currencyCode: "JPY"), 234)
+    }
+
+    /// 値札に付く記号・単位・空白は桁区切りの判断を邪魔しない。
+    func testZeroDecimalCurrencyIgnoresSymbolsAndSpaces() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1.234円", currencyCode: "JPY"), 1234)
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("¥ 1.234", currencyCode: "JPY"), 1234)
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1.234 JPY", currencyCode: "JPY"), 1234)
+    }
+
+    /// 通貨を渡さない呼び出しは今までどおり。
+    func testNilCurrencyKeepsAmbiguousDot() {
+        XCTAssertEqual(NumberFormattingHelper.parseNumber("1.234", currencyCode: nil), 1.234)
+    }
+
     /// 後ろが3桁でなければ桁区切りとは言い切れないので、今の読み方のまま。
     func testZeroDecimalCurrencyKeepsNonGroupingSeparator() {
         XCTAssertEqual(NumberFormattingHelper.parseNumber("1.5", currencyCode: "JPY"), 1.5)

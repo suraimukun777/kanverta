@@ -151,6 +151,10 @@ enum NumberFormattingHelper {
            AppConstants.Currency.zeroDecimalCurrencies.contains(currencyCode),
            commaCount + dotCount == 1,
            let separator = cleaned.firstIndex(where: { $0 == "," || $0 == "." }),
+           // A digit must precede the separator: ".234" is a scan that lost
+           // its leading digit, and reading it as 234 would be a believable
+           // wrong price.
+           separator != cleaned.startIndex,
            cleaned[cleaned.index(after: separator)...].count == 3,
            cleaned[cleaned.index(after: separator)...].allSatisfy(\.isNumber) {
             return Double(cleaned.filter { $0 != "," && $0 != "." })
