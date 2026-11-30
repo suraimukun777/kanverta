@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Keys of the number pad: a 3×4 block of digits, plus — on the conversion
-/// screen only — a column of operators ending in "=". The column is a
+/// Keys of the number pad: a 3×4 block of digits, plus a column of
+/// operators ending in "=". The column is a
 /// separate list because its five keys share the height of the four digit
 /// rows instead of lining up with them.
 struct KeypadLayout: Equatable {
@@ -13,30 +13,20 @@ struct NumberPadView: View {
     @Binding var text: String
     @ScaledMetric(relativeTo: .title2) private var buttonHeight: CGFloat = AppConstants.Layout.numberPadButtonHeight
 
-    /// Whether the keypad offers the four arithmetic operators.
-    ///
-    /// Off by default. The travel calculators (`TipCalculatorView`,
-    /// `TaxCalculatorView`, `BillSplitView`, `FeeCalculatorView`) bind plain
-    /// `@State` strings and parse with `Double(text) ?? 0`, so an operator
-    /// character in their input silently collapses the parsed result to
-    /// zero. Only the conversion screen — which routes input through
-    /// `FormulaInputRules` and evaluates it — opts in.
-    var showsOperators: Bool = false
-
     /// Called when "=" is tapped. Evaluation is async and lives in the
     /// caller's view model, so the keypad only reports the tap.
     var onCommit: (() -> Void)? = nil
 
     private var layout: KeypadLayout {
-        Self.keyLayout(showsOperators: showsOperators)
+        Self.keyLayout()
     }
 
-    /// The keypad layout for a given mode.
+    /// The keypad layout.
     ///
     /// Exposed as an internal static func (rather than kept as a private
-    /// instance property) purely so `NumberPadViewTests` can pin both
-    /// layouts without constructing or rendering the view.
-    static func keyLayout(showsOperators: Bool) -> KeypadLayout {
+    /// instance property) purely so `NumberPadViewTests` can pin it
+    /// without constructing or rendering the view.
+    static func keyLayout() -> KeypadLayout {
         KeypadLayout(
             digitRows: [
                 [.digit("1"), .digit("2"), .digit("3")],
@@ -44,9 +34,7 @@ struct NumberPadView: View {
                 [.digit("7"), .digit("8"), .digit("9")],
                 [.decimal, .digit("0"), .backspace],
             ],
-            operatorColumn: showsOperators
-                ? [.op(.divide), .op(.multiply), .op(.subtract), .op(.add), .equals]
-                : []
+            operatorColumn: [.op(.divide), .op(.multiply), .op(.subtract), .op(.add), .equals]
         )
     }
 
@@ -63,24 +51,18 @@ struct NumberPadView: View {
     }
 
     var body: some View {
-        Group {
-            if layout.operatorColumn.isEmpty {
+        // The operator column is one key wide; the digits take the other
+        // three columns' worth, as in the old 4×4 grid.
+        GeometryReader { geo in
+            let spacing = AppConstants.Layout.numberPadRowSpacing
+            let keyWidth = (geo.size.width - 3 * spacing) / 4
+            HStack(spacing: spacing) {
                 digitRows
-            } else {
-                // The operator column is one key wide; the digits take the
-                // other three columns' worth, as in the old 4×4 grid.
-                GeometryReader { geo in
-                    let spacing = AppConstants.Layout.numberPadRowSpacing
-                    let keyWidth = (geo.size.width - 3 * spacing) / 4
-                    HStack(spacing: spacing) {
-                        digitRows
-                        operatorColumn
-                            .frame(width: keyWidth)
-                    }
-                }
-                .frame(height: digitBlockHeight)
+                operatorColumn
+                    .frame(width: keyWidth)
             }
         }
+        .frame(height: digitBlockHeight)
         .padding(.horizontal)
     }
 

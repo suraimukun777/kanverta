@@ -646,7 +646,6 @@ private struct ConvertContent: View {
     private var numberPad: some View {
         NumberPadView(
             text: $viewModel.inputAmount,
-            showsOperators: true,
             onCommit: { Task { await viewModel.commitFormula() } }
         )
             .padding(.top, 4)
