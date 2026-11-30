@@ -128,12 +128,10 @@ App Store Connect では以下のスクリーンショットが必要:
 2. **通貨ペア選択画面** — 160+通貨の一覧
 3. **レートチャート画面** — 為替レート推移グラフ
 4. **カメラOCRスキャン** — 価格読み取り機能
-5. **旅行ツール画面** — チップ計算・税金計算・割り勘
-6. **ウィジェット表示例** — ホーム画面ウィジェット
-7. **ライブアクティビティ** — ロック画面でのレート追跡
-8. **Apple Watch** — watchOS アプリ
-9. **ダークモード** — ダークモードでの表示
-10. **オンボーディング** — 初回起動画面
+5. **数式入力** — 「120+35+48 =」で合計してから換算
+6. **ウィジェット表示例** — ホーム画面・ロック画面ウィジェット
+7. **ダークモード** — ダークモードでの表示
+8. **オンボーディング** — 初回起動画面
 
 ### 3.6 アプリ説明文
 
@@ -142,21 +140,20 @@ App Store Connect では以下のスクリーンショットが必要:
 ```
 Kanverta - あなたのスマート通貨換算パートナー
 
-リアルタイム為替レートで160以上の通貨を瞬時に変換。旅行・出張・オンラインショッピングに欠かせない通貨換算アプリです。
+リアルタイム為替レートで160以上の通貨を瞬時に変換。旅行・出張・オンラインショッピングに欠かせない通貨換算アプリです。開いてすぐ打てる、シンプルな換算画面1つにまとめました。
 
 主な機能:
 - 160以上の法定通貨に対応（リアルタイムレート）
 - ビットコイン、イーサリアムなど主要暗号通貨に対応
 - 金・銀などの貴金属レートにも対応
-- カメラで価格タグ・看板をスキャンして即座に変換（OCR）
+- カメラで値札・看板をスキャンして即座に換算（OCR）
+- 計算しながら換算: 「120+35+48 =」で合計してから換算
 - GPSで現地通貨を自動検出
 - レートチャートで為替推移を確認（1週間〜5年）
-- チップ計算、税金計算、割り勘機能（トラベルモード）
-- ホーム画面ウィジェットで常にレートを確認
-- Live Activityでロック画面にレートを表示
-- Apple Watch対応（文字盤コンプリケーション付き）
-- レートアラートで目標レートを通知
-- オフラインキャッシュで通信環境がなくても使える
+- よく使う通貨ペアをお気に入りに登録
+- 換算履歴を自動保存、CSV・JSONで書き出し
+- ホーム画面・ロック画面ウィジェット
+- オフラインでも最後に取得したレートで換算
 - 8言語対応（日本語、英語、中国語、韓国語、スペイン語、フランス語、ドイツ語、ポルトガル語）
 - ダークモード対応
 - 広告除去オプション（買い切り）
@@ -169,21 +166,20 @@ Kanverta - あなたのスマート通貨換算パートナー
 ```
 Kanverta - Your Smart Currency Companion
 
-Instantly convert 160+ currencies with real-time exchange rates. The essential currency converter for travel, business, and online shopping.
+Instantly convert 160+ currencies with real-time exchange rates. The essential currency converter for travel, business, and online shopping — one simple screen that's ready the moment you open it.
 
 Key Features:
 - 160+ fiat currencies with real-time rates
 - Major cryptocurrencies (Bitcoin, Ethereum, and more)
 - Precious metals (Gold, Silver)
 - Camera OCR: scan price tags and signs for instant conversion
+- Calculate as you convert: add up "120+35+48 =" and convert the total
 - GPS auto-detection of local currency
 - Rate charts with historical data (1W to 5Y)
-- Travel tools: tip calculator, tax calculator, bill splitter
-- Home screen widgets for quick rate checks
-- Live Activity for lock screen rate tracking
-- Apple Watch app with complications
-- Rate alerts for target exchange rates
-- Offline cache for use without connectivity
+- Favorite currency pairs
+- Automatic conversion history with CSV / JSON export
+- Home screen and lock screen widgets
+- Works offline with the last downloaded rates
 - 8 languages supported
 - Dark mode
 - One-time purchase to remove ads
@@ -195,12 +191,12 @@ Your perfect travel companion. At the airport, restaurant, or while shopping —
 
 **日本語:**
 ```
-通貨換算,為替レート,通貨変換,外貨両替,為替計算,旅行,海外旅行,チップ計算,暗号通貨,ビットコイン,ウィジェット,OCR,カメラ,レートアラート
+通貨換算,為替レート,通貨変換,外貨両替,為替計算,旅行,海外旅行,電卓,暗号通貨,ビットコイン,ウィジェット,OCR,カメラ,値札,レート
 ```
 
 **英語:**
 ```
-currency converter,exchange rate,money converter,travel,forex,tip calculator,bitcoin,crypto,widget,OCR,scanner,live rate,watch
+currency,converter,exchange rate,money,travel,forex,calculator,bitcoin,crypto,widget,OCR,scan,gold
 ```
 
 ### 3.8 プライバシーポリシー URL
