@@ -1194,6 +1194,30 @@ final class ConvertViewModelTests: XCTestCase {
         XCTAssertEqual(sut.formattedResult, "―")
     }
 
+    // MARK: - カメラで読んだ金額
+
+    /// 円は小数のない通貨なので、1234.00 ではなく 1234 と入れる。
+    func testApplyScannedValueWritesZeroDecimalCurrencyWithoutDecimals() {
+        let sut = makeFormulaViewModel()
+        sut.applyScannedValue(1234, from: "JPY", to: "USD")
+        XCTAssertEqual(sut.fromCurrency, "JPY")
+        XCTAssertEqual(sut.toCurrency, "USD")
+        XCTAssertEqual(sut.inputAmount, "1234")
+    }
+
+    func testApplyScannedValueDropsTrailingZeros() {
+        let sut = makeFormulaViewModel()
+        sut.applyScannedValue(12.5, from: "USD", to: "JPY")
+        XCTAssertEqual(sut.inputAmount, "12.5")
+    }
+
+    /// 小数2桁で書くと 0.00 になって値が消える。
+    func testApplyScannedValueKeepsCryptoDecimals() {
+        let sut = makeFormulaViewModel()
+        sut.applyScannedValue(0.00123, from: "BTC", to: "USD")
+        XCTAssertEqual(sut.inputAmount, "0.00123")
+    }
+
     /// 履歴に残るのは式ではなく確定後の値。入力中は残さない。
     func testCommittedFormulaIsSavedToHistoryAsItsValue() async throws {
         let sut = makeFormulaViewModel()

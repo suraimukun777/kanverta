@@ -190,6 +190,16 @@ final class ConvertViewModel {
         scheduleConversion()
     }
 
+    /// A price picked on the camera screen, together with the pair chosen
+    /// there. Written in the from-currency's own form (`1234`, not `1234.00`).
+    func applyScannedValue(_ value: Double, from: String, to: String) {
+        batchUpdate(
+            from: from,
+            to: to,
+            amount: NumberFormattingHelper.formatAmountForInput(value, currencyCode: from)
+        )
+    }
+
     // MARK: - Rate Fetch
 
     /// Fetches the rate for the current pair without requiring an input amount.
@@ -409,7 +419,7 @@ final class ConvertViewModel {
             // The user may have kept typing while this was suspended; the
             // value belongs to an expression that is no longer on screen.
             guard inputAmount == expression else { return }
-            inputAmount = NumberFormattingHelper.formatCommittedFormulaValue(value, currencyCode: fromCurrency)
+            inputAmount = NumberFormattingHelper.formatAmountForInput(value, currencyCode: fromCurrency)
         } catch FormulaError.divisionByZero {
             guard inputAmount == expression else { return }
             // FormulaError.errorDescription is an English literal for logs;

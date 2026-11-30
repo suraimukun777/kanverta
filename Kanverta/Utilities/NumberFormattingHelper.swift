@@ -20,13 +20,14 @@ enum NumberFormattingHelper {
         return String(format: "%.\(decimals)f", value)
     }
 
-    /// A formula's value written back into the input field after "=".
+    /// A computed amount written into the input field: a formula's value
+    /// after "=", or a price read by the camera.
     ///
     /// Rounded like `formatRawAmount`, except crypto and metals keep 8
     /// decimals (2 would turn `0.001×3` BTC into 0). Trailing zeros are
     /// dropped so `100+5` reads `105`, not `105.00` — the user may keep
     /// typing digits onto it.
-    static func formatCommittedFormulaValue(_ value: Double, currencyCode: String) -> String {
+    static func formatAmountForInput(_ value: Double, currencyCode: String) -> String {
         let decimals: Int
         if AppConstants.Currency.zeroDecimalCurrencies.contains(currencyCode) {
             decimals = 0

@@ -209,7 +209,7 @@ private struct ConvertContent: View {
                     initialFromCurrency: viewModel.fromCurrency,
                     initialToCurrency: viewModel.toCurrency
                 ) { value, fromCode, toCode in
-                    viewModel.batchUpdate(from: fromCode, to: toCode, amount: String(format: "%.2f", value))
+                    viewModel.applyScannedValue(value, from: fromCode, to: toCode)
                 }
             }
             .onAppear {
