@@ -67,7 +67,6 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         NSCameraUsageDescription: "Kanverta uses the camera to scan values from price tags, signs, and documents for instant conversion."
         NSLocationWhenInUseUsageDescription: "Kanverta uses your location to automatically detect the local currency when traveling."
-        NSUserTrackingUsageDescription: "This identifier will be used to deliver personalized ads to you."
         GADApplicationIdentifier: "ca-app-pub-2763721533442169~5190400155"
         SKAdNetworkItems:
           - SKAdNetworkIdentifier: "cstr6suwn9.skadnetwork"

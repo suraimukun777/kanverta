@@ -1,3 +1,2 @@
-"NSUserTrackingUsageDescription" = "Diese Kennung wird verwendet, um Ihnen personalisierte Werbung anzuzeigen.";
 "NSCameraUsageDescription" = "Kanverta nutzt die Kamera, um Beträge von Preisschildern, Schildern und Dokumenten für eine sofortige Umrechnung zu scannen.";
 "NSLocationWhenInUseUsageDescription" = "Kanverta nutzt Ihren Standort, um auf Reisen automatisch die lokale Währung zu erkennen.";

@@ -184,8 +184,8 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta -sdk iphonesimulato
 - **オフラインサポート**: キャッシュ期限切れ時もオフラインであれば古いキャッシュをフォールバック使用。`ConvertScreen` にオフラインバナー表示
 - **FormulaParser セキュリティ制限**: 入力長(500)、ネスト深度(10)、トークン数(200)、数値桁数(18) の上限バリデーションを実装済み
 - **DIContainer**: サービス登録は `KanvertaApp.registerServices()` で行う。新しいサービス追加時はここに登録すること
-- **ATT**: `KanvertaApp` でアプリ Active 時に `ATTrackingManager.requestTrackingAuthorization` を呼び出し。1秒遅延で表示
-- **PrivacyInfo.xcprivacy**: Apple Privacy Manifest 実装済み。AdMob トラッキングドメイン、広告ID収集、UserDefaults/DiskSpace API を宣言。**位置情報データ収集宣言（`NSPrivacyCollectedDataTypeCoarseLocation`）の追加が必要**
+- **追跡しない**: App Tracking Transparency の確認は出さない。広告は `BannerAdView.nonPersonalizedRequest()`（AdMob `npa=1`）でパーソナライズなし。`PrivacyInfo.xcprivacy` も `NSPrivacyTracking = false`
+- **PrivacyInfo.xcprivacy**: Apple Privacy Manifest 実装済み。デバイスID（追跡なし・第三者広告）、おおよその位置情報（アプリ機能）、UserDefaults/DiskSpace API を宣言
 - **プライバシーポリシー**: `docs/privacy-policy.html` に日英両方で作成済み。ホスティング後に App Store Connect に URL 登録が必要
 - **App Store 提出ガイド**: `docs/RELEASE.md` に包括的な提出手順（メタデータ、スクリーンショット要件、実機テストチェックリスト、審査リジェクト対策）を記載
 - **SwiftData マイグレーション**: `Models/SchemaVersions.swift` に `SchemaV1`（VersionedSchema）と `KanvertaMigrationPlan`（SchemaMigrationPlan）を定義。`KanvertaApp.swift` で `migrationPlan: KanvertaMigrationPlan.self` を設定済み

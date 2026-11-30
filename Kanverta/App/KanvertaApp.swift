@@ -2,13 +2,10 @@ import SwiftUI
 import SwiftData
 import OSLog
 import GoogleMobileAds
-import AppTrackingTransparency
 
 @main
 struct KanvertaApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    @Environment(\.scenePhase) private var scenePhase
-    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     let modelContainer: ModelContainer
 
     init() {
@@ -61,18 +58,6 @@ struct KanvertaApp: App {
                 .tint(Color.kanvertaAccent)
         }
         .modelContainer(modelContainer)
-        .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active && hasCompletedOnboarding {
-                requestTrackingAuthorization()
-            }
-        }
-    }
-
-    private func requestTrackingAuthorization() {
-        guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            ATTrackingManager.requestTrackingAuthorization { _ in }
-        }
     }
 
     // MARK: - DI Registration

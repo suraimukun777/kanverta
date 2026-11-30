@@ -24,11 +24,21 @@ struct BannerAdView: UIViewRepresentable {
             .first { $0.isKeyWindow }?
             .rootViewController
         banner.delegate = context.coordinator
-        banner.load(GADRequest())
+        banner.load(Self.nonPersonalizedRequest())
         return banner
     }
 
     func updateUIView(_ uiView: GADBannerView, context: Context) {}
+
+    /// Kanverta doesn't track: it never asks for App Tracking Transparency
+    /// permission, and asks AdMob for non-personalized ads (`npa=1`) only.
+    static func nonPersonalizedRequest() -> GADRequest {
+        let request = GADRequest()
+        let extras = GADExtras()
+        extras.additionalParameters = ["npa": "1"]
+        request.register(extras)
+        return request
+    }
 
     func sizeThatFits(
         _ proposal: ProposedViewSize,

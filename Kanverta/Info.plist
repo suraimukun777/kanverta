@@ -28,8 +28,6 @@
 	<string>Kanverta uses the camera to scan values from price tags, signs, and documents for instant conversion.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Kanverta uses your location to automatically detect the local currency when traveling.</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>This identifier will be used to deliver personalized ads to you.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

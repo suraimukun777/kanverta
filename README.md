@@ -191,7 +191,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
 
 ### 実装済み
 
-- App Tracking Transparency (ATT) ダイアログ
+- 追跡しない（ATT の確認なし、広告はパーソナライズなし）
 - PrivacyInfo.xcprivacy（Apple Privacy Manifest）
 - プライバシーポリシー HTML（`docs/privacy-policy.html`、日本語・英語）
 - AdMob 本番ID 設定（Debug はテストID / Release は本番ID）

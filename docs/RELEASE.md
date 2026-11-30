@@ -209,9 +209,11 @@ currency,converter,exchange rate,money,travel,forex,calculator,bitcoin,crypto,wi
 
 App Store Connect の「Appのプライバシー」セクションで以下を回答:
 
+Kanverta は追跡しない（2026-12-01 以降）。App Tracking Transparency の確認は出さず、AdMob にはパーソナライズしない広告（`npa=1`）だけを求める。「追跡に使用されるデータ」は無し。
+
 | データの種類 | 収集有無 | 用途 | ユーザーにリンク | トラッキング |
 |-------------|---------|------|----------------|------------|
-| デバイスID（広告ID/IDFA） | はい | 第三者広告（AdMob） | いいえ | はい |
+| デバイスID | はい | 第三者広告（AdMob、パーソナライズなし） | いいえ | いいえ |
 | おおよその位置情報 | はい | アプリ機能（GPS通貨検出）、第三者広告 | いいえ | いいえ |
 | 使用状況データ | はい | 第三者広告（AdMob） | いいえ | いいえ |
 
@@ -264,7 +266,6 @@ xcodegen generate
    - カメラ OCR が動作すること
    - GPS 通貨検出が動作すること
    - オフライン時にキャッシュが機能すること
-   - ATT ダイアログが表示されること
 
 ### 4.6 審査提出
 
@@ -326,12 +327,10 @@ xcodegen generate
 - [ ] 広告の読み込みに失敗した場合のフォールバック動作
 - [ ] 課金後に広告が非表示になること
 
-### 5.8 App Tracking Transparency
+### 5.8 追跡しないこと
 
-- [ ] ATT ダイアログがオンボーディング完了後に表示される
-- [ ] 「許可」を選択した場合、パーソナライズ広告が配信される
-- [ ] 「許可しない」を選択した場合でもアプリの全機能が使える
-- [ ] ATT ダイアログは1回のみ表示される（2回目以降は表示されない）
+- [ ] 起動しても「追跡を許可しますか」の確認が出ない
+- [ ] 広告は表示される（パーソナライズなし）
 
 ### 5.10 ネットワーク・オフライン
 
@@ -349,10 +348,10 @@ xcodegen generate
 |--------------|------|----------|
 | プライバシーポリシーURLが未設定 | GitHub Pages 等でホスティングして登録 | 要対応 |
 | PrivacyInfo.xcprivacy の不備 | 位置情報のデータ収集宣言を追加（下記参照） | 要対応 |
-| ATT 未実装 | 実装済み（`KanvertaApp.swift`） | 完了 |
+| ATT | 追跡しないので不要（確認を出さない） | 完了 |
 | NSCameraUsageDescription が不十分 | 具体的な説明を8言語で記載済み | 完了 |
 | NSLocationWhenInUseUsageDescription が不十分 | 具体的な説明を8言語で記載済み | 完了 |
-| NSUserTrackingUsageDescription が不十分 | 8言語で記載済み | 完了 |
+| NSUserTrackingUsageDescription | 追跡しないので削除 | 完了 |
 
 #### PrivacyInfo.xcprivacy への位置情報宣言追加が必要
 
@@ -408,11 +407,11 @@ xcodegen generate
 
 - [x] AdMob App ID が本番用に設定済み（`project.yml` / `Info.plist`）
 - [x] AdMob 広告ユニット ID が `#if DEBUG` で切り替え済み（`Constants.swift`）
-- [x] ATT（App Tracking Transparency）実装済み（`KanvertaApp.swift`）
+- [x] 追跡しない（ATT の確認なし、AdMob はパーソナライズなし）
 - [x] PrivacyInfo.xcprivacy 作成済み（DeviceID、UserDefaults、DiskSpace 宣言）
 - [x] プライバシーポリシー HTML 作成済み（`docs/privacy-policy.html`）
 - [x] 8言語ローカライズ完了（en, ja, zh-Hans, ko, es, fr, de, pt-BR）
-- [x] 全8言語で InfoPlist.strings 設定済み（Camera, Location, Tracking）
+- [x] 全8言語で InfoPlist.strings 設定済み（Camera, Location）
 - [x] Localizable.strings 全8言語で254キー一致
 - [x] App Icon 1024x1024 PNG 設定済み
 - [x] SwiftData マイグレーション設定済み
@@ -447,7 +446,6 @@ xcodegen generate
 - [ ] ウィジェットが実機で動作確認済み
 - [ ] StoreKit 2 サンドボックス購入が動作確認済み
 - [ ] AdMob 広告が Release ビルドで表示確認済み
-- [ ] ATT ダイアログが表示確認済み
 - [ ] オフラインキャッシュが動作確認済み
 
 ---
@@ -460,8 +458,8 @@ xcodegen generate
 |------|----------|------|
 | PrivacyInfo.xcprivacy | 要修正 | 位置情報データ収集の宣言が欠落 |
 | プライバシーポリシー HTML | 合格（軽微な改善推奨） | GPS通貨検出の独立セクション追加を推奨 |
-| ATT 実装 | 合格 | `KanvertaApp.swift` で適切に実装 |
-| Info.plist 権限キー | 合格 | Camera, Location, Tracking の3キーすべて設定済み |
+| 追跡 | 合格 | 追跡しない（ATT 不要） |
+| Info.plist 権限キー | 合格 | Camera, Location の2キー設定済み |
 | InfoPlist.strings | 合格 | 全8言語で3キーずつ翻訳済み |
 | AdMob Debug/Release 切替 | 合格 | `#if DEBUG` で適切に切り替え |
 | GADApplicationIdentifier | 合格 | 本番 App ID 設定済み |
@@ -473,7 +471,7 @@ xcodegen generate
 |------|----------|------|
 | 8言語ディレクトリ | 合格 | en, ja, zh-Hans, ko, es, fr, de, pt-BR すべて存在 |
 | Localizable.strings キー一致 | 合格 | 全言語254キーで完全一致 |
-| InfoPlist.strings | 合格 | 全言語で Camera, Location, Tracking の3キー翻訳済み |
+| InfoPlist.strings | 合格 | 全言語で Camera, Location の2キー翻訳済み |
 
 ### ビルド設定
 

@@ -1,3 +1,2 @@
-"NSUserTrackingUsageDescription" = "パーソナライズされた広告を表示するために使用されます。";
 "NSCameraUsageDescription" = "Kanvertaは価格タグや看板などから金額を読み取り、即時変換するためにカメラを使用します。";
 "NSLocationWhenInUseUsageDescription" = "旅行中に現地通貨を自動検出するために位置情報を使用します。";
