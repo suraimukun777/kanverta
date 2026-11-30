@@ -75,7 +75,6 @@ enum AppConstants {
     }
 
     enum Layout {
-        static let bannerAdHeight: CGFloat = 50
         static let numberPadButtonHeight: CGFloat = 56
         /// 大きい画面でテンキーを伸ばすときの、キー1つの高さの上限。
         static let numberPadMaxButtonHeight: CGFloat = 96

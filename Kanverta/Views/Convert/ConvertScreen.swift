@@ -51,6 +51,8 @@ private struct ConvertContent: View {
     @State private var longPressFired = false
     @State private var favoriteToast: FavoriteToast?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    private var layout: ConvertLayout { ConvertLayout(isRegularWidth: horizontalSizeClass == .regular) }
     @State private var contentHeight: CGFloat = 0
 
     var body: some View {
@@ -72,7 +74,7 @@ private struct ConvertContent: View {
                 ZStack(alignment: .top) {
                     VStack(spacing: 0) {
                         ScrollView {
-                            VStack(spacing: compact ? 6 : 10) {
+                            VStack(spacing: compact ? 2 : 10) {
                                 fromCard
                                 // On short screens (iPhone SE, especially with the
                                 // ad banner) the swap button straddles the two
@@ -102,6 +104,10 @@ private struct ConvertContent: View {
                     }
                     .padding(.horizontal, 12)
                     .padding(.bottom, 4)
+                    // iPad: a centered, larger column instead of edge to edge.
+                    .dynamicTypeSize(layout.typeSize(for: dynamicTypeSize))
+                    .frame(maxWidth: layout.maxContentWidth ?? .infinity)
+                    .frame(maxWidth: .infinity)
 
                     // 通常フローに入れると換算カードが押し下げられて画面が
                     // 揺れるので、重ねて出す。
@@ -126,7 +132,7 @@ private struct ConvertContent: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: 12 * layout.scale) {
                         Button { showHistory = true } label: {
                             Image(systemName: "clock.arrow.circlepath")
                         }
@@ -139,15 +145,18 @@ private struct ConvertContent: View {
                         .accessibilityIdentifier("chartButton")
                         .accessibilityLabel(String(localized: "convert.chart"))
                     }
+                    .font(layout.toolbarIconFont)
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button { showCamera = true } label: {
                         Image(systemName: "camera")
+                            .font(layout.toolbarIconFont)
                             .foregroundStyle(Color.kanvertaAccent)
                     }
                     .accessibilityLabel(String(localized: "accessibility.cameraOCR"))
                     Button { showSettings = true } label: {
                         Image(systemName: "gearshape")
+                            .font(layout.toolbarIconFont)
                     }
                     .accessibilityIdentifier("settingsButton")
                     .accessibilityLabel(String(localized: "nav.settings"))
@@ -318,7 +327,7 @@ private struct ConvertContent: View {
                 .accessibilityIdentifier("convertFrom")
 
                 Text(viewModel.formattedInput)
-                    .font(.system(size: 56, weight: .semibold, design: .rounded))
+                    .font(.system(size: layout.amountFontSize, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
                     .contentTransition(.numericText())
@@ -366,7 +375,7 @@ private struct ConvertContent: View {
                             .accessibilityIdentifier("resultDisplay")
                     }
                 }
-                .font(.system(size: 56, weight: .semibold, design: .rounded))
+                .font(.system(size: layout.amountFontSize, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .animation(.snappy, value: viewModel.formattedResult)
@@ -663,7 +672,11 @@ private struct ConvertContent: View {
             text: $viewModel.inputAmount,
             fittedHeight: dynamicTypeSize.isAccessibilitySize
                 ? nil
-                : NumberPadView.fittedButtonHeight(availableHeight: availableHeight, contentHeight: contentHeight),
+                : NumberPadView.fittedButtonHeight(
+                    availableHeight: availableHeight,
+                    contentHeight: contentHeight,
+                    maxHeight: AppConstants.Layout.numberPadMaxButtonHeight * layout.scale
+                ),
             onCommit: { Task { await viewModel.commitFormula() } }
         )
             .padding(.top, 4)
@@ -678,7 +691,11 @@ private struct ConvertContent: View {
             // its `@ScaledMetric buttonHeight` resolves against the environment
             // NumberPadView is *placed* in, so a modifier applied inside its own
             // body only reaches the labels and leaves the height uncapped.
-            .dynamicTypeSize(...DynamicTypeSize.large)
+            // On iPad the key labels are fixed one step larger instead, to
+            // match the larger keys there.
+            .dynamicTypeSize(layout.isRegularWidth
+                ? DynamicTypeSize.xxxLarge...DynamicTypeSize.xxxLarge
+                : DynamicTypeSize.xSmall...DynamicTypeSize.large)
     }
 
     // MARK: - Loading Placeholder

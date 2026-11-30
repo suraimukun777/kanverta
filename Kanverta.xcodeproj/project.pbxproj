@@ -54,6 +54,7 @@
 		7EBCAE9C3F89A2F643B706FC /* ConversionStateStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF711DB42D5B1D2EB7F097F2 /* ConversionStateStoreTests.swift */; };
 		7EC1EA61BB5449D81F57D6FD /* Locale+CountryInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA6EB48A14EED2D5CCB4E13 /* Locale+CountryInfo.swift */; };
 		80C76B3DE1C08AFF556C90F1 /* ConvertViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6697D16C2DC9A4A1B303CFE /* ConvertViewModel.swift */; };
+		8286B55A3899054198E44494 /* ConvertLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08A7923E0C283A4C823B805F /* ConvertLayout.swift */; };
 		8CC267BE38F8630D35AF00C1 /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 624CA3B9CED8D94BC8173CDE /* SharedConstants.swift */; };
 		8D2E14D8C2F323E69CF6167E /* AnimatedSwapButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1286D4567D4AF793916F7C /* AnimatedSwapButton.swift */; };
 		8E664992AD3A2D427A708869 /* Configuration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 93869E685E156FE08DBE809E /* Configuration.storekit */; };
@@ -84,6 +85,7 @@
 		C47105F5D26E72EF59B0B213 /* LoadingShimmerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60A3EADE28FAB6E290C7509 /* LoadingShimmerView.swift */; };
 		C799FC4BDA6AB2BB5AEAB43F /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 624CA3B9CED8D94BC8173CDE /* SharedConstants.swift */; };
 		CBED6247BE5233FF60E3E39E /* SharingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAF2223669E12FE9BD249634 /* SharingService.swift */; };
+		CF7D488964DC61D0003FFD5E /* ConvertLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4442C558AD6A881D14D6F094 /* ConvertLayoutTests.swift */; };
 		D02FF77C6E81BDBBAAF8F75A /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0214737D613D16CA70E20766 /* EmptyStateView.swift */; };
 		D47EFE48B75131C7D8F07E8D /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D151A25964A2C1F7F0964DDA /* ShareSheet.swift */; };
 		D6BD6056E8ED8E1926DDDCF5 /* NumberFormattingHelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD77770468DA9C50CFB339AB /* NumberFormattingHelperTests.swift */; };
@@ -156,6 +158,7 @@
 		016EF812FC644CF9FE145D62 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		0214737D613D16CA70E20766 /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
 		05D5EF3AF6E0A6EDD5CA2F29 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
+		08A7923E0C283A4C823B805F /* ConvertLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertLayout.swift; sourceTree = "<group>"; };
 		08C668CB4BF96F15E4EEEE2C /* DIContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DIContainer.swift; sourceTree = "<group>"; };
 		097F2CECD72F18487A284308 /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
 		0EFAA8A7FE67A0470E950872 /* CurrencyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyService.swift; sourceTree = "<group>"; };
@@ -187,6 +190,7 @@
 		3EF6CE4BD6B79BB5F0441219 /* LockScreenWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenWidget.swift; sourceTree = "<group>"; };
 		40DE38BB1736A5537E2976A2 /* ConversionStateStoreMocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionStateStoreMocks.swift; sourceTree = "<group>"; };
 		429795F529B23C67CC45ADC2 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		4442C558AD6A881D14D6F094 /* ConvertLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertLayoutTests.swift; sourceTree = "<group>"; };
 		45BEC4C1FBCBA68A50B4DD99 /* ConversionStateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionStateStore.swift; sourceTree = "<group>"; };
 		47A362851ADE1B9783289E12 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreManager.swift; sourceTree = "<group>"; };
 		49C12C26E49A6B0E1C0791A8 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -295,6 +299,7 @@
 			children = (
 				B0D990F6F482942BC65BEB64 /* AppError.swift */,
 				D01464DD85FFE2D0FBBA10F1 /* Constants.swift */,
+				08A7923E0C283A4C823B805F /* ConvertLayout.swift */,
 				08C668CB4BF96F15E4EEEE2C /* DIContainer.swift */,
 				1AA45010BCB1229A38F27A71 /* FormulaInputRules.swift */,
 				5FEA130578BCFD192F125019 /* HapticManager.swift */,
@@ -519,6 +524,7 @@
 		B5F22EF4B7FFDD7C0AE380C3 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				4442C558AD6A881D14D6F094 /* ConvertLayoutTests.swift */,
 				1BE481B09E4F117D8D2E9095 /* NumberPadViewTests.swift */,
 			);
 			path = Views;
@@ -795,6 +801,7 @@
 				68BE45DB79A280A08A4CF355 /* ContextPresetPills.swift in Sources */,
 				206302EC01240233E2803A58 /* ConversionHistory.swift in Sources */,
 				234E3D4968CB2C15970F9B87 /* ConversionStateStore.swift in Sources */,
+				8286B55A3899054198E44494 /* ConvertLayout.swift in Sources */,
 				E635D44732F74B85AD0D94B9 /* ConvertScreen.swift in Sources */,
 				80C76B3DE1C08AFF556C90F1 /* ConvertViewModel.swift in Sources */,
 				9F556A3E3E0E2143FE1F8C89 /* CurrencyPickerSheet.swift in Sources */,
@@ -861,6 +868,7 @@
 				01B85028752554727EC45CC0 /* ConstantsTests.swift in Sources */,
 				EA4CEC0A4CD6AEF5A730EE0D /* ConversionStateStoreMocks.swift in Sources */,
 				7EBCAE9C3F89A2F643B706FC /* ConversionStateStoreTests.swift in Sources */,
+				CF7D488964DC61D0003FFD5E /* ConvertLayoutTests.swift in Sources */,
 				71BE501F9ECEBA9990F85781 /* ConvertViewModelTests.swift in Sources */,
 				0A1BBA274B39B0AD72697EEA /* CurrencyServiceMocks.swift in Sources */,
 				31CBEC9704B38F8DFB6E4949 /* DIContainerTests.swift in Sources */,

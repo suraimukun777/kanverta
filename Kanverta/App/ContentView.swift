@@ -45,8 +45,10 @@ struct ContentView: View {
             ConvertScreen()
 
             if !AdManager.shared.isAdFree {
+                // Height comes from BannerAdView.sizeThatFits (Google's adaptive
+                // size: about 50pt on iPhone, taller on iPad). A fixed 50pt frame
+                // let the taller iPad ad spill over the keypad's bottom row.
                 BannerAdView()
-                    .frame(height: AppConstants.Layout.bannerAdHeight)
                     .background(Color(.systemBackground).ignoresSafeArea(edges: .bottom))
             }
         }

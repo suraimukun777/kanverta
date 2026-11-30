@@ -15,6 +15,9 @@ struct BannerAdView: UIViewRepresentable {
     func makeUIView(context: Context) -> GADBannerView {
         let banner = GADBannerView()
         banner.adUnitID = AppConstants.Ads.bannerAdUnitID
+        // Same adaptive size that sizeThatFits reports, so the ad Google serves
+        // (taller on iPad) matches the space the layout gives it.
+        banner.adSize = GADCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(UIScreen.main.bounds.width)
         banner.rootViewController = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
