@@ -54,4 +54,34 @@ final class WidgetDataServiceTests: XCTestCase {
         WidgetDataService.swapPair()
         XCTAssertEqual(WidgetDataService.loadRateTracker().currentRate, 160, accuracy: 1e-9)
     }
+
+    // MARK: - Rate fetched by the widget
+
+    func testFetchedRateUpdatesCurrentPreviousAndHistory() {
+        WidgetDataService.saveConversion(from: "USD", to: "JPY", rate: 150, previousRate: 149)
+        let before = WidgetDataService.loadRateTracker().rateHistory.count
+        WidgetDataService.applyFetchedRate(155, from: "USD", to: "JPY")
+        let data = WidgetDataService.loadRateTracker()
+        XCTAssertEqual(data.currentRate, 155)
+        XCTAssertEqual(data.previousRate, 150)
+        XCTAssertEqual(data.rateHistory.last, 155)
+        XCTAssertEqual(data.rateHistory.count, min(before + 1, 10))
+    }
+
+    func testFetchedRateForOtherPairIsIgnored() {
+        WidgetDataService.saveConversion(from: "USD", to: "JPY", rate: 150, previousRate: 149)
+        WidgetDataService.applyFetchedRate(0.9, from: "USD", to: "EUR")
+        XCTAssertEqual(WidgetDataService.loadQuickConvert().rate, 150)
+    }
+
+    func testUnchangedFetchedRateOnlyRefreshesTimestamp() {
+        WidgetDataService.saveConversion(from: "USD", to: "JPY", rate: 150, previousRate: 149)
+        let history = WidgetDataService.loadRateTracker().rateHistory
+        let later = Date().addingTimeInterval(120)
+        WidgetDataService.applyFetchedRate(150, from: "USD", to: "JPY", now: later)
+        let data = WidgetDataService.loadRateTracker()
+        XCTAssertEqual(data.previousRate, 149)
+        XCTAssertEqual(data.rateHistory, history)
+        XCTAssertEqual(WidgetDataService.loadQuickConvert().lastUpdated.timeIntervalSince1970, later.timeIntervalSince1970, accuracy: 1)
+    }
 }

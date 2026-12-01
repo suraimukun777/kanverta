@@ -154,14 +154,12 @@ struct FavoritesListView: View {
         for (index, item) in ordered.enumerated() {
             item.displayOrder = index
         }
-        store.syncToWidget()
     }
 
     private func deleteFavorites(at offsets: IndexSet) {
         for index in offsets {
             modelContext.delete(favorites[index])
         }
-        store.syncToWidget()
     }
 }
 

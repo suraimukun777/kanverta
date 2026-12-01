@@ -56,7 +56,7 @@ struct ContentView: View {
         .onAppear {
             seedDefaultDataIfNeeded()
         }
-        // Keep the favorites' rates (widget, favorites list, multi-currency
+        // Keep the favorites' rates (favorites list, multi-currency
         // row) current: on launch and whenever the app comes back.
         .task { await refreshFavoriteRates() }
         .onChange(of: scenePhase) { _, phase in
@@ -88,6 +88,5 @@ struct ContentView: View {
         } catch {
             Logger.data.error("Failed to save seed data: \(error.localizedDescription)")
         }
-        store.syncToWidget()
     }
 }

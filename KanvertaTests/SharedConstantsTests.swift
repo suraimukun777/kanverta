@@ -42,7 +42,6 @@ final class SharedConstantsTests: XCTestCase {
         XCTAssertEqual(SharedConstants.WidgetKey.currentRate, "widget.currentRate")
         XCTAssertEqual(SharedConstants.WidgetKey.previousRate, "widget.previousRate")
         XCTAssertEqual(SharedConstants.WidgetKey.rateHistory, "widget.rateHistory")
-        XCTAssertEqual(SharedConstants.WidgetKey.favorites, "widget.favorites")
         XCTAssertEqual(SharedConstants.WidgetKey.lastUpdated, "widget.lastUpdated")
     }
 
@@ -53,7 +52,6 @@ final class SharedConstantsTests: XCTestCase {
             SharedConstants.WidgetKey.currentRate,
             SharedConstants.WidgetKey.previousRate,
             SharedConstants.WidgetKey.rateHistory,
-            SharedConstants.WidgetKey.favorites,
             SharedConstants.WidgetKey.lastUpdated,
         ]
         for key in keys {
@@ -69,7 +67,6 @@ final class SharedConstantsTests: XCTestCase {
             SharedConstants.WidgetKey.currentRate,
             SharedConstants.WidgetKey.previousRate,
             SharedConstants.WidgetKey.rateHistory,
-            SharedConstants.WidgetKey.favorites,
             SharedConstants.WidgetKey.lastUpdated,
         ]
         XCTAssertEqual(keys.count, Set(keys).count, "All widget keys should be unique")
@@ -97,44 +94,5 @@ final class SharedConstantsTests: XCTestCase {
         let placeholder = LockScreenData.placeholder
         XCTAssertEqual(placeholder.pair, "USD/JPY")
         XCTAssertEqual(placeholder.rate, "--")
-    }
-
-    func testSharedFavoriteCodable() throws {
-        let favorite = SharedFavorite(
-            id: UUID(),
-            fromCurrency: "USD",
-            toCurrency: "EUR",
-            rate: 0.92
-        )
-
-        let data = try JSONEncoder().encode(favorite)
-        let decoded = try JSONDecoder().decode(SharedFavorite.self, from: data)
-
-        XCTAssertEqual(decoded.id, favorite.id)
-        XCTAssertEqual(decoded.fromCurrency, "USD")
-        XCTAssertEqual(decoded.toCurrency, "EUR")
-        XCTAssertEqual(decoded.rate, 0.92)
-    }
-
-    func testSharedFavoriteCodableWithNilRate() throws {
-        let favorite = SharedFavorite(
-            id: UUID(),
-            fromCurrency: "JPY",
-            toCurrency: "GBP",
-            rate: nil
-        )
-
-        let data = try JSONEncoder().encode(favorite)
-        let decoded = try JSONDecoder().decode(SharedFavorite.self, from: data)
-
-        XCTAssertEqual(decoded.fromCurrency, "JPY")
-        XCTAssertEqual(decoded.toCurrency, "GBP")
-        XCTAssertNil(decoded.rate)
-    }
-
-    func testSharedFavoriteIdentifiable() {
-        let id = UUID()
-        let favorite = SharedFavorite(id: id, fromCurrency: "USD", toCurrency: "EUR", rate: nil)
-        XCTAssertEqual(favorite.id, id)
     }
 }

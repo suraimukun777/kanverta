@@ -13,10 +13,13 @@ struct RateTrackerProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<RateTrackerEntry>) -> Void) {
-        let entry = entryFromService()
-        let nextUpdate = Calendar.current.date(byAdding: .hour, value: 1, to: Date()) ?? Date().addingTimeInterval(3600)
-        let timeline = Timeline(entries: [entry], policy: .after(nextUpdate))
-        completion(timeline)
+        // Fetch the pair's rate first when it's over an hour old, so the
+        // widget stays current even if the app isn't opened.
+        Task {
+            await WidgetRateRefresher.refreshIfStale()
+            let nextUpdate = Date().addingTimeInterval(WidgetRateRefresher.maxAge)
+            completion(Timeline(entries: [entryFromService()], policy: .after(nextUpdate)))
+        }
     }
 
     private func entryFromService() -> RateTrackerEntry {
@@ -83,7 +86,7 @@ struct RateTrackerEntryView: View {
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(entry.currentRate > 0 ? WidgetFavoritesContent.formatRate(entry.currentRate) : "--")
+                    Text(entry.currentRate > 0 ? WidgetRateFormat.format(entry.currentRate) : "--")
                         .font(.system(.title2, design: .rounded, weight: .bold))
 
                     if entry.currentRate > 0, entry.previousRate > 0 {
@@ -176,6 +179,7 @@ struct RateTrackerWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: RateTrackerProvider()) { entry in
             RateTrackerEntryView(entry: entry)
+                .widgetURL(WidgetDeepLink.url(from: entry.fromCurrency, to: entry.toCurrency))
                 .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Rate Tracker")

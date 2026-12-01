@@ -144,6 +144,17 @@ final class NavigationUITests: KanvertaUITestBase {
         XCTAssertEqual(app.tabBars.count, 0, "換算だけのアプリなのでタブバーは出さない")
     }
 
+    /// ウィジェットをタップしたときのリンクで、そのペアの換算画面になる。
+    func testWidgetLinkOpensItsPair() {
+        let input = app.staticTexts["inputDisplay"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        // 前回の実行で選ばれたままの通貨にならないよう、今と違う通貨を選ぶ。
+        let target = input.label.contains("CHF") ? "GBP" : "CHF"
+        app.open(URL(string: "kanverta://convert?from=\(target)&to=KRW")!)
+        expectation(for: NSPredicate(format: "label CONTAINS %@", target), evaluatedWith: input)
+        waitForExpectations(timeout: 5)
+    }
+
     func testOpenSettings() {
         let settingsButton = app.buttons["settingsButton"]
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 3))

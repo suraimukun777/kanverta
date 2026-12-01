@@ -45,7 +45,6 @@ struct FavoritesStore {
                 )
             )
         }
-        syncToWidget()
         return true
     }
 
@@ -58,7 +57,6 @@ struct FavoritesStore {
             displayOrder: maxOrder + 1
         )
         modelContext.insert(favorite)
-        syncToWidget()
     }
 
     /// 「+」シート経由で同一ペアが重複登録されていても、まとめて全部消す。
@@ -66,7 +64,6 @@ struct FavoritesStore {
         for favorite in matches(from: from, to: to) {
             modelContext.delete(favorite)
         }
-        syncToWidget()
     }
 
     /// - Returns: トグル後に登録済みなら true
@@ -84,7 +81,6 @@ struct FavoritesStore {
         for favorite in allFavorites() {
             modelContext.delete(favorite)
         }
-        syncToWidget()
     }
 
     /// Fetches the current rate of every favorite into `cachedRate`, which the
@@ -115,20 +111,6 @@ struct FavoritesStore {
         } catch {
             Logger.data.error("Failed to save favorite rates: \(error.localizedDescription)")
         }
-        syncToWidget()
-    }
-
-    func syncToWidget() {
-        let shared = allFavorites().map { fav in
-            SharedFavorite(
-                id: fav.id,
-                fromCurrency: fav.fromUnitSymbol,
-                toCurrency: fav.toUnitSymbol,
-                rate: fav.cachedRate
-            )
-        }
-        WidgetDataService.saveFavorites(shared)
-        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: - Private

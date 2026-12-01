@@ -12,7 +12,7 @@ Kanvertaは通貨換算iOSアプリ（タブなし、換算画面1つ）。主�
 - お気に入り通貨ペア、変換履歴
 - 数式入力（÷×−+ と「=」で確定してから換算）
 - レートチャート（1W/1M/3M/1Y/2Y/5Yの履歴グラフ表示）
-- WidgetKit対応（ホーム画面ウィジェット）
+- WidgetKit対応（クイック換算・レート推移・ロック画面。ウィジェット自身が1時間ごとにレートを取得し、タップでそのペアの換算画面を開く `kanverta://convert?from=&to=`）
 - 広告表示（Google AdMob）、広告除去課金（StoreKit 2）
 - スプラッシュスクリーン（アプリロゴ + アニメーション、ダークモード対応）
 - ヘルプ画面（9セクションの使い方ガイド、全8言語対応）
@@ -87,6 +87,8 @@ Kanverta/
 ├── KanvertaWidgets/             # WidgetKit拡張ターゲット (iOS)
 ├── Shared/                      # メインアプリ・ウィジェット間の共有コード
 │   ├── WidgetDataService.swift
+│   ├── WidgetRateRefresher.swift # ウィジェットが自分でレートを取得（1時間より古いとき）
+│   ├── WidgetDeepLink.swift      # ウィジェットのタップで開くリンク
 │   └── SharedConstants.swift    # appGroupID, WidgetKey 等の共有定数
 ├── KanvertaTests/               # ユニットテスト
 └── KanvertaUITests/             # UIテスト

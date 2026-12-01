@@ -5,6 +5,9 @@ struct ConvertScreen: View {
     @Environment(\.modelContext) private var modelContext
     @State private var viewModel: ConvertViewModel?
     @State private var locationService: LocationService?
+    /// Pair from a tapped widget, held until the view model exists (a tap
+    /// that launches the app arrives before it is made).
+    @State private var widgetPair: (from: String, to: String)?
 
     var body: some View {
         Group {
@@ -27,7 +30,21 @@ struct ConvertScreen: View {
                 locService.requestLocationDetection()
 
                 await vm.fetchInitialRate()
+                applyWidgetPair()
             }
+        }
+        .onOpenURL { url in
+            guard let pair = WidgetDeepLink.pair(from: url) else { return }
+            widgetPair = pair
+            applyWidgetPair()
+        }
+    }
+
+    private func applyWidgetPair() {
+        guard let viewModel, let pair = widgetPair else { return }
+        widgetPair = nil
+        if pair.from != viewModel.fromCurrency || pair.to != viewModel.toCurrency {
+            viewModel.batchUpdate(from: pair.from, to: pair.to)
         }
     }
 }

@@ -13,15 +13,18 @@ struct LockScreenProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<LockScreenEntry>) -> Void) {
-        let entry = entryFromService()
-        let nextUpdate = Calendar.current.date(byAdding: .hour, value: 1, to: Date()) ?? Date().addingTimeInterval(3600)
-        let timeline = Timeline(entries: [entry], policy: .after(nextUpdate))
-        completion(timeline)
+        // Fetch the pair's rate first when it's over an hour old, so the
+        // widget stays current even if the app isn't opened.
+        Task {
+            await WidgetRateRefresher.refreshIfStale()
+            let nextUpdate = Date().addingTimeInterval(WidgetRateRefresher.maxAge)
+            completion(Timeline(entries: [entryFromService()], policy: .after(nextUpdate)))
+        }
     }
 
     private func entryFromService() -> LockScreenEntry {
         let data = WidgetDataService.loadLockScreen()
-        guard data.rate != "--" else { return Self.sampleEntry }
+        // No rate yet shows dashes, not the sample's made-up 152.00.
         return LockScreenEntry(date: Date(), rate: data.rate, pair: data.pair)
     }
 }
@@ -30,6 +33,12 @@ struct LockScreenEntry: TimelineEntry {
     let date: Date
     let rate: String
     let pair: String
+
+    /// Opens the conversion screen with this pair ("USD/JPY").
+    var deepLink: URL {
+        let codes = pair.split(separator: "/").map(String.init)
+        return WidgetDeepLink.url(from: codes.first ?? "USD", to: codes.last ?? "JPY")
+    }
 }
 
 struct LockScreenCircularView: View {
@@ -122,6 +131,7 @@ struct LockScreenWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: LockScreenProvider()) { entry in
             LockScreenWidgetEntryView(entry: entry)
+                .widgetURL(entry.deepLink)
         }
         .configurationDisplayName("Rate Glance")
         .description("Quick rate check on your Lock Screen.")

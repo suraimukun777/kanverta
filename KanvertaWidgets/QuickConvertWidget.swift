@@ -30,17 +30,20 @@ struct QuickConvertProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<QuickConvertEntry>) -> Void) {
-        let entry = entryFromService()
-        let nextUpdate = Calendar.current.date(byAdding: .hour, value: 1, to: Date()) ?? Date().addingTimeInterval(3600)
-        let timeline = Timeline(entries: [entry], policy: .after(nextUpdate))
-        completion(timeline)
+        // Fetch the pair's rate first when it's over an hour old, so the
+        // widget stays current even if the app isn't opened.
+        Task {
+            await WidgetRateRefresher.refreshIfStale()
+            let nextUpdate = Date().addingTimeInterval(WidgetRateRefresher.maxAge)
+            completion(Timeline(entries: [entryFromService()], policy: .after(nextUpdate)))
+        }
     }
 
     private func entryFromService() -> QuickConvertEntry {
         // No rate yet (nothing converted in the app) shows dashes for the
         // real pair, not the sample's fixed "152.00" that looked like a rate.
         let data = WidgetDataService.loadQuickConvert()
-        let rate = data.rate > 0 ? WidgetFavoritesContent.formatRate(data.rate) : "--"
+        let rate = data.rate > 0 ? WidgetRateFormat.format(data.rate) : "--"
         return QuickConvertEntry(
             date: Date(),
             fromValue: "1",
@@ -123,10 +126,11 @@ struct QuickConvertWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: QuickConvertProvider()) { entry in
             QuickConvertEntryView(entry: entry)
+                .widgetURL(WidgetDeepLink.url(from: entry.fromUnit, to: entry.toUnit))
                 .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Quick Convert")
-        .description("See your favorite conversion at a glance.")
+        .description("See your latest conversion at a glance.")
         .supportedFamilies([.systemSmall])
     }
 }

@@ -18,7 +18,6 @@ enum SharedConstants {
         static let currentRate = "widget.currentRate"
         static let previousRate = "widget.previousRate"
         static let rateHistory = "widget.rateHistory"
-        static let favorites = "widget.favorites"
         static let lastUpdated = "widget.lastUpdated"
     }
 

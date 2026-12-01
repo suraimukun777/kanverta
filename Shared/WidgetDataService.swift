@@ -20,6 +20,36 @@ enum WidgetDataService {
 
     // MARK: - Write (Main App)
 
+    /// A rate the widget fetched itself for the pair it shows. Ignored if the
+    /// pair has changed since (the app converted something else meanwhile).
+    /// A new value moves the old one to "previous" and joins the history; an
+    /// unchanged one only marks the data as fresh.
+    static func applyFetchedRate(_ rate: Double, from: String, to: String, now: Date = Date()) {
+        guard let defaults, rate.isFinite, rate > 0,
+              defaults.string(forKey: Key.fromCurrency) ?? "USD" == from,
+              defaults.string(forKey: Key.toCurrency) ?? "JPY" == to else { return }
+        let current = defaults.double(forKey: Key.currentRate)
+        if current != rate {
+            if current > 0 { defaults.set(current, forKey: Key.previousRate) }
+            defaults.set(rate, forKey: Key.currentRate)
+            appendToHistory(rate, in: defaults)
+        }
+        defaults.set(now.timeIntervalSince1970, forKey: Key.lastUpdated)
+    }
+
+    /// When the widget's rate was last saved by the app or fetched, or nil.
+    static func lastUpdated() -> Date? {
+        guard let timestamp = defaults?.double(forKey: Key.lastUpdated), timestamp > 0 else { return nil }
+        return Date(timeIntervalSince1970: timestamp)
+    }
+
+    private static func appendToHistory(_ rate: Double, in defaults: UserDefaults) {
+        var history = defaults.array(forKey: Key.rateHistory) as? [Double] ?? []
+        history.append(rate)
+        if history.count > 10 { history = Array(history.suffix(10)) }
+        defaults.set(history, forKey: Key.rateHistory)
+    }
+
     static func saveConversion(from: String, to: String, rate: Double, previousRate: Double?) {
         guard let defaults else { return }
         defaults.set(from, forKey: Key.fromCurrency)
@@ -30,11 +60,7 @@ enum WidgetDataService {
         }
         defaults.set(Date().timeIntervalSince1970, forKey: Key.lastUpdated)
 
-        // Append to rate history (keep last 10)
-        var history = defaults.array(forKey: Key.rateHistory) as? [Double] ?? []
-        history.append(rate)
-        if history.count > 10 { history = Array(history.suffix(10)) }
-        defaults.set(history, forKey: Key.rateHistory)
+        appendToHistory(rate, in: defaults)
     }
 
     /// Swaps the widget's pair and inverts its rates, so 1 USD = 160 JPY
@@ -51,13 +77,6 @@ enum WidgetDataService {
         defaults.set(inverted(defaults.double(forKey: Key.previousRate)), forKey: Key.previousRate)
         let history = defaults.array(forKey: Key.rateHistory) as? [Double] ?? []
         defaults.set(history.map(inverted), forKey: Key.rateHistory)
-    }
-
-    static func saveFavorites(_ favorites: [SharedFavorite]) {
-        guard let defaults else { return }
-        if let data = try? JSONEncoder().encode(favorites) {
-            defaults.set(data, forKey: Key.favorites)
-        }
     }
 
     // MARK: - Read (Widget)
@@ -85,12 +104,6 @@ enum WidgetDataService {
         )
     }
 
-    static func loadFavorites() -> [SharedFavorite] {
-        guard let defaults,
-              let data = defaults.data(forKey: Key.favorites) else { return [] }
-        return (try? JSONDecoder().decode([SharedFavorite].self, from: data)) ?? []
-    }
-
     static func loadLockScreen() -> LockScreenData {
         guard let defaults else { return .placeholder }
         let from = defaults.string(forKey: Key.fromCurrency) ?? "USD"
@@ -98,7 +111,7 @@ enum WidgetDataService {
         let rate = defaults.double(forKey: Key.currentRate)
         return LockScreenData(
             pair: "\(from)/\(to)",
-            rate: rate > 0 ? String(format: "%.2f", rate) : "--"
+            rate: rate > 0 ? WidgetRateFormat.format(rate) : "--"
         )
     }
 }
@@ -128,13 +141,6 @@ struct RateTrackerData {
     )
 }
 
-struct SharedFavorite: Codable, Identifiable {
-    let id: UUID
-    let fromCurrency: String
-    let toCurrency: String
-    let rate: Double?
-}
-
 struct LockScreenData {
     let pair: String
     let rate: String
@@ -142,26 +148,11 @@ struct LockScreenData {
     static let placeholder = LockScreenData(pair: "USD/JPY", rate: "--")
 }
 
-/// Rows of the Favorites widget, built here (Shared) so the app's tests can
-/// check them — the widget extension itself can't be imported by tests.
-enum WidgetFavoritesContent {
-    struct Row: Equatable {
-        let from: String
-        let to: String
-        let value: String
-    }
-
-    /// One row per favorite. No favorites gives no rows: the widget then shows
-    /// a hint instead of sample data that looked like real rates.
-    static func rows(for favorites: [SharedFavorite]) -> [Row] {
-        favorites.map { fav in
-            Row(from: fav.fromCurrency, to: fav.toCurrency, value: fav.rate.map(formatRate) ?? "--")
-        }
-    }
-
+/// How the widgets write a rate.
+enum WidgetRateFormat {
     /// Two decimals from 1 up; below 1, four significant digits, so that
     /// 1 JPY → 0.006268 USD doesn't round to "0.01".
-    static func formatRate(_ rate: Double) -> String {
+    static func format(_ rate: Double) -> String {
         rate >= 1 ? String(format: "%.2f", rate) : String(format: "%.4g", rate)
     }
 }

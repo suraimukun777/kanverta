@@ -12,7 +12,6 @@ let kanvertaOrange = Color(red: 255/255, green: 107/255, blue: 53/255)
 struct KanvertaWidgetsBundle: WidgetBundle {
     var body: some Widget {
         QuickConvertWidget()
-        FavoritesWidget()
         RateTrackerWidget()
         LockScreenWidget()
     }
