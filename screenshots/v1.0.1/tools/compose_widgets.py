@@ -11,8 +11,8 @@ exec(src, ns)
 W, H, S = ns["W"], ns["H"], ns["S"]
 
 COPY = {
-    "ja": ("ホーム画面でひと目で", "お気に入りのレートをウィジェットで"),
-    "en": ("Rates at a glance", "Your favorites right on the Home Screen"),
+    "ja": ("ホーム画面でひと目で", "レートは自動で最新に"),
+    "en": ("Rates at a glance", "Always up to date on your Home Screen"),
 }
 title, sub = COPY[LANG]
 canvas = ns["background"]().convert("RGBA")
