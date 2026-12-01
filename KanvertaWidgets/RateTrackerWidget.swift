@@ -119,9 +119,6 @@ struct MiniChartView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let minVal = data.min() ?? 0
-            let maxVal = data.max() ?? 1
-            let range = maxVal - minVal
             let step = geo.size.width / CGFloat(max(data.count - 1, 1))
 
             ZStack {
@@ -131,7 +128,7 @@ struct MiniChartView: View {
                     path.move(to: CGPoint(x: 0, y: geo.size.height))
                     for (index, value) in data.enumerated() {
                         let x = CGFloat(index) * step
-                        let y = range > 0 ? geo.size.height * (1 - CGFloat((value - minVal) / range)) : geo.size.height / 2
+                        let y = geo.size.height * (1 - CGFloat(WidgetChartScale.position(of: value, in: data)))
                         if index == 0 {
                             path.addLine(to: CGPoint(x: x, y: y))
                         } else {
@@ -157,7 +154,7 @@ struct MiniChartView: View {
                     guard data.count > 1 else { return }
                     for (index, value) in data.enumerated() {
                         let x = CGFloat(index) * step
-                        let y = range > 0 ? geo.size.height * (1 - CGFloat((value - minVal) / range)) : geo.size.height / 2
+                        let y = geo.size.height * (1 - CGFloat(WidgetChartScale.position(of: value, in: data)))
                         if index == 0 {
                             path.move(to: CGPoint(x: x, y: y))
                         } else {

@@ -156,3 +156,19 @@ enum WidgetRateFormat {
         rate >= 1 ? String(format: "%.2f", rate) : String(format: "%.4g", rate)
     }
 }
+
+/// Vertical scale of the Rate Tracker chart. The axis spans at least 1% of
+/// the rate, so a change of a few hundredths stays a near-flat line instead
+/// of swinging from bottom to top as if the rate had moved a lot.
+enum WidgetChartScale {
+    static let minimumSpan = 0.01
+
+    /// Height of `value` in the chart of `values`: 0 is the bottom, 1 the top.
+    static func position(of value: Double, in values: [Double]) -> Double {
+        guard let low = values.min(), let high = values.max() else { return 0.5 }
+        let mid = (low + high) / 2
+        let span = max(high - low, abs(mid) * minimumSpan)
+        guard span > 0 else { return 0.5 }
+        return (value - (mid - span / 2)) / span
+    }
+}
