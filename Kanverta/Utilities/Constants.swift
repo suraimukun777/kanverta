@@ -79,7 +79,8 @@ enum AppConstants {
         /// 大きい画面でテンキーを伸ばすときの、キー1つの高さの上限。
         static let numberPadMaxButtonHeight: CGFloat = 96
         /// テンキーを伸ばしても、上の内容との間に残すゆとり。
-        static let numberPadBreathingRoom: CGFloat = 24
+        /// 24 だとレート行の下が空きすぎて見えた（βフィードバック）。
+        static let numberPadBreathingRoom: CGFloat = 12
         /// 換算画面の上下の余白（内容の上 4、テンキーの上 4、画面の下 4）に、
         /// テンキーの下端を広告バナーにかぶせないための 8 を足したもの。
         static let convertScreenVerticalPadding: CGFloat = 20

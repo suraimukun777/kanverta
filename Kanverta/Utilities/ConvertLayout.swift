@@ -30,4 +30,49 @@ struct ConvertLayout: Equatable {
 
     /// Font of the toolbar icons (history, favorite, chart, camera, settings).
     var toolbarIconFont: Font { isRegularWidth ? .title2 : .body }
+
+    // MARK: - Card stack (from card, swap button, to card)
+
+    /// How tightly the cards and swap button are stacked, from the height the
+    /// screen has (already net of the ad banner).
+    enum CardStackDensity: Equatable {
+        /// iPhone SE with ads (~553pt). Every point counts: the swap button
+        /// straddles the cards and the cards just meet. Any more and the rate
+        /// line slides under the keypad.
+        case tight
+        /// 6.1" iPhones with ads (~658pt). The swap button straddles the
+        /// cards, which keep a gap. (They used to touch here, -4pt, and beta
+        /// feedback on build 31 found it cramped.)
+        case compact
+        /// Everything else: the swap button has its own row.
+        case regular
+    }
+
+    static func cardStackDensity(availableHeight: CGFloat) -> CardStackDensity {
+        if availableHeight < 600 { return .tight }
+        if availableHeight < 700 { return .compact }
+        return .regular
+    }
+
+    /// Spacing of the VStack holding the cards, the swap button and the rows below.
+    static func cardSpacing(_ density: CardStackDensity) -> CGFloat {
+        density == .tight ? 2 : 10
+    }
+
+    /// Vertical padding on the swap button. Negative where the button
+    /// straddles the two cards instead of taking its own row.
+    static func swapButtonPadding(_ density: CardStackDensity) -> CGFloat {
+        switch density {
+        case .tight: -24
+        case .compact: -27
+        case .regular: 0
+        }
+    }
+
+    /// Gap left between the from and to cards.
+    static func cardGap(_ density: CardStackDensity) -> CGFloat {
+        2 * cardSpacing(density)
+            + AppConstants.Layout.swapButtonSize
+            + 2 * swapButtonPadding(density)
+    }
 }

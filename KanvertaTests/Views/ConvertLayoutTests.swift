@@ -29,4 +29,41 @@ final class ConvertLayoutTests: XCTestCase {
         XCTAssertEqual(layout.typeSize(for: .accessibility2), .accessibility2)
         XCTAssertEqual(ConvertLayout(isRegularWidth: false).typeSize(for: .small), .small)
     }
+
+    /// βフィードバック（ビルド31、iPhone 14・広告あり＝高さ約658pt）: 詰めた
+    /// 配置で2枚のカードがくっついて（-4pt）窮屈だった。隙間を残す。
+    func testCompactCardsKeepAVisibleGap() {
+        XCTAssertEqual(ConvertLayout.cardStackDensity(availableHeight: 658), .compact)
+        XCTAssertGreaterThanOrEqual(ConvertLayout.cardGap(.compact), 8)
+    }
+
+    /// iPhone SE（広告あり、約553pt）は余裕が10ptほどしかなく、隙間を足すと
+    /// レート行がテンキーの下に隠れた。カードは重ならない程度にとどめる。
+    func testTightCardsMeetWithoutOverlapping() {
+        XCTAssertEqual(ConvertLayout.cardStackDensity(availableHeight: 553), .tight)
+        XCTAssertGreaterThanOrEqual(ConvertLayout.cardGap(.tight), 0)
+        XCTAssertLessThanOrEqual(ConvertLayout.cardGap(.tight), 4)
+    }
+
+    /// 高い画面では⇆ボタンが自分の段を持つ。
+    func testTallScreensUseTheRegularStack() {
+        XCTAssertEqual(ConvertLayout.cardStackDensity(availableHeight: 745), .regular)
+    }
+
+    /// 低い画面ほど、カードの段は低くなる。
+    func testDenserStacksAreShorter() {
+        XCTAssertLessThan(ConvertLayout.cardGap(.tight), ConvertLayout.cardGap(.compact))
+        XCTAssertLessThan(ConvertLayout.cardGap(.compact), ConvertLayout.cardGap(.regular))
+    }
+
+    /// 詰めた配置でも⇆ボタンは2枚のカードにまたがる（隙間より大きい）。
+    func testStraddlingSwapButtonIsTallerThanTheGap() {
+        XCTAssertGreaterThan(AppConstants.Layout.swapButtonSize, ConvertLayout.cardGap(.compact))
+        XCTAssertGreaterThan(AppConstants.Layout.swapButtonSize, ConvertLayout.cardGap(.tight))
+    }
+
+    /// 同じフィードバック: レート行とテンキーの間が空きすぎていた。
+    func testBreathingRoomAboveKeypadIsModest() {
+        XCTAssertLessThanOrEqual(AppConstants.Layout.numberPadBreathingRoom, 12)
+    }
 }

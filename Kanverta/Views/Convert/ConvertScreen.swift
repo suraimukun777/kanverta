@@ -101,7 +101,7 @@ private struct ConvertContent: View {
     var body: some View {
         NavigationStack {
             GeometryReader { geo in
-                let compact = geo.size.height < 700
+                let density = ConvertLayout.cardStackDensity(availableHeight: geo.size.height)
                 // The keypad is pinned; only the information above it scrolls.
                 //
                 // At default text sizes nothing scrolls — the content fits and
@@ -117,14 +117,14 @@ private struct ConvertContent: View {
                 ZStack(alignment: .top) {
                     VStack(spacing: 0) {
                         ScrollView {
-                            VStack(spacing: compact ? 2 : 10) {
+                            VStack(spacing: ConvertLayout.cardSpacing(density)) {
                                 fromCard
                                 // On short screens (iPhone SE, especially with the
                                 // ad banner) the swap button straddles the two
                                 // cards instead of taking its own row, so the
                                 // result card and rate line stay clear of the keypad.
                                 swapButton
-                                    .padding(.vertical, compact ? -26 : 0)
+                                    .padding(.vertical, ConvertLayout.swapButtonPadding(density))
                                     .zIndex(2)  // above toCard, which itself sits at zIndex 1
                                 toCard
                                     // The keypad sizes itself to what the cards leave
@@ -380,8 +380,13 @@ private struct ConvertContent: View {
                     .font(.system(size: layout.amountFontSize, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: viewModel.inputAmount)
+                    // No digit animation on what is being typed. With grouping
+                    // commas, deleting one digit shifts every position
+                    // (1,234 → 123), so the rolling transition rolled the whole
+                    // number past 999 but slid out only the last digit below it,
+                    // and long numbers also jumped in size. Beta feedback found
+                    // that inconsistent; switching instantly, like iOS
+                    // Calculator, looks the same at any length.
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
