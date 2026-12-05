@@ -28,7 +28,7 @@ struct MainTabView: View {
                         ConvertScreen(viewModel: convertViewModel, locationService: locationService)
                             .tabItem {
                                 Label(String(localized: "tab.convert"),
-                                      systemImage: "coloncurrencysign.arrow.trianglehead.counterclockwise.rotate.90")
+                                      systemImage: ConvertLayout.convertSymbolName())
                             }
                             .tag(Tab.convert)
                             .accessibilityIdentifier("tab.convert")

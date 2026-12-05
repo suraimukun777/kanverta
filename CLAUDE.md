@@ -153,7 +153,7 @@ Kanverta/
 
 ## テスト
 
-- **KanvertaTests**: ユニットテスト 538 件（Bundle ID: `com.kanverta.app.tests`）
+- **KanvertaTests**: ユニットテスト 541 件（Bundle ID: `com.kanverta.app.tests`）
 - **KanvertaUITests**: UIテスト（Bundle ID: `com.kanverta.app.uitests`）
 - **StoreKit テスト**: `Configuration.storekit` ファイルで実施可能
 

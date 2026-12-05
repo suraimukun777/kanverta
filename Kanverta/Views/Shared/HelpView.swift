@@ -11,7 +11,7 @@ struct HelpView: View {
     }
 
     private let sections: [HelpSection] = [
-        HelpSection(titleKey: "help.conversion.title", bodyKey: "help.conversion.body", icon: "coloncurrencysign.arrow.trianglehead.counterclockwise.rotate.90"),
+        HelpSection(titleKey: "help.conversion.title", bodyKey: "help.conversion.body", icon: ConvertLayout.convertSymbolName()),
         HelpSection(titleKey: "help.formula.title", bodyKey: "help.formula.body", icon: "function"),
         HelpSection(titleKey: "help.camera.title", bodyKey: "help.camera.body", icon: "camera.viewfinder"),
         HelpSection(titleKey: "help.chart.title", bodyKey: "help.chart.body", icon: "chart.line.uptrend.xyaxis"),

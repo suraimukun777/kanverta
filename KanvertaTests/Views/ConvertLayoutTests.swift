@@ -92,4 +92,11 @@ final class ConvertLayoutTests: XCTestCase {
         XCTAssertEqual(ConvertLayout.cardVerticalPadding(.compact), 12)
         XCTAssertEqual(ConvertLayout.cardVerticalPadding(.regular), 12)
     }
+
+    /// 換算タブのアイコンは iOS 18 の記号名。iOS 17 では無いので、昔からある記号に替える。
+    func testConvertTabSymbolFallsBackWhenUnavailable() {
+        XCTAssertEqual(ConvertLayout.convertSymbolName { _ in true },
+                       "coloncurrencysign.arrow.trianglehead.counterclockwise.rotate.90")
+        XCTAssertEqual(ConvertLayout.convertSymbolName { _ in false }, "dollarsign.arrow.circlepath")
+    }
 }

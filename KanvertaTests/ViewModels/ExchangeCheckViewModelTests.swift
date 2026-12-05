@@ -143,6 +143,30 @@ final class ExchangeCheckViewModelTests: XCTestCase {
         XCTAssertEqual(r.received ?? 0, 225, accuracy: 1e-9)   // (1000 - 100) × 0.25
     }
 
+    /// ⇆ を素早く2回押したとき、取り消された取得（THB→JPY）が後から
+    /// 書き込まれて、今のペア（JPY→THB）のレートが消えてはいけない。
+    func testCancelledRefreshDoesNotClobberCurrentPair() async {
+        let gate = Gate()
+        let service = MockCurrencyService(
+            ratesByBase: ["JPY": ["THB": 0.2225], "THB": ["JPY": 4.49]],
+            convertGates: ["THB": gate]
+        )
+        let vm = ExchangeCheckViewModel(pair: makePair(from: "THB", to: "JPY", service: service), service: service)
+        await vm.refreshMidRate()                       // JPY→THB
+        XCTAssertEqual(vm.midRate, 0.2225)
+
+        vm.swapRoles()                                  // THB→JPY（取得が止まったまま）
+        let stale = Task { await vm.refreshMidRate() }
+        await Task.yield()
+        vm.swapRoles()                                  // JPY→THB に戻す
+        stale.cancel()
+        await gate.open()
+        await stale.value
+
+        XCTAssertEqual(vm.midRate, 0.2225, "今のペアのレートが残っている")
+        XCTAssertFalse(vm.isLoadingMidRate)
+    }
+
     private func reading(_ state: ExchangeCheckViewModel.State) -> ExchangeCheck.Reading? {
         if case .outcome(_, let interpretation) = state { return interpretation.reading }
         return nil

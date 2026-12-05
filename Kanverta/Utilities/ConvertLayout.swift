@@ -38,6 +38,17 @@ struct ConvertLayout: Equatable {
     /// Font of the toolbar icons (history, favorite, chart, camera, settings).
     var toolbarIconFont: Font { isRegularWidth ? .title2 : .body }
 
+    // MARK: - Symbols
+
+    /// The conversion icon (tab bar, help). Its name is from SF Symbols 6
+    /// (iOS 18); on iOS 17 it doesn't exist and the tab would show no icon.
+    static func convertSymbolName(
+        isAvailable: (String) -> Bool = { UIImage(systemName: $0) != nil }
+    ) -> String {
+        let preferred = "coloncurrencysign.arrow.trianglehead.counterclockwise.rotate.90"
+        return isAvailable(preferred) ? preferred : "dollarsign.arrow.circlepath"
+    }
+
     // MARK: - Card stack (from card, swap button, to card)
 
     /// How tightly the cards and swap button are stacked, from the height the

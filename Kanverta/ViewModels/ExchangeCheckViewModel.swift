@@ -103,37 +103,40 @@ final class ExchangeCheckViewModel {
     // MARK: - Market rate
 
     private struct MidRate {
-        let give: String
-        let receive: String
         let rate: Double
         let updated: Date?
     }
 
-    private var midRateEntry: MidRate?
-    private(set) var isLoadingMidRate = false
+    /// Fetched rates by "give>receive". Kept per pair so a slow fetch for one
+    /// pair (e.g. after a quick ⇆ and back) can never replace the rate of the
+    /// pair on screen.
+    private var midRates: [String: MidRate] = [:]
+    /// Pairs with a fetch in flight.
+    private var loadingKeys: Set<String> = []
+
+    private var pairKey: String { "\(giveCurrency)>\(receiveCurrency)" }
+
+    var isLoadingMidRate: Bool { loadingKeys.contains(pairKey) }
 
     /// Receive per one give, only if it was fetched for the current pair.
-    var midRate: Double? {
-        guard let entry = midRateEntry,
-              entry.give == giveCurrency, entry.receive == receiveCurrency else { return nil }
-        return entry.rate
-    }
+    var midRate: Double? { midRates[pairKey]?.rate }
 
-    var lastUpdated: Date? {
-        midRate == nil ? nil : midRateEntry?.updated
-    }
+    var lastUpdated: Date? { midRates[pairKey]?.updated }
 
     func refreshMidRate() async {
         let give = giveCurrency
         let receive = receiveCurrency
+        let key = pairKey
         guard !isSpecialPair else { return }
-        isLoadingMidRate = true
-        defer { isLoadingMidRate = false }
+        loadingKeys.insert(key)
+        defer { loadingKeys.remove(key) }
         do {
             let result = try await service.convert(amount: 1, from: give, to: receive)
-            guard result.rate.isFinite, result.rate > 0 else { return }
-            midRateEntry = MidRate(give: give, receive: receive, rate: result.rate,
-                                   updated: service.lastUpdated ?? result.timestamp)
+            // A cancelled fetch (the pair changed, or the tab went away) may
+            // still return: CurrencyService falls back to an expired cache
+            // on any error, cancellation included. Don't store that.
+            guard !Task.isCancelled, result.rate.isFinite, result.rate > 0 else { return }
+            midRates[key] = MidRate(rate: result.rate, updated: service.lastUpdated ?? result.timestamp)
         } catch {
             Logger.currency.error("Exchange check: no mid rate for \(give)→\(receive): \(error.localizedDescription)")
         }

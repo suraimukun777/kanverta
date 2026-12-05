@@ -96,7 +96,9 @@ enum ExchangeCheck {
     static let tooGoodThreshold = -0.5
 
     static func evaluate(boardRate b: Double, midRate m: Double, amount: Double?, fee: Fee) -> Outcome {
-        let a = amount.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        // An amount too large to multiply (hundreds of digits) is treated as
+        // not entered, so nothing downstream turns into ∞ or NaN.
+        let a = amount.flatMap { $0.isFinite && $0 > 0 && ($0 * max(b, m)).isFinite ? $0 : nil }
 
         let received: Double?
         let markup: Double

@@ -109,6 +109,19 @@ final class ExchangeCheckTests: XCTestCase {
                        "金額 0 は未入力と同じ扱い")
     }
 
+    /// 300桁を超える金額は Double では有限でも、掛け算で ∞ になる。NaN% を出さない。
+    func testHugeAmountNeverShowsNaN() {
+        for fee in [ExchangeCheck.Fee.none, .percent(2), .fixedInReceive(100), .fixedInGive(2)] {
+            let outcome = ExchangeCheck.evaluate(boardRate: 32.5, midRate: 32.5, amount: 1e308, fee: fee)
+            if case .result(let r) = outcome {
+                XCTAssertTrue(r.markupPercent.isFinite, "\(fee)")
+                for v in [r.received, r.marketReceived, r.lossInReceive, r.lossInGive] {
+                    if let v { XCTAssertTrue(v.isFinite, "\(fee)") }
+                }
+            }
+        }
+    }
+
     // MARK: - Helpers
 
     private func result(_ outcome: ExchangeCheck.Outcome, file: StaticString = #filePath, line: UInt = #line) throws -> ExchangeCheck.Result {
