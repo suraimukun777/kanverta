@@ -271,7 +271,9 @@
 "exchange.boardHint" = "数字が2つあるときは、受け取りが少なくなる方";
 "exchange.amount" = "渡す金額";
 "exchange.fee" = "手数料（任意）";
-"exchange.feeFixed %@" = "固定 %@";
+"exchange.feeFixed %@" = "1回 %@";
+"exchange.feeHint.percent" = "例：「手数料 2%」なら 2。レートに込みなら空欄でOK";
+"exchange.feeHint.fixed %@" = "例：両替1回ごとに 100 %@ 取られるなら 100";
 "exchange.interpretation %@" = "%@ として計算";
 "exchange.interpretationHint" = "タップで読み方を切り替え";
 "exchange.verdict.good" = "良い";

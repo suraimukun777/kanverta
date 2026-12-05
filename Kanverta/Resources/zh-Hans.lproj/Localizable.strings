@@ -271,7 +271,9 @@
 "exchange.boardHint" = "牌子上有两个数字时，请输入让你收到更少的那个";
 "exchange.amount" = "付出金额";
 "exchange.fee" = "手续费（可选）";
-"exchange.feeFixed %@" = "固定 %@";
+"exchange.feeFixed %@" = "每次 %@";
+"exchange.feeHint.percent" = "例：手续费 2% 则填 2。已含在汇率中可留空";
+"exchange.feeHint.fixed %@" = "例：每次兑换收取 100 %@ 则填 100";
 "exchange.interpretation %@" = "按 %@ 计算";
 "exchange.interpretationHint" = "轻点换一种读法";
 "exchange.verdict.good" = "好";

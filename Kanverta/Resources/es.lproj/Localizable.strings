@@ -271,7 +271,9 @@
 "exchange.boardHint" = "Si el cartel muestra dos números, usa el que te da menos";
 "exchange.amount" = "Importe que entregas";
 "exchange.fee" = "Comisión (opcional)";
-"exchange.feeFixed %@" = "Fija %@";
+"exchange.feeFixed %@" = "Por cambio %@";
+"exchange.feeHint.percent" = "Ej.: 2 si la comisión es del 2%. Déjalo vacío si ya está en la tasa";
+"exchange.feeHint.fixed %@" = "Ej.: 100 si cobran 100 %@ por cambio";
 "exchange.interpretation %@" = "Leído como %@";
 "exchange.interpretationHint" = "Toca para leerlo de otra forma";
 "exchange.verdict.good" = "Bueno";

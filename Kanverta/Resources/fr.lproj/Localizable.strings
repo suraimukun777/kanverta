@@ -271,7 +271,9 @@
 "exchange.boardHint" = "Si le panneau affiche deux nombres, prenez celui qui vous donne le moins";
 "exchange.amount" = "Montant donné";
 "exchange.fee" = "Frais (facultatif)";
-"exchange.feeFixed %@" = "Fixe %@";
+"exchange.feeFixed %@" = "Par change %@";
+"exchange.feeHint.percent" = "Ex. : 2 pour des frais de 2 %. Laissez vide s'ils sont inclus dans le taux";
+"exchange.feeHint.fixed %@" = "Ex. : 100 s'ils prennent 100 %@ par change";
 "exchange.interpretation %@" = "Lu comme %@";
 "exchange.interpretationHint" = "Touchez pour lire autrement";
 "exchange.verdict.good" = "Bon";

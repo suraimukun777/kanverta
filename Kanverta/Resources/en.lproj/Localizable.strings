@@ -271,7 +271,9 @@
 "exchange.boardHint" = "If the board shows two numbers, use the one that gives you less";
 "exchange.amount" = "Amount you give";
 "exchange.fee" = "Fee (optional)";
-"exchange.feeFixed %@" = "Fixed %@";
+"exchange.feeFixed %@" = "Per txn %@";
+"exchange.feeHint.percent" = "e.g. enter 2 for a 2% fee. Leave blank if it's built into the rate";
+"exchange.feeHint.fixed %@" = "e.g. enter 100 if they charge 100 %@ per exchange";
 "exchange.interpretation %@" = "Read as %@";
 "exchange.interpretationHint" = "Tap to read it another way";
 "exchange.verdict.good" = "Good";

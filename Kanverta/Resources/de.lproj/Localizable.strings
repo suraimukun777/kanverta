@@ -271,7 +271,9 @@
 "exchange.boardHint" = "Zeigt die Tafel zwei Zahlen, nimm die, bei der du weniger bekommst";
 "exchange.amount" = "Betrag, den du gibst";
 "exchange.fee" = "Gebühr (optional)";
-"exchange.feeFixed %@" = "Fest %@";
+"exchange.feeFixed %@" = "Pro Tausch %@";
+"exchange.feeHint.percent" = "z. B. 2 bei 2 % Gebühr. Leer lassen, wenn sie im Kurs enthalten ist";
+"exchange.feeHint.fixed %@" = "z. B. 100, wenn pro Tausch 100 %@ verlangt werden";
 "exchange.interpretation %@" = "Gelesen als %@";
 "exchange.interpretationHint" = "Tippen, um anders zu lesen";
 "exchange.verdict.good" = "Gut";

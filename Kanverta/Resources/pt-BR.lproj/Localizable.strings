@@ -271,7 +271,9 @@
 "exchange.boardHint" = "Se o painel mostrar dois números, use o que te dá menos";
 "exchange.amount" = "Valor que você dá";
 "exchange.fee" = "Taxa de serviço (opcional)";
-"exchange.feeFixed %@" = "Fixa %@";
+"exchange.feeFixed %@" = "Por troca %@";
+"exchange.feeHint.percent" = "Ex.: 2 se a taxa for 2%. Deixe vazio se já estiver na cotação";
+"exchange.feeHint.fixed %@" = "Ex.: 100 se cobrarem 100 %@ por troca";
 "exchange.interpretation %@" = "Lido como %@";
 "exchange.interpretationHint" = "Toque para ler de outro jeito";
 "exchange.verdict.good" = "Bom";

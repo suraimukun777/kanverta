@@ -271,7 +271,9 @@
 "exchange.boardHint" = "숫자가 두 개면, 받는 돈이 더 적은 쪽";
 "exchange.amount" = "내는 금액";
 "exchange.fee" = "수수료(선택)";
-"exchange.feeFixed %@" = "고정 %@";
+"exchange.feeFixed %@" = "1회 %@";
+"exchange.feeHint.percent" = "예: 수수료 2%면 2. 환율에 포함되어 있으면 비워 두세요";
+"exchange.feeHint.fixed %@" = "예: 환전 1회에 100 %@를 받으면 100";
 "exchange.interpretation %@" = "%@ 로 계산";
 "exchange.interpretationHint" = "탭하면 다르게 읽기";
 "exchange.verdict.good" = "좋음";

@@ -176,10 +176,27 @@ struct ExchangeCheckScreen: View {
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("exchange.feeUnit")
+                    Text(feeHint)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("exchange.feeHint")
                 }
                 .id(Field.fee)
             }
             .padding(16)
+        }
+    }
+
+    /// What to type for the selected fee unit, with a worked example.
+    private var feeHint: String {
+        switch viewModel.feeUnit {
+        case .percent:
+            String(localized: "exchange.feeHint.percent")
+        case .fixedReceive:
+            String(format: String(localized: "exchange.feeHint.fixed %@"), viewModel.receiveCurrency)
+        case .fixedGive:
+            String(format: String(localized: "exchange.feeHint.fixed %@"), viewModel.giveCurrency)
         }
     }
 
