@@ -2,7 +2,7 @@
 
 ## プロジェクト概要
 
-Kanvertaは通貨換算iOSアプリ（タブなし、換算画面1つ）。主な機能:
+Kanvertaは通貨換算iOSアプリ（下のタブは「換算」と「両替チェック」の2つ）。主な機能:
 
 - 160+通貨のリアルタイム為替レート変換（ExchangeRate-API / Frankfurter API デュアル構成）
 - 暗号通貨対応（BTC, ETH, BNB, XRP, SOL等 10種 — CoinGecko API）
@@ -11,11 +11,12 @@ Kanvertaは通貨換算iOSアプリ（タブなし、換算画面1つ）。主�
 - GPS通貨自動検出（CoreLocation で現在地の通貨を自動選択）
 - お気に入り通貨ペア、変換履歴
 - 数式入力（÷×−+ と「=」で確定してから換算）
+- 両替チェック（両替所の看板のレートを入れると、手数料込みで市場レートより何%不利かを計算し、良い <3% / 普通 3–7% / 高い ≥7% で判定。受け取り額と損する金額も表示）
 - レートチャート（1W/1M/3M/1Y/2Y/5Yの履歴グラフ表示）
 - WidgetKit対応（クイック換算・レート推移・ロック画面。ウィジェット自身が1時間ごとにレートを取得し、タップでそのペアの換算画面を開く `kanverta://convert?from=&to=`）
 - 広告表示（Google AdMob）、広告除去課金（StoreKit 2）
 - スプラッシュスクリーン（アプリロゴ + アニメーション、ダークモード対応）
-- ヘルプ画面（9セクションの使い方ガイド、全8言語対応）
+- ヘルプ画面（10セクションの使い方ガイド、全8言語対応）
 - SwiftData VersionedSchema / SchemaMigrationPlan 対応
 
 ## 技術スタック
@@ -54,13 +55,14 @@ xcodebuild -project Kanverta.xcodeproj -scheme Kanverta -sdk iphonesimulator -de
 Kanverta/
 ├── project.yml                  # XcodeGen 定義ファイル
 ├── Kanverta/                    # メインアプリターゲット
-│   ├── App/                     # アプリエントリーポイント（KanvertaApp, ContentView）
+│   ├── App/                     # アプリエントリーポイント（KanvertaApp, ContentView, MainTabView）
 │   ├── Models/                  # SwiftData @Model（UserPreferences, FavoriteConversion, ConversionHistory, CachedExchangeRate, UsageFrequency, SchemaVersions。RateAlert は削除済み機能のスキーマ互換のためだけに残る）
-│   ├── ViewModels/              # @Observable ViewModel（ConvertViewModel）
+│   ├── ViewModels/              # @Observable ViewModel（ConvertViewModel, ExchangeCheckViewModel）
 │   ├── Views/
 │   │   ├── Convert/             # 通貨変換画面（ConvertScreen, CurrencyPicker, Chart, Alert等）
 │   │   ├── Shared/              # 共通UIコンポーネント（GlassCard, NumberPad, BannerAdView, HelpView, SplashScreen等）
 │   │   ├── Camera/              # OCRカメラ画面（CameraFullScreenView, OCROverlay）
+│   │   ├── ExchangeCheck/       # 両替チェック画面（ExchangeCheckScreen）
 │   │   └── Onboarding/         # オンボーディング画面
 │   ├── Services/                # ビジネスロジック
 │   │   ├── CurrencyService.swift        # デュアルAPI通信（ExchangeRate-API + Frankfurter）+ CoinGecko（暗号通貨・貴金属）
@@ -71,6 +73,7 @@ Kanverta/
 │   │   ├── OCRService.swift             # Vision OCR処理
 │   │   ├── ExportService.swift          # 変換履歴エクスポート（CSV/JSON）
 │   │   ├── FormulaParser/               # 数式パーサー（入力バリデーション付き）
+│   │   ├── ExchangeCheck/               # 両替チェックの計算（看板の数字の解釈・上乗せ率・判定。純粋関数）
 │   │   └── ...
 │   ├── Extensions/              # Swift拡張（Color+Theme, String+CurrencyFormatting等）
 │   ├── Utilities/               # 定数、Logger、フォーマットヘルパー、DIコンテナ
@@ -150,7 +153,7 @@ Kanverta/
 
 ## テスト
 
-- **KanvertaTests**: ユニットテスト 471 件（Bundle ID: `com.kanverta.app.tests`）
+- **KanvertaTests**: ユニットテスト 538 件（Bundle ID: `com.kanverta.app.tests`）
 - **KanvertaUITests**: UIテスト（Bundle ID: `com.kanverta.app.uitests`）
 - **StoreKit テスト**: `Configuration.storekit` ファイルで実施可能
 
@@ -191,10 +194,12 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta -sdk iphonesimulato
 - **プライバシーポリシー**: `docs/privacy-policy.html` に日英両方で作成済み。ホスティング後に App Store Connect に URL 登録が必要
 - **App Store 提出ガイド**: `docs/RELEASE.md` に包括的な提出手順（メタデータ、スクリーンショット要件、実機テストチェックリスト、審査リジェクト対策）を記載
 - **SwiftData マイグレーション**: `Models/SchemaVersions.swift` に `SchemaV1`（VersionedSchema）と `KanvertaMigrationPlan`（SchemaMigrationPlan）を定義。`KanvertaApp.swift` で `migrationPlan: KanvertaMigrationPlan.self` を設定済み
-- **ヘルプ画面**: `Views/Shared/HelpView.swift` に9セクションの使い方ガイド。設定画面（SettingsSheet）からNavigationLinkでアクセス
+- **ヘルプ画面**: `Views/Shared/HelpView.swift` に10セクションの使い方ガイド。設定画面（SettingsSheet）からNavigationLinkでアクセス
 - **OCR 通貨コード活用**: カメラスキャンで検出された通貨コードを `ConvertViewModel.batchUpdate(from:amount:)` に引き渡し
 - **InfoPlist.strings**: `NSLocationWhenInUseUsageDescription` を全8言語に設定済み
 - **RateChartView**: チャート画面の全UI文字列をローカライズ済み（chart.change, chart.noData, chart.low, chart.high）
+- **タブと通貨ペアの共有**: `MainTabView` が `ConvertViewModel` を1つ作り、換算タブと両替チェックタブで共有する（通貨を変えるともう一方にも反映）。ウィジェットのリンクは換算タブに切り替えてから適用。広告バナーはタブバーの下。外側はキーボードを無視し（タブバーと広告がキーボードの上に浮かないように）、両替チェックは入力中の欄を自分でスクロールして見せる
+- **iPhone SE のレイアウト**: タブバーで換算画面の高さは SE 広告あり 495pt / なし 554pt（iPhone 16: 610 / 671、Pro Max: 705 / 773）。`ConvertLayout` の `.tight`（600pt 未満）で金額 44pt・カード内余白 6pt、テンキーのキーは `numberPadMinButtonHeight`（49pt）まで縮む
 - **NumberPad 長押しクリア**: バックスペースキーを長押し（0.5秒）で入力を全クリア
 - **オンボーディング スキップ**: 最終ページ以外でスキップボタン（Done）を表示
 - **ConvertViewModel 履歴保存**: `persistHistory()` メソッドに統合。`saveToHistory()`（手動）と `autoSaveToHistory()`（自動）の両方がこれを呼び出す
