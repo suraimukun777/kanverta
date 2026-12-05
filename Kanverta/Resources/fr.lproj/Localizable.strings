@@ -258,3 +258,38 @@
 "accessibility.multiply" = "Multiplier";
 "accessibility.divide" = "Diviser";
 "accessibility.equals" = "Égal";
+
+// MARK: - Exchange Check
+"tab.convert" = "Convertir";
+"tab.exchangeCheck" = "Vérif. change";
+"nav.exchangeCheck" = "Vérif. change";
+"exchange.done" = "OK";
+"exchange.give" = "Vous donnez";
+"exchange.receive" = "Vous recevez";
+"exchange.swap" = "Inverser ce que vous donnez et recevez";
+"exchange.board" = "Taux affiché";
+"exchange.boardHint" = "Si le panneau affiche deux nombres, prenez celui qui vous donne le moins";
+"exchange.amount" = "Montant donné";
+"exchange.fee" = "Frais (facultatif)";
+"exchange.feeFixed %@" = "Fixe %@";
+"exchange.interpretation %@" = "Lu comme %@";
+"exchange.interpretationHint" = "Touchez pour lire autrement";
+"exchange.verdict.good" = "Bon";
+"exchange.verdict.fair" = "Moyen";
+"exchange.verdict.expensive" = "Cher";
+"exchange.markup %@" = "Coût %@ par rapport au marché";
+"exchange.received" = "Vous recevez";
+"exchange.marketReceived" = "Au taux du marché";
+"exchange.loss" = "Perte";
+"exchange.gain" = "Gain";
+"exchange.amountPrompt" = "Saisissez un montant pour voir ce que vous recevrez";
+"exchange.marketRate %@" = "Taux du marché %@";
+"exchange.state.empty" = "Saisissez le taux affiché au bureau de change pour savoir s'il vaut la peine d'y changer";
+"exchange.state.special" = "Les cryptomonnaies et les métaux ne se changent pas dans un bureau de change";
+"exchange.state.noMarketRate" = "Impossible d'obtenir le taux du marché. Connectez-vous à internet et réessayez";
+"exchange.state.mismatch" = "Le nombre affiché est très éloigné du taux du marché. Vérifiez les devises et le nombre";
+"exchange.state.tooGood" = "C'est mieux que le taux du marché. Si le panneau affiche deux nombres, saisissez l'autre (celui qui vous donne le moins)";
+"exchange.state.feeExceeds" = "Les frais dépassent le montant";
+"exchange.state.needsAmount" = "Des frais fixes pèsent différemment selon le montant. Saisissez le montant donné";
+"help.exchangeCheck.title" = "Vérif. change";
+"help.exchangeCheck.body" = "Décidez sur place si un bureau de change est avantageux. Saisissez le taux affiché et Kanverta calcule de combien il est moins bon que le taux du marché, frais compris : Bon (moins de 3 %), Moyen (3–7 %) ou Cher (7 % ou plus).\n\nSi le panneau affiche deux nombres (achat et vente), saisissez celui qui vous donne le moins. Tapez-le comme il est écrit — « 1 USD = 32.10 » ou « 100 JPY = 905 KRW » — et il est lu automatiquement. Saisissez le montant donné pour voir ce que vous recevrez et ce que vous perdez par rapport au marché.";

@@ -258,3 +258,38 @@
 "accessibility.multiply" = "Multiplicar";
 "accessibility.divide" = "Dividir";
 "accessibility.equals" = "Igual";
+
+// MARK: - Exchange Check
+"tab.convert" = "Convertir";
+"tab.exchangeCheck" = "Revisar cambio";
+"nav.exchangeCheck" = "Revisar cambio";
+"exchange.done" = "Listo";
+"exchange.give" = "Entregas";
+"exchange.receive" = "Recibes";
+"exchange.swap" = "Intercambiar lo que entregas y recibes";
+"exchange.board" = "Tasa del cartel";
+"exchange.boardHint" = "Si el cartel muestra dos números, usa el que te da menos";
+"exchange.amount" = "Importe que entregas";
+"exchange.fee" = "Comisión (opcional)";
+"exchange.feeFixed %@" = "Fija %@";
+"exchange.interpretation %@" = "Leído como %@";
+"exchange.interpretationHint" = "Toca para leerlo de otra forma";
+"exchange.verdict.good" = "Bueno";
+"exchange.verdict.fair" = "Normal";
+"exchange.verdict.expensive" = "Caro";
+"exchange.markup %@" = "Coste %@ frente al mercado";
+"exchange.received" = "Recibes";
+"exchange.marketReceived" = "A tasa de mercado";
+"exchange.loss" = "Pierdes";
+"exchange.gain" = "Ganas";
+"exchange.amountPrompt" = "Introduce un importe para ver cuánto recibirás";
+"exchange.marketRate %@" = "Tasa de mercado %@";
+"exchange.state.empty" = "Introduce la tasa del cartel de la casa de cambio para saber si conviene cambiar aquí";
+"exchange.state.special" = "Las criptomonedas y los metales no se cambian en una casa de cambio";
+"exchange.state.noMarketRate" = "No se pudo obtener la tasa de mercado. Conéctate a internet e inténtalo de nuevo";
+"exchange.state.mismatch" = "El número del cartel está muy lejos de la tasa de mercado. Revisa las divisas y el número";
+"exchange.state.tooGood" = "Es mejor que la tasa de mercado. Si el cartel muestra dos números, introduce el otro (el que te da menos)";
+"exchange.state.feeExceeds" = "La comisión supera el importe";
+"exchange.state.needsAmount" = "Una comisión fija pesa distinto según el importe. Introduce el importe que entregas";
+"help.exchangeCheck.title" = "Revisar cambio";
+"help.exchangeCheck.body" = "Decide en el momento si una casa de cambio te conviene. Introduce la tasa del cartel y Kanverta calcula cuánto peor es que la tasa de mercado, comisión incluida: Bueno (menos del 3%), Normal (3–7%) o Caro (7% o más).\n\nSi el cartel muestra dos números (compra y venta), introduce el que te da menos. Escríbelo tal como aparece — \"1 USD = 32.10\" o \"100 JPY = 905 KRW\" — y se interpreta solo. Introduce el importe que entregas para ver cuánto recibirás y cuánto pierdes frente al mercado.";

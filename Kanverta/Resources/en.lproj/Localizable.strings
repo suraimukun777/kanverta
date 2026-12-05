@@ -258,3 +258,38 @@
 "accessibility.multiply" = "Multiply";
 "accessibility.divide" = "Divide";
 "accessibility.equals" = "Equals";
+
+// MARK: - Exchange Check
+"tab.convert" = "Convert";
+"tab.exchangeCheck" = "Exchange Check";
+"nav.exchangeCheck" = "Exchange Check";
+"exchange.done" = "Done";
+"exchange.give" = "You give";
+"exchange.receive" = "You get";
+"exchange.swap" = "Swap what you give and get";
+"exchange.board" = "Board rate";
+"exchange.boardHint" = "If the board shows two numbers, use the one that gives you less";
+"exchange.amount" = "Amount you give";
+"exchange.fee" = "Fee (optional)";
+"exchange.feeFixed %@" = "Fixed %@";
+"exchange.interpretation %@" = "Read as %@";
+"exchange.interpretationHint" = "Tap to read it another way";
+"exchange.verdict.good" = "Good";
+"exchange.verdict.fair" = "Fair";
+"exchange.verdict.expensive" = "Expensive";
+"exchange.markup %@" = "Cost %@ vs. market rate";
+"exchange.received" = "You get";
+"exchange.marketReceived" = "At market rate";
+"exchange.loss" = "You lose";
+"exchange.gain" = "You gain";
+"exchange.amountPrompt" = "Enter an amount to see what you'll get";
+"exchange.marketRate %@" = "Market rate %@";
+"exchange.state.empty" = "Enter the rate on the exchange board to see whether it's a good place to change money";
+"exchange.state.special" = "Crypto and metals can't be changed at a currency exchange";
+"exchange.state.noMarketRate" = "Can't get the market rate. Connect to the internet and try again";
+"exchange.state.mismatch" = "The board number is far from the market rate. Check the currencies and the number";
+"exchange.state.tooGood" = "That's better than the market rate. If the board shows two numbers, enter the other one (the one that gives you less)";
+"exchange.state.feeExceeds" = "The fee is more than the amount";
+"exchange.state.needsAmount" = "A fixed fee weighs differently by amount. Enter the amount you give";
+"help.exchangeCheck.title" = "Exchange Check";
+"help.exchangeCheck.body" = "Decide on the spot whether a currency exchange is a good deal. Enter the board rate and Kanverta works out how much worse than the market rate it is, fee included: Good (under 3%), Fair (3–7%) or Expensive (7% or more).\n\nIf the board shows two numbers (buy and sell), enter the one that gives you less. Type it the way the board writes it — \"1 USD = 32.10\" or \"100 JPY = 905 KRW\" — and it is read automatically. Enter the amount you give to see what you'll get and how much you lose against the market rate.";

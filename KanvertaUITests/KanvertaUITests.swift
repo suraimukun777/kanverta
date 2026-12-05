@@ -139,9 +139,11 @@ final class NavigationUITests: KanvertaUITestBase {
         XCTAssertTrue(chartTitle.waitForExistence(timeout: 5), "通貨ペアのタイトルのチャート画面が開く")
     }
 
-    func testAppHasNoTabBar() {
+    /// 下のタブは「換算」と「両替チェック」の2つ。起動時は換算。
+    func testTabBarHasConvertAndExchangeCheck() {
         XCTAssertTrue(app.buttons["numpad.1"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.tabBars.count, 0, "換算だけのアプリなのでタブバーは出さない")
+        XCTAssertEqual(app.tabBars.count, 1)
+        XCTAssertEqual(app.tabBars.buttons.count, 2)
     }
 
     /// ウィジェットをタップしたときのリンクで、そのペアの換算画面になる。
@@ -151,6 +153,22 @@ final class NavigationUITests: KanvertaUITestBase {
         // 前回の実行で選ばれたままの通貨にならないよう、今と違う通貨を選ぶ。
         let target = input.label.contains("CHF") ? "GBP" : "CHF"
         app.open(URL(string: "kanverta://convert?from=\(target)&to=KRW")!)
+        expectation(for: NSPredicate(format: "label CONTAINS %@", target), evaluatedWith: input)
+        waitForExpectations(timeout: 5)
+    }
+
+    /// 両替チェックを見ているときにウィジェットをタップしても、換算タブに戻ってそのペアになる。
+    func testWidgetLinkFromExchangeCheckReturnsToConvert() {
+        XCTAssertTrue(app.buttons["numpad.1"].waitForExistence(timeout: 5))
+        let current = app.staticTexts["inputDisplay"].label
+        let target = current.contains("CHF") ? "GBP" : "CHF"
+        app.tabBars.buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.textFields["exchange.boardField"].waitForExistence(timeout: 5))
+
+        app.open(URL(string: "kanverta://convert?from=\(target)&to=KRW")!)
+
+        let input = app.staticTexts["inputDisplay"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5), "換算タブに戻る")
         expectation(for: NSPredicate(format: "label CONTAINS %@", target), evaluatedWith: input)
         waitForExpectations(timeout: 5)
     }
@@ -384,5 +402,34 @@ final class FavoriteToastUITests: XCTestCase {
             evaluatedWith: toast
         )
         wait(for: [gone], timeout: 6)
+    }
+}
+
+// MARK: - Exchange Check Tests
+
+final class ExchangeCheckUITests: KanvertaUITestBase {
+
+    /// 両替チェックのタブで、市場レートと同じ数字を看板のレートに入れると判定が出る。
+    func testShowsVerdictAfterEnteringBoardRate() {
+        app.tabBars.buttons.element(boundBy: 1).tap()
+
+        let marketRate = app.descendants(matching: .any)["exchange.marketRate"]
+        XCTAssertTrue(marketRate.waitForExistence(timeout: 10), "市場レートが表示される")
+        let mid = marketRate.value as? String ?? ""
+        XCTAssertFalse(mid.isEmpty)
+
+        let board = app.textFields["exchange.boardField"]
+        board.tap()
+        board.typeText(mid)
+
+        let verdict = app.descendants(matching: .any)["exchange.verdict"]
+        XCTAssertTrue(verdict.waitForExistence(timeout: 10), "判定が出る")
+    }
+
+    func testTabsSwitchBack() {
+        app.tabBars.buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.textFields["exchange.boardField"].waitForExistence(timeout: 5))
+        app.tabBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["numpad.1"].waitForExistence(timeout: 5))
     }
 }

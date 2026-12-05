@@ -258,3 +258,38 @@
 "accessibility.multiply" = "Multiplicar";
 "accessibility.divide" = "Dividir";
 "accessibility.equals" = "Igual";
+
+// MARK: - Exchange Check
+"tab.convert" = "Converter";
+"tab.exchangeCheck" = "Checar câmbio";
+"nav.exchangeCheck" = "Checar câmbio";
+"exchange.done" = "OK";
+"exchange.give" = "Você dá";
+"exchange.receive" = "Você recebe";
+"exchange.swap" = "Trocar o que você dá e recebe";
+"exchange.board" = "Taxa do painel";
+"exchange.boardHint" = "Se o painel mostrar dois números, use o que te dá menos";
+"exchange.amount" = "Valor que você dá";
+"exchange.fee" = "Taxa de serviço (opcional)";
+"exchange.feeFixed %@" = "Fixa %@";
+"exchange.interpretation %@" = "Lido como %@";
+"exchange.interpretationHint" = "Toque para ler de outro jeito";
+"exchange.verdict.good" = "Bom";
+"exchange.verdict.fair" = "Médio";
+"exchange.verdict.expensive" = "Caro";
+"exchange.markup %@" = "Custo %@ em relação ao mercado";
+"exchange.received" = "Você recebe";
+"exchange.marketReceived" = "Na taxa de mercado";
+"exchange.loss" = "Perda";
+"exchange.gain" = "Ganho";
+"exchange.amountPrompt" = "Digite um valor para ver quanto vai receber";
+"exchange.marketRate %@" = "Taxa de mercado %@";
+"exchange.state.empty" = "Digite a taxa do painel da casa de câmbio para saber se vale a pena trocar aqui";
+"exchange.state.special" = "Criptomoedas e metais não são trocados em casas de câmbio";
+"exchange.state.noMarketRate" = "Não foi possível obter a taxa de mercado. Conecte-se à internet e tente de novo";
+"exchange.state.mismatch" = "O número do painel está muito longe da taxa de mercado. Confira as moedas e o número";
+"exchange.state.tooGood" = "Isso é melhor que a taxa de mercado. Se o painel mostrar dois números, digite o outro (o que te dá menos)";
+"exchange.state.feeExceeds" = "A taxa de serviço é maior que o valor";
+"exchange.state.needsAmount" = "Uma taxa fixa pesa diferente conforme o valor. Digite o valor que você dá";
+"help.exchangeCheck.title" = "Checar câmbio";
+"help.exchangeCheck.body" = "Decida na hora se uma casa de câmbio compensa. Digite a taxa do painel e o Kanverta calcula quanto ela é pior que a taxa de mercado, já com a taxa de serviço: Bom (menos de 3%), Médio (3–7%) ou Caro (7% ou mais).\n\nSe o painel mostrar dois números (compra e venda), digite o que te dá menos. Escreva como está no painel — \"1 USD = 32.10\" ou \"100 JPY = 905 KRW\" — e ele é lido automaticamente. Digite o valor que você dá para ver quanto vai receber e quanto perde em relação ao mercado.";

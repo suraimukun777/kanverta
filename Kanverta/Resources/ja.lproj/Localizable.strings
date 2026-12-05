@@ -258,3 +258,38 @@
 "accessibility.multiply" = "かける";
 "accessibility.divide" = "わる";
 "accessibility.equals" = "イコール";
+
+// MARK: - Exchange Check
+"tab.convert" = "換算";
+"tab.exchangeCheck" = "両替チェック";
+"nav.exchangeCheck" = "両替チェック";
+"exchange.done" = "完了";
+"exchange.give" = "渡す";
+"exchange.receive" = "受け取る";
+"exchange.swap" = "渡す通貨と受け取る通貨を入れ替え";
+"exchange.board" = "看板のレート";
+"exchange.boardHint" = "数字が2つあるときは、受け取りが少なくなる方";
+"exchange.amount" = "渡す金額";
+"exchange.fee" = "手数料（任意）";
+"exchange.feeFixed %@" = "固定 %@";
+"exchange.interpretation %@" = "%@ として計算";
+"exchange.interpretationHint" = "タップで読み方を切り替え";
+"exchange.verdict.good" = "良い";
+"exchange.verdict.fair" = "普通";
+"exchange.verdict.expensive" = "高い";
+"exchange.markup %@" = "手数料 %@（市場レート比）";
+"exchange.received" = "受け取り";
+"exchange.marketReceived" = "市場レートなら";
+"exchange.loss" = "損";
+"exchange.gain" = "得";
+"exchange.amountPrompt" = "金額を入れると、受け取れる額を計算します";
+"exchange.marketRate %@" = "市場レート %@";
+"exchange.state.empty" = "両替所の看板のレートを入れると、ここで替えていいかを判定します";
+"exchange.state.special" = "暗号通貨・貴金属は、両替所での現金の両替には使えません";
+"exchange.state.noMarketRate" = "市場レートを取得できません。ネットにつないで、もう一度お試しください";
+"exchange.state.mismatch" = "看板の数字が市場レートと大きく違います。通貨と数字を確認してください";
+"exchange.state.tooGood" = "市場レートより良すぎます。看板に数字が2つあるときは、もう一方（受け取りが少なくなる方）を入れてください";
+"exchange.state.feeExceeds" = "手数料が金額を上回っています";
+"exchange.state.needsAmount" = "固定の手数料は金額によって重さが変わります。渡す金額を入れてください";
+"help.exchangeCheck.title" = "両替チェック";
+"help.exchangeCheck.body" = "両替所の前で「ここで替えていいか」を判定します。看板のレートを入れると、手数料込みで市場レートより何%不利かを計算し、良い（3%未満）・普通（3〜7%）・高い（7%以上）で表示します。\n\n看板に数字が2つ（買取・販売）あるときは、受け取りが少なくなる方を入れてください。「1 USD = 32.10」「100円 = 905ウォン」など、看板の書き方のまま入れれば自動で読み取ります。渡す金額を入れると、受け取れる額と、市場レートで替えた場合との差も表示します。";

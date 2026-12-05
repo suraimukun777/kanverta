@@ -258,3 +258,38 @@
 "accessibility.multiply" = "Mal";
 "accessibility.divide" = "Geteilt durch";
 "accessibility.equals" = "Gleich";
+
+// MARK: - Exchange Check
+"tab.convert" = "Umrechnen";
+"tab.exchangeCheck" = "Wechsel-Check";
+"nav.exchangeCheck" = "Wechsel-Check";
+"exchange.done" = "Fertig";
+"exchange.give" = "Du gibst";
+"exchange.receive" = "Du bekommst";
+"exchange.swap" = "Geben und Bekommen tauschen";
+"exchange.board" = "Kurs auf der Tafel";
+"exchange.boardHint" = "Zeigt die Tafel zwei Zahlen, nimm die, bei der du weniger bekommst";
+"exchange.amount" = "Betrag, den du gibst";
+"exchange.fee" = "Gebühr (optional)";
+"exchange.feeFixed %@" = "Fest %@";
+"exchange.interpretation %@" = "Gelesen als %@";
+"exchange.interpretationHint" = "Tippen, um anders zu lesen";
+"exchange.verdict.good" = "Gut";
+"exchange.verdict.fair" = "Mittel";
+"exchange.verdict.expensive" = "Teuer";
+"exchange.markup %@" = "Kosten %@ ggü. Marktkurs";
+"exchange.received" = "Du bekommst";
+"exchange.marketReceived" = "Zum Marktkurs";
+"exchange.loss" = "Verlust";
+"exchange.gain" = "Gewinn";
+"exchange.amountPrompt" = "Gib einen Betrag ein, um zu sehen, was du bekommst";
+"exchange.marketRate %@" = "Marktkurs %@";
+"exchange.state.empty" = "Gib den Kurs von der Tafel der Wechselstube ein, um zu sehen, ob sich der Tausch hier lohnt";
+"exchange.state.special" = "Kryptowährungen und Edelmetalle kann man nicht in einer Wechselstube tauschen";
+"exchange.state.noMarketRate" = "Marktkurs nicht verfügbar. Verbinde dich mit dem Internet und versuche es erneut";
+"exchange.state.mismatch" = "Die Zahl auf der Tafel weicht stark vom Marktkurs ab. Prüfe Währungen und Zahl";
+"exchange.state.tooGood" = "Das ist besser als der Marktkurs. Zeigt die Tafel zwei Zahlen, gib die andere ein (die, bei der du weniger bekommst)";
+"exchange.state.feeExceeds" = "Die Gebühr ist höher als der Betrag";
+"exchange.state.needsAmount" = "Eine feste Gebühr wiegt je nach Betrag anders. Gib den Betrag ein, den du gibst";
+"help.exchangeCheck.title" = "Wechsel-Check";
+"help.exchangeCheck.body" = "Entscheide vor Ort, ob eine Wechselstube ein gutes Angebot ist. Gib den Kurs von der Tafel ein, und Kanverta berechnet, wie viel schlechter er inklusive Gebühr als der Marktkurs ist: Gut (unter 3 %), Mittel (3–7 %) oder Teuer (7 % oder mehr).\n\nZeigt die Tafel zwei Zahlen (Ankauf und Verkauf), gib die ein, bei der du weniger bekommst. Tippe sie so, wie sie dasteht – „1 USD = 32.10“ oder „100 JPY = 905 KRW“ – sie wird automatisch erkannt. Gib den Betrag ein, um zu sehen, was du bekommst und wie viel du gegenüber dem Marktkurs verlierst.";

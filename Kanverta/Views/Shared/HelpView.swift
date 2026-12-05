@@ -19,6 +19,7 @@ struct HelpView: View {
         HelpSection(titleKey: "help.history.title", bodyKey: "help.history.body", icon: "clock.arrow.circlepath"),
         HelpSection(titleKey: "help.widgets.title", bodyKey: "help.widgets.body", icon: "rectangle.3.group"),
         HelpSection(titleKey: "help.gps.title", bodyKey: "help.gps.body", icon: "location"),
+        HelpSection(titleKey: "help.exchangeCheck.title", bodyKey: "help.exchangeCheck.body", icon: "banknote"),
         HelpSection(titleKey: "help.offline.title", bodyKey: "help.offline.body", icon: "wifi.slash"),
     ]
 

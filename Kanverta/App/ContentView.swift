@@ -42,17 +42,7 @@ struct ContentView: View {
 
     @ViewBuilder
     private var mainContent: some View {
-        VStack(spacing: 0) {
-            ConvertScreen()
-
-            if !AdManager.shared.isAdFree {
-                // Height comes from BannerAdView.sizeThatFits (Google's adaptive
-                // size: about 50pt on iPhone, taller on iPad). A fixed 50pt frame
-                // let the taller iPad ad spill over the keypad's bottom row.
-                BannerAdView()
-                    .background(Color(.systemBackground).ignoresSafeArea(edges: .bottom))
-            }
-        }
+        MainTabView()
         .onAppear {
             seedDefaultDataIfNeeded()
         }

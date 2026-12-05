@@ -1,51 +1,14 @@
 import SwiftUI
 import SwiftData
 
+/// The conversion tab. Its view model is made by `MainTabView` and shared
+/// with the exchange check tab, so both work on the same currency pair.
 struct ConvertScreen: View {
-    @Environment(\.modelContext) private var modelContext
-    @State private var viewModel: ConvertViewModel?
-    @State private var locationService: LocationService?
-    /// Pair from a tapped widget, held until the view model exists (a tap
-    /// that launches the app arrives before it is made).
-    @State private var widgetPair: (from: String, to: String)?
+    let viewModel: ConvertViewModel
+    var locationService: LocationService?
 
     var body: some View {
-        Group {
-            if let viewModel {
-                ConvertContent(viewModel: viewModel, locationService: locationService)
-            } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-        }
-        .task {
-            if viewModel == nil {
-                let vm = ConvertViewModel(modelContainer: modelContext.container)
-                vm.modelContext = modelContext
-                viewModel = vm
-
-                let locService = DIContainer.shared.resolveOptional(LocationServiceProtocol.self) as? LocationService
-                    ?? LocationService()
-                locationService = locService
-                locService.requestLocationDetection()
-
-                await vm.fetchInitialRate()
-                applyWidgetPair()
-            }
-        }
-        .onOpenURL { url in
-            guard let pair = WidgetDeepLink.pair(from: url) else { return }
-            widgetPair = pair
-            applyWidgetPair()
-        }
-    }
-
-    private func applyWidgetPair() {
-        guard let viewModel, let pair = widgetPair else { return }
-        widgetPair = nil
-        if pair.from != viewModel.fromCurrency || pair.to != viewModel.toCurrency {
-            viewModel.batchUpdate(from: pair.from, to: pair.to)
-        }
+        ConvertContent(viewModel: viewModel, locationService: locationService)
     }
 }
 

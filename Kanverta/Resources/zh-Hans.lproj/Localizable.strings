@@ -258,3 +258,38 @@
 "accessibility.multiply" = "乘";
 "accessibility.divide" = "除";
 "accessibility.equals" = "等于";
+
+// MARK: - Exchange Check
+"tab.convert" = "换算";
+"tab.exchangeCheck" = "兑换检查";
+"nav.exchangeCheck" = "兑换检查";
+"exchange.done" = "完成";
+"exchange.give" = "付出";
+"exchange.receive" = "收到";
+"exchange.swap" = "交换付出与收到的货币";
+"exchange.board" = "牌价";
+"exchange.boardHint" = "牌子上有两个数字时，请输入让你收到更少的那个";
+"exchange.amount" = "付出金额";
+"exchange.fee" = "手续费（可选）";
+"exchange.feeFixed %@" = "固定 %@";
+"exchange.interpretation %@" = "按 %@ 计算";
+"exchange.interpretationHint" = "轻点换一种读法";
+"exchange.verdict.good" = "好";
+"exchange.verdict.fair" = "一般";
+"exchange.verdict.expensive" = "贵";
+"exchange.markup %@" = "与市场汇率相比 %@";
+"exchange.received" = "收到";
+"exchange.marketReceived" = "按市场汇率";
+"exchange.loss" = "损失";
+"exchange.gain" = "多得";
+"exchange.amountPrompt" = "输入金额即可计算可收到的金额";
+"exchange.marketRate %@" = "市场汇率 %@";
+"exchange.state.empty" = "输入兑换点牌子上的汇率，判断在这里换钱是否划算";
+"exchange.state.special" = "加密货币和贵金属无法在兑换点兑换现金";
+"exchange.state.noMarketRate" = "无法获取市场汇率。请连接网络后重试";
+"exchange.state.mismatch" = "牌价与市场汇率相差太大。请检查货币和数字";
+"exchange.state.tooGood" = "比市场汇率还好。牌子上有两个数字时，请输入另一个（让你收到更少的那个）";
+"exchange.state.feeExceeds" = "手续费超过了金额";
+"exchange.state.needsAmount" = "固定手续费的影响随金额变化。请输入付出金额";
+"help.exchangeCheck.title" = "兑换检查";
+"help.exchangeCheck.body" = "在兑换点前判断“在这里换是否划算”。输入牌价后，会计算含手续费时比市场汇率差多少，并显示为好（低于3%）、一般（3–7%）或贵（7%以上）。\n\n牌子上有两个数字（买入、卖出）时，请输入让你收到更少的那个。按牌子上的写法输入（如“1 USD = 32.10”“100 JPY = 905 KRW”）即可自动识别。输入付出金额后，还会显示可收到的金额以及与市场汇率相比的差额。";
