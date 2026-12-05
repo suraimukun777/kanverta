@@ -34,11 +34,13 @@
 		40865FA4F0A76670B92C0624 /* Evaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D8DF8B95C8043DA5A7ECA4E /* Evaluator.swift */; };
 		413BF75A3AE874265845BBCD /* KanvertaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8505DAC6C53B9FB8555815B3 /* KanvertaTests.swift */; };
 		41E8E3F7550E8E0405CF38CF /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B98CE6C42374ACFB81E0A38 /* ExportService.swift */; };
+		42EB8C806C7564E45777FF24 /* ExchangeCheckViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2406C79D078DDA6BEC44341 /* ExchangeCheckViewModelTests.swift */; };
 		4CB1C7FA7950675D5FEB3DFA /* ExportServiceExtendedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF563BB4A361932EA8D08291 /* ExportServiceExtendedTests.swift */; };
 		534F558DF54A5C2B0ACD1672 /* CurrencyData.json in Resources */ = {isa = PBXBuildFile; fileRef = FA8E01A43A667EC0FB2FD8A1 /* CurrencyData.json */; };
 		5760BC71FB34C2ABFA7B03EB /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D990F6F482942BC65BEB64 /* AppError.swift */; };
 		576BE931370457AE9BC32A18 /* WidgetDeepLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A27D33E84D615902F0EE819 /* WidgetDeepLinkTests.swift */; };
 		5A9D4D14950A35DD855BBD4E /* WidgetDeepLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09247739DDD369DABF0B86E7 /* WidgetDeepLink.swift */; };
+		5CD691C47F1FF97BB65EF77D /* ExchangeCheckViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D20BFC0013C6074DDCBDA1B /* ExchangeCheckViewModel.swift */; };
 		5DF51F3547B0FEC304398507 /* FormulaInputRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AA45010BCB1229A38F27A71 /* FormulaInputRules.swift */; };
 		5FF18B839DC53A1EFD2A4210 /* CurrencyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFAA8A7FE67A0470E950872 /* CurrencyService.swift */; };
 		64BF58EAE5E6981351DE87D7 /* WidgetRateRefresherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B68883E4701EAF10E1BBA5A /* WidgetRateRefresherTests.swift */; };
@@ -171,6 +173,7 @@
 		08C668CB4BF96F15E4EEEE2C /* DIContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DIContainer.swift; sourceTree = "<group>"; };
 		09247739DDD369DABF0B86E7 /* WidgetDeepLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDeepLink.swift; sourceTree = "<group>"; };
 		097F2CECD72F18487A284308 /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
+		0D20BFC0013C6074DDCBDA1B /* ExchangeCheckViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCheckViewModel.swift; sourceTree = "<group>"; };
 		0EFAA8A7FE67A0470E950872 /* CurrencyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyService.swift; sourceTree = "<group>"; };
 		0F67478C0F8702DA00A6ABB2 /* WidgetRateFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetRateFormatTests.swift; sourceTree = "<group>"; };
 		160FDBE8682D6B588FAF7DA5 /* ExchangeCheckTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCheckTests.swift; sourceTree = "<group>"; };
@@ -265,6 +268,7 @@
 		C028E30B81D5342C7B629AF9 /* Tokenizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tokenizer.swift; sourceTree = "<group>"; };
 		C03E6B920A6030B8143E82AF /* RateAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateAlert.swift; sourceTree = "<group>"; };
 		C102F5D1BBE118671EEEEFC4 /* CurrencyServiceMocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyServiceMocks.swift; sourceTree = "<group>"; };
+		C2406C79D078DDA6BEC44341 /* ExchangeCheckViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExchangeCheckViewModelTests.swift; sourceTree = "<group>"; };
 		C337AAC79B1891AC6FA3C8FA /* WidgetRateRefresher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetRateRefresher.swift; sourceTree = "<group>"; };
 		CAE3E96CD70C86EDEFC22E08 /* Parser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Parser.swift; sourceTree = "<group>"; };
 		CC7AB9F5CFF665D35765C750 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -485,6 +489,7 @@
 			isa = PBXGroup;
 			children = (
 				AB1CC8D4B2C192D6434D4B53 /* ConvertViewModelTests.swift */,
+				C2406C79D078DDA6BEC44341 /* ExchangeCheckViewModelTests.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -552,6 +557,7 @@
 			isa = PBXGroup;
 			children = (
 				D6697D16C2DC9A4A1B303CFE /* ConvertViewModel.swift */,
+				0D20BFC0013C6074DDCBDA1B /* ExchangeCheckViewModel.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -842,6 +848,7 @@
 				D02FF77C6E81BDBBAAF8F75A /* EmptyStateView.swift in Sources */,
 				40865FA4F0A76670B92C0624 /* Evaluator.swift in Sources */,
 				B37F52783E2131A4E6B735D5 /* ExchangeCheck.swift in Sources */,
+				5CD691C47F1FF97BB65EF77D /* ExchangeCheckViewModel.swift in Sources */,
 				41E8E3F7550E8E0405CF38CF /* ExportService.swift in Sources */,
 				3380BF6A8813F9157F1F85C6 /* FavoriteConversion.swift in Sources */,
 				ECD7BF79F9313F6DC04AA6C1 /* FavoritesListView.swift in Sources */,
@@ -908,6 +915,7 @@
 				31CBEC9704B38F8DFB6E4949 /* DIContainerTests.swift in Sources */,
 				F8AC6FB46DFC9C0D3C0E525F /* EvaluatorTests.swift in Sources */,
 				E08138DE800EC6BD6D4A2B7C /* ExchangeCheckTests.swift in Sources */,
+				42EB8C806C7564E45777FF24 /* ExchangeCheckViewModelTests.swift in Sources */,
 				4CB1C7FA7950675D5FEB3DFA /* ExportServiceExtendedTests.swift in Sources */,
 				2695C2FE72870F7DC54E7F2A /* ExportServiceTests.swift in Sources */,
 				AF84573CC7A582131BF1FEFE /* FavoritesStoreTests.swift in Sources */,
