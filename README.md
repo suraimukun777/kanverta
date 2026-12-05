@@ -1,217 +1,76 @@
-# Kanverta
+# Kanverta — 通貨換算アプリ（iOS）
 
-iOS 17+ 向け通貨換算アプリ。160+ 通貨のリアルタイム為替レート変換、暗号通貨・貴金属対応、OCR カメラスキャン、GPS 通貨自動検出、数式入力、ウィジェットなどを提供。
+[App Store で公開中](https://apps.apple.com/jp/app/kanverta/id6760293947)。個人で企画・設計・実装・リリースまで行っている iOS アプリです。
 
-## 主な機能
+旅行先で「この値段は日本円でいくら？」をすぐ確かめるためのアプリで、値札をカメラで読み取ったり、「1200 × 3」のような計算をそのまま入力したりして換算できます。
 
-- **160+ 通貨のリアルタイム為替レート変換**（ExchangeRate-API をプライマリ、Frankfurter API をフォールバック、APIキー不要）
-- **暗号通貨対応**（BTC, ETH, BNB, XRP, SOL 等 10 種 — CoinGecko API）
-- **貴金属対応**（金 XAU / 銀 XAG — CoinGecko API）
-- OCR カメラスキャン（価格タグ・看板から金額を読み取り即時変換）
-- GPS 通貨自動検出（CoreLocation で現在地の通貨を自動選択）
-- お気に入り通貨ペア、変換履歴
-- レートチャート（1W / 1M / 3M / 1Y / 2Y / 5Y の履歴グラフ表示）
-- WidgetKit 対応（ホーム画面・ロック画面ウィジェット）
-- 広告表示（Google AdMob）、広告除去課金（StoreKit 2）
-- 8 言語ローカライズ対応（日本語・英語・中国語簡体字・韓国語・スペイン語・フランス語・ドイツ語・ポルトガル語）
-- ダークモード切替（システム連動 / ライト / ダーク）
-- 変換履歴エクスポート（CSV / JSON 形式）
-- オフラインサポート（期限切れキャッシュのフォールバック、オフラインバナー表示）
-- スプラッシュスクリーン（アプリロゴ + アニメーション、ダークモード対応）
-- ヘルプ画面（11セクションの詳細使い方ガイド、全8言語対応）
-- SwiftData マイグレーション対応（VersionedSchema / SchemaMigrationPlan）
-- 数式入力バー（ConvertScreen 上に常時表示）
-- **Swift 6 互換対応済み**（concurrency 警告ゼロ）
+<p>
+  <img src="screenshots/v1.0.1/iphone-ja/01-scan.png" width="19%">
+  <img src="screenshots/v1.0.1/iphone-ja/02-formula.png" width="19%">
+  <img src="screenshots/v1.0.1/iphone-ja/03-convert.png" width="19%">
+  <img src="screenshots/v1.0.1/iphone-ja/04-chart.png" width="19%">
+  <img src="screenshots/v1.0.1/iphone-ja/05-widgets.png" width="19%">
+</p>
 
-## 技術スタック
+## できること
 
-| カテゴリ | 技術 |
-|---------|------|
-| UI | SwiftUI |
-| データ永続化 | SwiftData (iOS 17+) |
-| ウィジェット | WidgetKit |
-| 為替レート API | ExchangeRate-API (primary) / Frankfurter (fallback) |
-| 暗号通貨・貴金属 API | CoinGecko |
-| GPS 検出 | CoreLocation / CLGeocoder |
-| 広告 | Google Mobile Ads SDK (SPM) |
-| 課金 | StoreKit 2 |
-| OCR | Vision フレームワーク |
-| ログ | OSLog |
-| ビルド | XcodeGen |
+- 160 以上の通貨と、暗号通貨・金・銀の換算
+- カメラで値札や看板の金額を読み取って換算（Vision）
+- 「1200 × 3 + 500」のような数式をそのまま入力して換算
+- 現在地から現地の通貨を自動で選択（CoreLocation）
+- 1 週間〜5 年のレートのグラフ
+- ホーム画面・ロック画面のウィジェット（タップでそのペアの換算画面を開く）
+- お気に入り・履歴（CSV / JSON で書き出し）
+- オフラインでも、最後に取得したレートで換算
+- 8 言語対応、ダークモード対応
+- 広告（AdMob）と、広告を消す課金（StoreKit 2）
 
-## セットアップ
+## 技術
 
-### 前提条件
+| | |
+|---|---|
+| 言語・UI | Swift、SwiftUI（`@Observable`）、iOS 17 以上 |
+| 保存 | SwiftData（`VersionedSchema` でスキーマの移行に対応） |
+| ウィジェット | WidgetKit、App Group でアプリとデータを共有 |
+| 外部 API | ExchangeRate-API（メイン）、Frankfurter（予備）、CoinGecko（暗号通貨・金属）。いずれも API キー不要 |
+| その他 | Vision（文字認識）、CoreLocation、StoreKit 2、Google Mobile Ads |
+| ビルド・テスト | XcodeGen、XCTest / XCUITest |
 
-- Xcode 16.0 以上
-- iOS 17.0 以上のシミュレーターまたは実機
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) がインストール済み
+## 設計で工夫したところ
 
-### ビルド手順
-
-```bash
-# 1. XcodeGen でプロジェクトファイルを生成
-cd Kanverta
-xcodegen generate
-
-# 2. iOS ビルド
-xcodebuild -project Kanverta.xcodeproj -scheme Kanverta -sdk iphonesimulator build
-
-# 3. テスト実行
-xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
-  -sdk iphonesimulator \
-  -destination 'platform=iOS Simulator,name=iPhone 16'
-```
-
-## アーキテクチャ
-
-MVVM パターンを採用。
-
-```
-App (エントリポイント・初期化)
- └── Views (SwiftUI 画面・UIコンポーネント)
-      └── ViewModels (@Observable 状態管理)
-           └── Services (API通信・課金・広告・OCR・GPS等)
-                └── Models (SwiftData 永続化モデル)
-```
-
-### 主要コンポーネント
-
-| コンポーネント | 役割 |
-|--------------|------|
-| `ConvertViewModel` | 通貨変換ロジック、デバウンス入力処理、GPS通貨自動検出 |
-| `CurrencyService` | デュアルAPI通信（ExchangeRate-API + Frankfurter）、CoinGecko連携、レートキャッシュ |
-| `HistoricalRateService` | 過去レート取得、5年チャートデータ管理、ダウンサンプリング |
-| `LocationService` | CoreLocation + CLGeocoder による GPS 通貨検出 |
-| `ExportService` | 変換履歴エクスポート（CSV/JSON、Encodable ベース） |
-| `DIContainer` | サービスロケーター型 DI コンテナ |
-| `NumberFormattingHelper` | 通貨・レートの数値フォーマット統合ヘルパー |
-| `Constants.swift` | アプリ定数の一元管理（API, StoreKit, Ads, FormulaParser, Limits, Camera, Theme 等） |
-| `SharedConstants.swift` | iOS/Widget 間の共有定数（App Group, WidgetKey, zeroDecimalCurrencies） |
-
-### API 構成
-
-| API | 用途 | 通貨数 | 制限 |
-|-----|------|--------|------|
-| ExchangeRate-API (primary) | 法定通貨レート | 166 | 無制限・キー不要 |
-| Frankfurter (fallback) | 法定通貨レート | 31 | 無制限・キー不要 |
-| CoinGecko | 暗号通貨・貴金属 | 76 | 無料枠あり・キー不要 |
-
-### スレッド方針
-
-- ネットワーク I/O: `URLSession.shared` でバックグラウンド実行
-- SwiftData 操作: `modelContainer.mainContext` は MainActor 限定
-- ViewModel / Service: `@MainActor` で UI 状態管理。`CurrencyService`、`HistoricalRateService`、`StoreManager`、`AdManager`、`NetworkMonitor`、`NumberFormattingHelper`、`LocationService` も `@MainActor` で統一
-- プロトコル: `CurrencyServiceProtocol` は `@MainActor` で宣言し、Swift 6 互換性を確保
-- OCR 結果デバウンス: 値あり→即時更新、値なし→300ms 遅延で UI のちらつきを防止
-
-## ディレクトリ構成
-
-```
-Kanverta/
-├── Kanverta/               # メインアプリターゲット (iOS)
-│   ├── App/                # エントリポイント、AppDelegate、ContentView
-│   ├── Models/             # SwiftData @Model (7ファイル、RateAlert はスキーマ互換のためのみ残置)
-│   ├── ViewModels/         # @Observable ViewModel (1ファイル)
-│   ├── Views/              # SwiftUI Views (30+ ファイル)
-│   │   ├── Convert/        # 通貨変換画面 (ConvertScreen, CurrencyPicker, Chart等)
-│   │   ├── Camera/         # OCRカメラ
-│   │   ├── Onboarding/     # オンボーディング
-│   │   └── Shared/         # 共通UIコンポーネント、スプラッシュスクリーン
-│   ├── Services/           # ビジネスロジック (11ファイル + FormulaParser/)
-│   │   ├── CurrencyService.swift      # デュアルAPI + CoinGecko
-│   │   ├── LocationService.swift      # GPS通貨検出
-│   │   ├── FormulaParser/             # 数式パーサー
-│   │   └── ...
-│   ├── Extensions/         # Swift 拡張 (4ファイル)
-│   ├── Utilities/          # 定数、エラー型、Logger、フォーマットヘルパー、HapticManager
-│   └── Resources/          # ローカライズ (8言語)、通貨データJSON
-├── KanvertaWidgets/        # WidgetKit 拡張ターゲット (iOS)
-├── Shared/                 # App Group 共有コード
-├── KanvertaTests/          # ユニットテスト
-├── KanvertaUITests/        # UIテスト
-└── docs/                   # ドキュメント
-    ├── ARCHITECTURE.md     # 詳細アーキテクチャ
-    ├── COMPETITOR_ANALYSIS.md # 競合分析
-    ├── RELEASE.md          # App Store 公開チェックリスト
-    └── privacy-policy.html # プライバシーポリシー
-```
-
-### パフォーマンス最適化
-
-| 対象 | 最適化内容 |
-|------|-----------|
-| `NumberFormattingHelper` | `formatDecimal()` の `NumberFormatter` をスタティックキャッシュ化（変換ごとの不要なアロケーション排除） |
-| `CurrencyPickerSheet` | 検索時の辞書構築を `CurrencyService.currencyByCode` の再利用に置換（160+通貨の毎キーストローク再構築を排除） |
-| `ConvertViewModel` | `isValidInput` の `CharacterSet` をスタティック定数化 |
-| `RateChartView` | `minRate`/`maxRate` を1回のイテレーションで算出する `rateBounds` に統合 |
-| `FormulaBarView` | `formulaText()` の重複呼び出しを排除 |
+- **数式の入力**：字句解析 → 構文解析 → 評価の 3 段に分けたパーサーを自作しました（`Kanverta/Services/FormulaParser/`）。入力の長さ・括弧の深さ・桁数に上限を設け、極端な入力でも固まらないようにしています。
+- **レートが取れないときの動き**：メインの API が落ちたら予備の API に切り替え、どちらも使えないときは期限切れのキャッシュで換算を続けます。画面にはオフラインであることを表示します。
+- **カメラの読み取り**：円やウォンのように小数のない通貨では、値札の「¥1.234」の点を小数点ではなく桁区切りとして読み、1,234 円として扱います。読み取った金額は通貨ごとの桁数に丸めて入力欄に入れます。
+- **ウィジェット**：ウィジェット自身が 1 時間ごとにレートを取りに行くので、アプリを開かなくても新しい値が出ます。タップするとそのペアの換算画面を開きます（`kanverta://convert?from=&to=`）。
+- **画面の小さい端末**：iPhone SE でも、広告を出したまま入力キーと結果がすべて収まるように、画面の高さに合わせて文字とキーの大きさを変えています。
 
 ## テスト
 
-387 件のユニットテストが全通過。
+ユニットテスト 504 件、UI テスト 17 件。数式のパーサー、レートの取得と予備への切り替え、数値の書式、ウィジェットのデータ、画面の配置の計算などを確かめています。
 
 ```bash
+brew install xcodegen
+xcodegen generate
 xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta \
-  -sdk iphonesimulator \
-  -destination 'platform=iOS Simulator,name=iPhone 16' \
-  -only-testing:KanvertaTests
+  -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 
-### テストカバレッジ
+## ディレクトリ
 
-| カテゴリ | テストスイート | 内容 |
-|---------|--------------|------|
-| FormulaParser | TokenizerTests, ParserTests, EvaluatorTests, FormulaModelsTests, FormulaIntegrationTests | トークン化、パース、評価、エラーケース、統合テスト |
-| Services | OCRServiceTests, OCRServiceExtendedTests, ExportServiceTests, ExportServiceExtendedTests, CalculatorServiceTests, HistoricalRateServiceTests, SharingServiceTests, ServiceTests | OCR値抽出、エクスポート、計算ロジック |
-| Utilities | NumberFormattingHelperTests, NumberFormattingHelperExtendedTests, ConstantsTests, DIContainerTests | 数値フォーマット、定数検証、DI |
-| Models | ModelTests | SwiftData モデルの初期化・デフォルト値 |
-| ViewModels | ConvertViewModelTests | 入力バリデーション、バッチ更新 |
-| Shared | SharedConstantsTests, WidgetDataServiceTests | 共有定数、ウィジェットデータ |
+```
+Kanverta/            アプリ本体
+  App/               起動・画面の土台
+  Views/             SwiftUI の画面
+  ViewModels/        画面の状態
+  Services/          レート取得・数式・課金・広告・位置情報など
+  Models/            SwiftData のモデル
+KanvertaWidgets/     ウィジェット
+Shared/              アプリとウィジェットの共有コード
+KanvertaTests/       ユニットテスト
+KanvertaUITests/     UI テスト
+docs/                設計書・リリース手順
+```
 
-## 設定値
+## 開発の進め方
 
-全ての設定値は `Utilities/Constants.swift` の `AppConstants` enum に集約。
-
-- `AppConstants.API` - API URL（ExchangeRate-API / Frankfurter / CoinGecko）、タイムアウト値
-- `AppConstants.StoreKit` - 課金 Product ID
-- `AppConstants.Ads` - AdMob 広告ユニットID
-- `AppConstants.FormulaParser` - 数式入力のセキュリティ制限（入力長、ネスト深度、トークン数、桁数上限）
-- `AppConstants.Limits` - キャッシュ期限、最大件数等
-- `AppConstants.Currency` - ゼロ小数通貨リスト（22通貨）
-- `AppConstants.URLs` - 外部URL、サポートメールアドレス
-- `AppConstants.Theme` - デフォルトアクセントカラー
-- `AppConstants.Timing` - デバウンス、バックグラウンド更新間隔
-- `AppConstants.Animation` - アニメーション時間
-- `AppConstants.Layout` - UI レイアウト定数
-
-## App Store 公開準備
-
-詳細な提出ガイドは `docs/RELEASE.md` を参照。
-
-### 実装済み
-
-- 追跡しない（ATT の確認なし、広告はパーソナライズなし）
-- PrivacyInfo.xcprivacy（Apple Privacy Manifest）
-- プライバシーポリシー HTML（`docs/privacy-policy.html`、日本語・英語）
-- AdMob 本番ID 設定（Debug はテストID / Release は本番ID）
-- 8 言語ローカライズ（254 キー × 8 言語、完全一致）
-- Swift 6 互換（concurrency 警告ゼロ）
-- ユニットテスト 387 件通過
-
-### 提出前に要対応
-
-- [ ] `DEVELOPMENT_TEAM` を `project.yml` に設定
-- [ ] `PrivacyInfo.xcprivacy` に位置情報データ収集宣言を追加
-- [ ] `SKAdNetworkItems` に Google AdMob 推奨の全 ID を追加
-- [ ] プライバシーポリシー URL をホスティング・App Store Connect に登録
-- [ ] 実機テスト（カメラ OCR、GPS、ウィジェット、IAP）
-
-## 注意事項
-
-- AdMob の広告ユニットID は `#if DEBUG` で切り替え（`Constants.swift`）。本番ビルドでは自動的に本番IDが使用される
-- `GADApplicationIdentifier`（Info.plist / project.yml）は本番アプリIDに設定済み
-- ローカライズ文字列を追加する場合は 8 言語すべての `.lproj` に追加すること
-- 数値フォーマットは `NumberFormattingHelper` に統合。新規フォーマット処理はここに追加すること
-- 新しいサービスを追加する場合は `KanvertaApp.registerServices()` で DIContainer に登録すること
-- URL やメールアドレスは `AppConstants.URLs` に集約
+Claude Code を使って開発しています。機能を足すときは、先に設計書と実装計画を書き（`docs/superpowers/specs/`・`plans/`）、テストを先に書いてから実装し、最後に別のレビューを通す流れにしています。AI への作業指示は `CLAUDE.md` にまとめています。

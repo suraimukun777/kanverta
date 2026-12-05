@@ -137,11 +137,9 @@ Dynamic Type を `accessibility-large` にすると、`NumberPadView` が可視�
 
 ## P4 — インフラ・リポジトリ衛生
 
-### 10. ビルド成果物が git 管理下
+### 10. ~~ビルド成果物が git 管理下~~（2026-12-06 対応済み）
 
-`build/` 配下に **379ファイル・43MB** が追跡されている（`.xcarchive`、dSYM 等）。
-
-対応: `.gitignore` に追加して `git rm -r --cached build`。履歴からも消すなら別途 filter-repo が要る。
+`build/` を `.gitignore` に入れ、git filter-repo で履歴からも取り除いた。
 
 ### 11. 実機への直接インストールができない
 
