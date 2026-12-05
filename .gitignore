@@ -1,2 +1,9 @@
 .claude/settings.local.json
 .DS_Store
+
+# Build output and local-only files (kept out of the public repository)
+build/
+docs/COMPETITOR_ANALYSIS.md
+screenshots/IMG_*
+screenshots/Simulator Screenshot*
+screenshots/スクリーンショット*
