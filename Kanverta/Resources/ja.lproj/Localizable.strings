@@ -267,7 +267,7 @@
 "exchange.give" = "渡す";
 "exchange.receive" = "受け取る";
 "exchange.swap" = "渡す通貨と受け取る通貨を入れ替え";
-"exchange.board" = "看板のレート";
+"exchange.board" = "レート";
 "exchange.boardHint" = "数字が2つあるときは、受け取りが少なくなる方";
 "exchange.amount" = "渡す金額";
 "exchange.fee" = "手数料（任意）";
@@ -284,7 +284,8 @@
 "exchange.gain" = "得";
 "exchange.amountPrompt" = "金額を入れると、受け取れる額を計算します";
 "exchange.marketRate %@" = "市場レート %@";
-"exchange.state.empty" = "両替所の看板のレートを入れると、ここで替えていいかを判定します";
+"exchange.state.empty" = "両替所のレートを入れると、一般的なレートからここで替えるべきかどうかを判定します。";
+"exchange.disclaimer" = "※あくまで目安です。その交換所よりも良いレートが見つからない場合もあります。最終的な判断は個人でお願いします。";
 "exchange.state.special" = "暗号通貨・貴金属は、両替所での現金の両替には使えません";
 "exchange.state.noMarketRate" = "市場レートを取得できません。ネットにつないで、もう一度お試しください";
 "exchange.state.mismatch" = "看板の数字が市場レートと大きく違います。通貨と数字を確認してください";

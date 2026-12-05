@@ -267,7 +267,7 @@
 "exchange.give" = "Du gibst";
 "exchange.receive" = "Du bekommst";
 "exchange.swap" = "Geben und Bekommen tauschen";
-"exchange.board" = "Kurs auf der Tafel";
+"exchange.board" = "Kurs";
 "exchange.boardHint" = "Zeigt die Tafel zwei Zahlen, nimm die, bei der du weniger bekommst";
 "exchange.amount" = "Betrag, den du gibst";
 "exchange.fee" = "Gebühr (optional)";
@@ -284,7 +284,8 @@
 "exchange.gain" = "Gewinn";
 "exchange.amountPrompt" = "Gib einen Betrag ein, um zu sehen, was du bekommst";
 "exchange.marketRate %@" = "Marktkurs %@";
-"exchange.state.empty" = "Gib den Kurs von der Tafel der Wechselstube ein, um zu sehen, ob sich der Tausch hier lohnt";
+"exchange.state.empty" = "Gib den Kurs der Wechselstube ein, um im Vergleich zum üblichen Marktkurs zu sehen, ob du hier tauschen solltest.";
+"exchange.disclaimer" = "*Nur ein Richtwert. Möglicherweise findest du keinen besseren Kurs als bei dieser Wechselstube. Die endgültige Entscheidung liegt bei dir.";
 "exchange.state.special" = "Kryptowährungen und Edelmetalle kann man nicht in einer Wechselstube tauschen";
 "exchange.state.noMarketRate" = "Marktkurs nicht verfügbar. Verbinde dich mit dem Internet und versuche es erneut";
 "exchange.state.mismatch" = "Die Zahl auf der Tafel weicht stark vom Marktkurs ab. Prüfe Währungen und Zahl";

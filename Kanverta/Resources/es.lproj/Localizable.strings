@@ -267,7 +267,7 @@
 "exchange.give" = "Entregas";
 "exchange.receive" = "Recibes";
 "exchange.swap" = "Intercambiar lo que entregas y recibes";
-"exchange.board" = "Tasa del cartel";
+"exchange.board" = "Tasa";
 "exchange.boardHint" = "Si el cartel muestra dos números, usa el que te da menos";
 "exchange.amount" = "Importe que entregas";
 "exchange.fee" = "Comisión (opcional)";
@@ -284,7 +284,8 @@
 "exchange.gain" = "Ganas";
 "exchange.amountPrompt" = "Introduce un importe para ver cuánto recibirás";
 "exchange.marketRate %@" = "Tasa de mercado %@";
-"exchange.state.empty" = "Introduce la tasa del cartel de la casa de cambio para saber si conviene cambiar aquí";
+"exchange.state.empty" = "Introduce la tasa de la casa de cambio para saber, frente a la tasa habitual del mercado, si conviene cambiar aquí.";
+"exchange.disclaimer" = "*Es solo orientativo. Puede que no encuentres una tasa mejor que la de esta casa de cambio. La decisión final es tuya.";
 "exchange.state.special" = "Las criptomonedas y los metales no se cambian en una casa de cambio";
 "exchange.state.noMarketRate" = "No se pudo obtener la tasa de mercado. Conéctate a internet e inténtalo de nuevo";
 "exchange.state.mismatch" = "El número del cartel está muy lejos de la tasa de mercado. Revisa las divisas y el número";

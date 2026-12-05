@@ -279,6 +279,11 @@ struct ExchangeCheckScreen: View {
         switch viewModel.state {
         case .empty:
             message(String(localized: "exchange.state.empty"), icon: "banknote")
+            Text(String(localized: "exchange.disclaimer"))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("exchange.disclaimer")
         case .specialCurrency:
             message(String(localized: "exchange.state.special"), icon: "bitcoinsign.circle")
         case .noMarketRate:

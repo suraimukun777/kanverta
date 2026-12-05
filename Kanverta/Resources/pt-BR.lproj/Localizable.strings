@@ -267,7 +267,7 @@
 "exchange.give" = "Você dá";
 "exchange.receive" = "Você recebe";
 "exchange.swap" = "Trocar o que você dá e recebe";
-"exchange.board" = "Taxa do painel";
+"exchange.board" = "Taxa";
 "exchange.boardHint" = "Se o painel mostrar dois números, use o que te dá menos";
 "exchange.amount" = "Valor que você dá";
 "exchange.fee" = "Taxa de serviço (opcional)";
@@ -284,7 +284,8 @@
 "exchange.gain" = "Ganho";
 "exchange.amountPrompt" = "Digite um valor para ver quanto vai receber";
 "exchange.marketRate %@" = "Taxa de mercado %@";
-"exchange.state.empty" = "Digite a taxa do painel da casa de câmbio para saber se vale a pena trocar aqui";
+"exchange.state.empty" = "Digite a taxa da casa de câmbio para saber, em relação à taxa usual do mercado, se vale trocar aqui.";
+"exchange.disclaimer" = "*É apenas uma referência. Talvez você não encontre uma taxa melhor que a desta casa de câmbio. A decisão final é sua.";
 "exchange.state.special" = "Criptomoedas e metais não são trocados em casas de câmbio";
 "exchange.state.noMarketRate" = "Não foi possível obter a taxa de mercado. Conecte-se à internet e tente de novo";
 "exchange.state.mismatch" = "O número do painel está muito longe da taxa de mercado. Confira as moedas e o número";

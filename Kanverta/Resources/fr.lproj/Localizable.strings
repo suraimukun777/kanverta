@@ -267,7 +267,7 @@
 "exchange.give" = "Vous donnez";
 "exchange.receive" = "Vous recevez";
 "exchange.swap" = "Inverser ce que vous donnez et recevez";
-"exchange.board" = "Taux affiché";
+"exchange.board" = "Taux";
 "exchange.boardHint" = "Si le panneau affiche deux nombres, prenez celui qui vous donne le moins";
 "exchange.amount" = "Montant donné";
 "exchange.fee" = "Frais (facultatif)";
@@ -284,7 +284,8 @@
 "exchange.gain" = "Gain";
 "exchange.amountPrompt" = "Saisissez un montant pour voir ce que vous recevrez";
 "exchange.marketRate %@" = "Taux du marché %@";
-"exchange.state.empty" = "Saisissez le taux affiché au bureau de change pour savoir s'il vaut la peine d'y changer";
+"exchange.state.empty" = "Saisissez le taux du bureau de change pour savoir, par rapport au taux habituel du marché, s'il vaut mieux changer ici.";
+"exchange.disclaimer" = "*Ce n'est qu'une indication. Vous ne trouverez peut-être pas de meilleur taux ailleurs. La décision finale vous appartient.";
 "exchange.state.special" = "Les cryptomonnaies et les métaux ne se changent pas dans un bureau de change";
 "exchange.state.noMarketRate" = "Impossible d'obtenir le taux du marché. Connectez-vous à internet et réessayez";
 "exchange.state.mismatch" = "Le nombre affiché est très éloigné du taux du marché. Vérifiez les devises et le nombre";

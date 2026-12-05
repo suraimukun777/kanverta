@@ -267,7 +267,7 @@
 "exchange.give" = "You give";
 "exchange.receive" = "You get";
 "exchange.swap" = "Swap what you give and get";
-"exchange.board" = "Board rate";
+"exchange.board" = "Rate";
 "exchange.boardHint" = "If the board shows two numbers, use the one that gives you less";
 "exchange.amount" = "Amount you give";
 "exchange.fee" = "Fee (optional)";
@@ -284,7 +284,8 @@
 "exchange.gain" = "You gain";
 "exchange.amountPrompt" = "Enter an amount to see what you'll get";
 "exchange.marketRate %@" = "Market rate %@";
-"exchange.state.empty" = "Enter the rate on the exchange board to see whether it's a good place to change money";
+"exchange.state.empty" = "Enter the exchange's rate to see, against the typical market rate, whether to change money here.";
+"exchange.disclaimer" = "*This is only a guide. You may not find a better rate than this exchange elsewhere. The final decision is yours.";
 "exchange.state.special" = "Crypto and metals can't be changed at a currency exchange";
 "exchange.state.noMarketRate" = "Can't get the market rate. Connect to the internet and try again";
 "exchange.state.mismatch" = "The board number is far from the market rate. Check the currencies and the number";

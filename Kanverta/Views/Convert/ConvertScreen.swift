@@ -88,7 +88,7 @@ private struct ConvertContent: View {
                                 // result card and rate line stay clear of the keypad.
                                 swapButton
                                     .padding(.vertical, ConvertLayout.swapButtonPadding(density))
-                                    .zIndex(2)  // above toCard, which itself sits at zIndex 1
+                                    .zIndex(2)  // drawn above toCard
                                 toCard(density)
                                     // The keypad sizes itself to what the cards leave
                                     // (see stableContentHeight). Measured inside the
@@ -124,6 +124,14 @@ private struct ConvertContent: View {
 
                     // 通常フローに入れると換算カードが押し下げられて画面が
                     // 揺れるので、重ねて出す。
+                    // The GPS suggestion drops in from the top, over the cards,
+                    // instead of sitting between the cards and the rate line.
+                    // Floating over the layout, it never moves the keypad.
+                    gpsSuggestionBanner
+                        .padding(.top, 8)
+                        .padding(.horizontal, 12)
+                        .frame(maxWidth: layout.maxContentWidth ?? .infinity)
+
                     if let toast = favoriteToast {
                         ToastView(icon: toast.icon, message: toast.message)
                             .padding(.top, 8)
@@ -407,19 +415,6 @@ private struct ConvertContent: View {
             .padding(.vertical, ConvertLayout.cardVerticalPadding(density))
         }
         .accessibilityElement(children: .combine)
-        // The suggestion banner hangs below toCard as an overlay rather than a
-        // VStack member: as a VStack member it measurably pushed the number
-        // pad's bottom row off screen — iPhone SE 3rd gen, default (medium)
-        // Dynamic Type, numpad.0 maxY 674.5pt vs a 667pt window, not hittable.
-        // An overlay never changes toCard's reported size, so it can never
-        // shove numberPad out of the visible area.
-        // `.zIndex(1)` keeps it drawn above multiCurrencySection/rateInfoSection,
-        // which follow toCard in the VStack and would otherwise paint over it.
-        .overlay(alignment: .bottom) {
-            gpsSuggestionBanner
-                .alignmentGuide(.bottom) { dimensions in dimensions[.top] - 6 }
-        }
-        .zIndex(1)
     }
 
     // MARK: - Multi Currency Section
@@ -634,26 +629,16 @@ private struct ConvertContent: View {
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
             .background(
-                // M-A: this banner is an `.overlay` on toCard (see above),
-                // which draws it on top of rateInfoSection's rate line and,
-                // when an amount is present, multiCurrencySection's
-                // disclosure header. A filled `.background` shape still
-                // takes hit-testing across its whole area, so without this
-                // the banner would swallow taps meant for whatever it's
-                // currently covering. `.allowsHitTesting(false)` here
-                // applies only to this background shape, not to the HStack
-                // above it — the flag/text/switch/dismiss controls stay
-                // hittable, and taps that land in the space around them
-                // (where nothing but this fill used to catch them) now pass
-                // through to what's underneath. Verified by inspection
-                // (allowsHitTesting has no unit-testable surface); not
-                // covered by an automated test.
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.kanvertaAccent.opacity(0.1))
-                    .strokeBorder(Color.kanvertaAccent.opacity(0.3), lineWidth: 0.5)
-                    .allowsHitTesting(false)
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(.regularMaterial)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(Color.kanvertaAccent.opacity(0.1))
+                            .strokeBorder(Color.kanvertaAccent.opacity(0.3), lineWidth: 0.5)
+                    )
+                    .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
             )
-            .transition(.opacity.combined(with: .move(edge: .top)))
+            .transition(.move(edge: .top).combined(with: .opacity))
         }
     }
 

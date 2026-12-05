@@ -267,7 +267,7 @@
 "exchange.give" = "付出";
 "exchange.receive" = "收到";
 "exchange.swap" = "交换付出与收到的货币";
-"exchange.board" = "牌价";
+"exchange.board" = "汇率";
 "exchange.boardHint" = "牌子上有两个数字时，请输入让你收到更少的那个";
 "exchange.amount" = "付出金额";
 "exchange.fee" = "手续费（可选）";
@@ -284,7 +284,8 @@
 "exchange.gain" = "多得";
 "exchange.amountPrompt" = "输入金额即可计算可收到的金额";
 "exchange.marketRate %@" = "市场汇率 %@";
-"exchange.state.empty" = "输入兑换点牌子上的汇率，判断在这里换钱是否划算";
+"exchange.state.empty" = "输入兑换点的汇率，即可对照一般汇率判断是否应在这里兑换。";
+"exchange.disclaimer" = "※仅供参考。有时也可能找不到比这家兑换点更好的汇率。最终请自行判断。";
 "exchange.state.special" = "加密货币和贵金属无法在兑换点兑换现金";
 "exchange.state.noMarketRate" = "无法获取市场汇率。请连接网络后重试";
 "exchange.state.mismatch" = "牌价与市场汇率相差太大。请检查货币和数字";
