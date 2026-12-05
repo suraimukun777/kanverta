@@ -66,4 +66,30 @@ final class ConvertLayoutTests: XCTestCase {
     func testBreathingRoomAboveKeypadIsModest() {
         XCTAssertLessThanOrEqual(AppConstants.Layout.numberPadBreathingRoom, 12)
     }
+
+    /// タブバーを戻したあとの実測（2026-12-05）。SE は広告あり 495pt・なし 554pt、
+    /// iPhone 16 は広告あり 610pt・なし 671pt。
+    func testMeasuredHeightsWithTabBar() {
+        XCTAssertEqual(ConvertLayout.cardStackDensity(availableHeight: 495), .tight)
+        XCTAssertEqual(ConvertLayout.cardStackDensity(availableHeight: 554), .tight)
+        XCTAssertEqual(ConvertLayout.cardStackDensity(availableHeight: 610), .compact)
+        XCTAssertEqual(ConvertLayout.cardStackDensity(availableHeight: 671), .compact)
+    }
+
+    /// SE（.tight）は金額の文字を小さくして、要素を隠さずに収める。
+    func testTightDensityUsesSmallerAmountFont() {
+        let phone = ConvertLayout(isRegularWidth: false)
+        XCTAssertEqual(phone.amountFontSize(for: .tight), 44)
+        XCTAssertEqual(phone.amountFontSize(for: .compact), 56)
+        XCTAssertEqual(phone.amountFontSize(for: .regular), 56)
+        XCTAssertEqual(ConvertLayout(isRegularWidth: true).amountFontSize(for: .regular), 84)
+    }
+
+    /// 金額を小さくしても SE（広告あり）では「◯分前 更新」の行がテンキーに隠れた。
+    /// .tight だけカードの上下の余白も詰める。
+    func testTightDensityTightensCardPadding() {
+        XCTAssertLessThan(ConvertLayout.cardVerticalPadding(.tight), ConvertLayout.cardVerticalPadding(.compact))
+        XCTAssertEqual(ConvertLayout.cardVerticalPadding(.compact), 12)
+        XCTAssertEqual(ConvertLayout.cardVerticalPadding(.regular), 12)
+    }
 }

@@ -8,6 +8,11 @@ struct ExchangeCheckScreen: View {
     @Bindable var viewModel: ExchangeCheckViewModel
 
     private enum Field: Hashable { case board, amount, fee }
+    private static let resultID = "result"
+    /// Space under the content while typing, about a keyboard's height, so
+    /// even the last field can scroll up clear of the keyboard.
+    private static let keyboardRoom: CGFloat = 340
+
     @FocusState private var focusedField: Field?
     @State private var pickingRole: Role?
 
@@ -18,14 +23,38 @@ struct ExchangeCheckScreen: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    resultCard
-                    pairRow
-                    inputCard
+            // The tab container ignores the keyboard (so the tab bar and ad
+            // stay put beneath it), so this screen keeps the focused field in
+            // view itself: it scrolls the field near the top and adds room
+            // below for the keyboard to cover.
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 16) {
+                        resultCard
+                            .id(Self.resultID)
+                        pairRow
+                        inputCard
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, focusedField == nil ? 12 : Self.keyboardRoom)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                // While typing, the result card scrolls away; a one-line
+                // summary stays pinned at the top so the verdict is always
+                // in sight.
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if focusedField != nil { compactSummary }
+                }
+                .onChange(of: focusedField) { _, field in
+                    // Back at the top once typing ends, so the full result shows.
+                    withAnimation(.snappy) {
+                        if let field {
+                            proxy.scrollTo(field, anchor: .top)
+                        } else {
+                            proxy.scrollTo(Self.resultID, anchor: .top)
+                        }
+                    }
+                }
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(String(localized: "nav.exchangeCheck"))
@@ -112,6 +141,7 @@ struct ExchangeCheckScreen: View {
                         .foregroundStyle(.secondary)
                     interpretationLine
                 }
+                .id(Field.board)
 
                 VStack(alignment: .leading, spacing: 6) {
                     fieldLabel(String(localized: "exchange.amount"))
@@ -127,6 +157,7 @@ struct ExchangeCheckScreen: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                .id(Field.amount)
 
                 VStack(alignment: .leading, spacing: 6) {
                     fieldLabel(String(localized: "exchange.fee"))
@@ -146,6 +177,7 @@ struct ExchangeCheckScreen: View {
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("exchange.feeUnit")
                 }
+                .id(Field.fee)
             }
             .padding(16)
         }
@@ -195,6 +227,36 @@ struct ExchangeCheckScreen: View {
         case .inversePer100: return "100 \(receive) = \(value) \(give)"
         case .per1000: return "1000 \(give) = \(value) \(receive)"
         case .inversePer1000: return "1000 \(receive) = \(value) \(give)"
+        }
+    }
+
+    // MARK: - Compact summary (while typing)
+
+    @ViewBuilder
+    private var compactSummary: some View {
+        if case .outcome(.result(let result), _) = viewModel.state {
+            let style = Self.style(for: result.verdict)
+            HStack(spacing: 8) {
+                Image(systemName: style.icon)
+                Text(style.title).fontWeight(.bold)
+                Text(NumberFormattingHelper.formatDecimal(result.markupPercent, maxDecimals: 1) + "%")
+                Spacer(minLength: 8)
+                if let received = result.received {
+                    Text(String(localized: "exchange.received") + " "
+                         + NumberFormattingHelper.formatAmount(received, currencyCode: viewModel.receiveCurrency)
+                         + " " + viewModel.receiveCurrency)
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .font(.subheadline.monospacedDigit())
+            .foregroundStyle(style.color)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(.bar)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("exchange.compactSummary")
         }
     }
 

@@ -76,6 +76,9 @@ enum AppConstants {
 
     enum Layout {
         static let numberPadButtonHeight: CGFloat = 56
+        /// 高さが足りないとき（タブバーのある iPhone SE）のキーの下限。
+        /// 右の列（÷ × − + =）が 40pt を割らない高さ（(4×49+30−24)/5 ≈ 40.4）。
+        static let numberPadMinButtonHeight: CGFloat = 49
         /// 大きい画面でテンキーを伸ばすときの、キー1つの高さの上限。
         static let numberPadMaxButtonHeight: CGFloat = 96
         /// テンキーを伸ばしても、上の内容との間に残すゆとり。

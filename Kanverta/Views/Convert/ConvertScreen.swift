@@ -81,7 +81,7 @@ private struct ConvertContent: View {
                     VStack(spacing: 0) {
                         ScrollView {
                             VStack(spacing: ConvertLayout.cardSpacing(density)) {
-                                fromCard
+                                fromCard(density)
                                 // On short screens (iPhone SE, especially with the
                                 // ad banner) the swap button straddles the two
                                 // cards instead of taking its own row, so the
@@ -89,7 +89,7 @@ private struct ConvertContent: View {
                                 swapButton
                                     .padding(.vertical, ConvertLayout.swapButtonPadding(density))
                                     .zIndex(2)  // above toCard, which itself sits at zIndex 1
-                                toCard
+                                toCard(density)
                                     // The keypad sizes itself to what the cards leave
                                     // (see stableContentHeight). Measured inside the
                                     // ScrollView, so it is the content's own position
@@ -330,7 +330,7 @@ private struct ConvertContent: View {
 
     // MARK: - From Card
 
-    private var fromCard: some View {
+    private func fromCard(_ density: ConvertLayout.CardStackDensity) -> some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 8) {
                 currencySelector(
@@ -340,7 +340,7 @@ private struct ConvertContent: View {
                 .accessibilityIdentifier("convertFrom")
 
                 Text(viewModel.formattedInput)
-                    .font(.system(size: layout.amountFontSize, weight: .semibold, design: .rounded))
+                    .font(.system(size: layout.amountFontSize(for: density), weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
                     // No digit animation on what is being typed. With grouping
@@ -357,14 +357,14 @@ private struct ConvertContent: View {
                     .accessibilityLabel(String(localized: "accessibility.inputAmount \(viewModel.formattedInput) \(viewModel.fromCurrency)"))
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.vertical, ConvertLayout.cardVerticalPadding(density))
         }
         .accessibilityElement(children: .combine)
     }
 
     // MARK: - To Card
 
-    private var toCard: some View {
+    private func toCard(_ density: ConvertLayout.CardStackDensity) -> some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
@@ -393,7 +393,7 @@ private struct ConvertContent: View {
                             .accessibilityIdentifier("resultDisplay")
                     }
                 }
-                .font(.system(size: layout.amountFontSize, weight: .semibold, design: .rounded))
+                .font(.system(size: layout.amountFontSize(for: density), weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .animation(.snappy, value: viewModel.formattedResult)
@@ -404,7 +404,7 @@ private struct ConvertContent: View {
                 .accessibilityLabel(String(localized: "accessibility.convertedAmount \(viewModel.formattedResult) \(viewModel.toCurrency)"))
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.vertical, ConvertLayout.cardVerticalPadding(density))
         }
         .accessibilityElement(children: .combine)
         // The suggestion banner hangs below toCard as an overlay rather than a

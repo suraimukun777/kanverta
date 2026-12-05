@@ -47,14 +47,13 @@ struct MainTabView: View {
                 }
             }
 
-            if !AdManager.shared.isAdFree {
-                // Height comes from BannerAdView.sizeThatFits (Google's adaptive
-                // size: about 50pt on iPhone, taller on iPad). A fixed 50pt frame
-                // let the taller iPad ad spill over the keypad's bottom row.
-                BannerAdView()
-                    .background(Color(.systemBackground).ignoresSafeArea(edges: .bottom))
-            }
+            AdBannerSlot()
         }
+        // Without this the keyboard shrinks the whole stack and lifts the tab
+        // bar and the ad banner above it, where they cover the exchange
+        // check's fields (seen on an iPhone SE). The exchange check scrolls
+        // the focused field into view itself.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .task {
             guard convertViewModel == nil else { return }
             let vm = ConvertViewModel(modelContainer: modelContext.container)
@@ -86,6 +85,19 @@ struct MainTabView: View {
         widgetPair = nil
         if pair.from != convertViewModel.fromCurrency || pair.to != convertViewModel.toCurrency {
             convertViewModel.batchUpdate(from: pair.from, to: pair.to)
+        }
+    }
+}
+
+/// The ad banner below the tab bar, unless ads were removed.
+struct AdBannerSlot: View {
+    var body: some View {
+        if !AdManager.shared.isAdFree {
+            // Height comes from BannerAdView.sizeThatFits (Google's adaptive
+            // size: about 50pt on iPhone, taller on iPad). A fixed 50pt frame
+            // let the taller iPad ad spill over the keypad's bottom row.
+            BannerAdView()
+                .background(Color(.systemBackground).ignoresSafeArea(edges: .bottom))
         }
     }
 }

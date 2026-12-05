@@ -39,9 +39,22 @@ final class NumberPadFittedHeightTests: XCTestCase {
         NumberPadView.fittedButtonHeight(availableHeight: available, contentHeight: content)
     }
 
-    /// iPhone SE（広告あり）は余りが無いので今のまま。小さくはしない。
-    func testShortScreenKeepsBaseHeight() {
-        XCTAssertEqual(fitted(553, 400), base)
+    /// iPhone SE（タブバー・広告あり、約495pt）は高さが足りないので、キーを少し低くする。
+    func testSEWithTabBarShrinksKeysButNotBelowFloor() {
+        let h = fitted(495, 230)
+        XCTAssertLessThan(h, base)
+        XCTAssertGreaterThanOrEqual(h, AppConstants.Layout.numberPadMinButtonHeight)
+    }
+
+    /// どれだけ足りなくても、下限より低くはしない。
+    func testKeysNeverGoBelowFloor() {
+        XCTAssertEqual(fitted(400, 300), AppConstants.Layout.numberPadMinButtonHeight)
+    }
+
+    /// 下限の高さでも、右の列（÷ × − + =）のキーは 40pt 以上。
+    func testKeyFloorKeepsOperatorKeysAtLeast40() {
+        let opH = NumberPadView.operatorKeyHeight(buttonHeight: AppConstants.Layout.numberPadMinButtonHeight)
+        XCTAssertGreaterThanOrEqual(opH, 40)
     }
 
     /// 内容の高さがまだ測れていない（0）ときは基本の高さ。

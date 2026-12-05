@@ -19,6 +19,13 @@ struct ConvertLayout: Equatable {
     /// Font size of the input and result amounts.
     var amountFontSize: CGFloat { 56 * scale }
 
+    /// Amount font for a card stack density. An iPhone SE with the tab bar
+    /// (and ads) is about 50pt short of fitting everything; smaller amounts
+    /// there keep every row visible instead of hiding one.
+    func amountFontSize(for density: CardStackDensity) -> CGFloat {
+        density == .tight ? 44 * scale : amountFontSize
+    }
+
     /// Smallest text size used on this screen, or nil to follow the user.
     var minimumTypeSize: DynamicTypeSize? { isRegularWidth ? .xxLarge : nil }
 
@@ -67,6 +74,12 @@ struct ConvertLayout: Equatable {
         case .compact: -27
         case .regular: 0
         }
+    }
+
+    /// Vertical padding inside the from and to cards. The SE with the tab bar
+    /// and ads needs these few points for the "updated" line to clear the keypad.
+    static func cardVerticalPadding(_ density: CardStackDensity) -> CGFloat {
+        density == .tight ? 6 : 12
     }
 
     /// Gap left between the from and to cards.

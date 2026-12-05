@@ -24,8 +24,9 @@ struct NumberPadView: View {
     /// The keypad takes whatever height is left under the content above it
     /// (`contentHeight`, measured), keeping `numberPadBreathingRoom` between
     /// them. `availableHeight` is the conversion screen's height, already net
-    /// of the ad banner, so removing ads gives the keys a little more. Never
-    /// below the base 56pt (an iPhone SE has no spare height), never above
+    /// of the ad banner, so removing ads gives the keys a little more. Short
+    /// screens (an iPhone SE with the tab bar) shrink the keys, never below
+    /// `numberPadMinButtonHeight`, and never above
     /// `maxHeight` (`numberPadMaxButtonHeight`, scaled up on iPad). Before the content is measured (0), the
     /// base height is used.
     static func fittedButtonHeight(
@@ -39,7 +40,7 @@ struct NumberPadView: View {
             - AppConstants.Layout.numberPadBreathingRoom
             - AppConstants.Layout.convertScreenVerticalPadding
         let height = (spare - 3 * AppConstants.Layout.numberPadRowSpacing) / 4
-        return min(max(height, base), maxHeight)
+        return min(max(height, AppConstants.Layout.numberPadMinButtonHeight), maxHeight)
     }
 
     /// Called when "=" is tapped. Evaluation is async and lives in the
