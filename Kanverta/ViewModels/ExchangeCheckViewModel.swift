@@ -29,7 +29,16 @@ final class ExchangeCheckViewModel {
 
     // MARK: - Input
 
-    var boardText = ""
+    var boardText = "" {
+        didSet {
+            // Once a rate is typed, its direction must not change under the
+            // user's hands (a late GPS fix would otherwise flip the roles and
+            // read the same number the other way round).
+            if !boardText.isEmpty, pinnedReceiveCode == nil {
+                pinnedReceiveCode = receiveCurrency
+            }
+        }
+    }
     var amountText = ""
     var feeText = ""
     var feeUnit: FeeUnit = .percent
@@ -41,27 +50,32 @@ final class ExchangeCheckViewModel {
     private let pair: ConvertViewModel
     private let service: CurrencyServiceProtocol
 
-    private enum Slot { case from, to }
+    /// The currency the user receives, once chosen (⇆, a picked currency, or
+    /// typing a rate). Kept as a code, not as "top"/"bottom" of the pair, so
+    /// swapping the pair on the conversion screen doesn't swap the roles here.
+    /// Ignored while that currency is no longer in the pair.
+    private var pinnedReceiveCode: String?
 
-    /// Which slot of the pair is received. nil = decide automatically: the
-    /// GPS-detected local currency if it is in the pair, else `from` (the
-    /// conversion screen is mostly used local → home).
-    private var receiveSlot: Slot?
-
-    private var effectiveReceiveSlot: Slot {
-        if let receiveSlot { return receiveSlot }
-        if let gps = pair.gpsDetectedCurrency, gps == pair.toCurrency, gps != pair.fromCurrency {
-            return .to
+    /// Whether the top currency of the pair (`from`) is the one received.
+    private var receivesFrom: Bool {
+        if let code = pinnedReceiveCode {
+            if code == pair.fromCurrency { return true }
+            if code == pair.toCurrency { return false }
         }
-        return .from
+        // Automatic: the GPS-detected local currency if it is in the pair,
+        // else `from` (the conversion screen is mostly used local → home).
+        if let gps = pair.gpsDetectedCurrency, gps == pair.toCurrency, gps != pair.fromCurrency {
+            return false
+        }
+        return true
     }
 
     var receiveCurrency: String {
-        effectiveReceiveSlot == .from ? pair.fromCurrency : pair.toCurrency
+        receivesFrom ? pair.fromCurrency : pair.toCurrency
     }
 
     var giveCurrency: String {
-        effectiveReceiveSlot == .from ? pair.toCurrency : pair.fromCurrency
+        receivesFrom ? pair.toCurrency : pair.fromCurrency
     }
 
     init(pair: ConvertViewModel, service: CurrencyServiceProtocol) {
@@ -72,31 +86,36 @@ final class ExchangeCheckViewModel {
     /// Flips which currency is handed over, for this tab only. The
     /// conversion screen's pair keeps its direction.
     func swapRoles() {
-        receiveSlot = effectiveReceiveSlot == .from ? .to : .from
+        pinnedReceiveCode = giveCurrency
     }
 
     func setReceiveCurrency(_ code: String) {
-        set(code, slot: effectiveReceiveSlot)
+        if code == giveCurrency {
+            // The other side's currency: just swap the roles, rather than
+            // making both sides the same.
+            swapRoles()
+            return
+        }
+        replace(receiveCurrency, with: code)
+        pinnedReceiveCode = code
     }
 
     func setGiveCurrency(_ code: String) {
-        set(code, slot: effectiveReceiveSlot == .from ? .to : .from)
-    }
-
-    private func set(_ code: String, slot: Slot) {
-        // Pin the roles first: the automatic choice could flip once the
-        // GPS currency leaves the pair.
-        receiveSlot = effectiveReceiveSlot
-        let other = slot == .from ? pair.toCurrency : pair.fromCurrency
-        if code == other {
-            // Picking the other side's currency swaps the pair rather than
-            // making both sides the same.
-            pair.batchUpdate(from: pair.toCurrency, to: pair.fromCurrency)
+        if code == receiveCurrency {
+            swapRoles()
             return
         }
-        switch slot {
-        case .from: pair.batchUpdate(from: code)
-        case .to: pair.batchUpdate(to: code)
+        let receive = receiveCurrency
+        replace(giveCurrency, with: code)
+        pinnedReceiveCode = receive
+    }
+
+    /// Writes `code` into the pair in place of `old`.
+    private func replace(_ old: String, with code: String) {
+        if old == pair.fromCurrency {
+            pair.batchUpdate(from: code)
+        } else {
+            pair.batchUpdate(to: code)
         }
     }
 
@@ -111,12 +130,13 @@ final class ExchangeCheckViewModel {
     /// pair (e.g. after a quick ⇆ and back) can never replace the rate of the
     /// pair on screen.
     private var midRates: [String: MidRate] = [:]
-    /// Pairs with a fetch in flight.
-    private var loadingKeys: Set<String> = []
+    /// Fetches in flight per pair. A count, not a set: a cancelled fetch can
+    /// end while a newer one for the same pair is still running.
+    private var loadingCounts: [String: Int] = [:]
 
     private var pairKey: String { "\(giveCurrency)>\(receiveCurrency)" }
 
-    var isLoadingMidRate: Bool { loadingKeys.contains(pairKey) }
+    var isLoadingMidRate: Bool { (loadingCounts[pairKey] ?? 0) > 0 }
 
     /// Receive per one give, only if it was fetched for the current pair.
     var midRate: Double? { midRates[pairKey]?.rate }
@@ -128,8 +148,11 @@ final class ExchangeCheckViewModel {
         let receive = receiveCurrency
         let key = pairKey
         guard !isSpecialPair else { return }
-        loadingKeys.insert(key)
-        defer { loadingKeys.remove(key) }
+        loadingCounts[key, default: 0] += 1
+        defer {
+            let remaining = (loadingCounts[key] ?? 1) - 1
+            loadingCounts[key] = remaining > 0 ? remaining : nil
+        }
         do {
             let result = try await service.convert(amount: 1, from: give, to: receive)
             // A cancelled fetch (the pair changed, or the tab went away) may
@@ -209,6 +232,15 @@ final class ExchangeCheckViewModel {
     /// offers the device's own mark, so a lone "," or "." is the decimal
     /// point; when both appear, the later one is. Returns nil unless the
     /// result is finite and positive.
+    /// `value` written out in plain decimals (never "6.7e-05"), in a form
+    /// `parseNumber` reads back. For UI tests that type the market rate.
+    static func plainNumber(_ value: Double) -> String {
+        var text = String(format: "%.12f", value)
+        while text.hasSuffix("0") { text.removeLast() }
+        if text.hasSuffix(".") { text.removeLast() }
+        return text
+    }
+
     static func parseNumber(_ text: String) -> Double? {
         var s = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !s.isEmpty else { return nil }

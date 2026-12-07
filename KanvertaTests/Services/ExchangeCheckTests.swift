@@ -39,13 +39,31 @@ final class ExchangeCheckTests: XCTestCase {
         XCTAssertEqual(Array(readings.prefix(2)), [.direct, .inverse])
     }
 
+    /// 市場 1.02 で看板 0.97。逆向き（1.031）のほうが市場に近いが、それだと
+    /// 「良すぎる」になる。まっとうな読み方（手数料 4.9%）を先にする。
+    func testPrefersReadingThatIsNotTooGood() {
+        let readings = ExchangeCheck.interpretations(boardNumber: 0.97, midRate: 1.02).map(\.reading)
+        XCTAssertEqual(readings.first, .direct)
+        XCTAssertTrue(readings.contains(.inverse), "逆向きも切り替えで選べる")
+    }
+
     // MARK: - 判定
 
     func testVerdictBoundaries() {
-        XCTAssertEqual(ExchangeCheck.verdict(markupPercent: 2.99), .good)
+        XCTAssertEqual(ExchangeCheck.verdict(markupPercent: 2.94), .good)
         XCTAssertEqual(ExchangeCheck.verdict(markupPercent: 3.00), .fair)
-        XCTAssertEqual(ExchangeCheck.verdict(markupPercent: 6.99), .fair)
+        XCTAssertEqual(ExchangeCheck.verdict(markupPercent: 6.94), .fair)
         XCTAssertEqual(ExchangeCheck.verdict(markupPercent: 7.00), .expensive)
+    }
+
+    /// 画面には小数1桁で出す。2.96% は「3%」と出るので、判定も「普通」にそろえる
+    /// （「良い・手数料 3%」と出ると、3% 未満が良いという説明と食い違う）。
+    func testVerdictMatchesShownRounding() {
+        XCTAssertEqual(ExchangeCheck.shownMarkup(2.96), 3.0)
+        XCTAssertEqual(ExchangeCheck.verdict(markupPercent: 2.96), .fair)
+        XCTAssertEqual(ExchangeCheck.verdict(markupPercent: 6.96), .expensive)
+        XCTAssertEqual(ExchangeCheck.shownMarkup(-0.04), 0.0)
+        XCTAssertEqual(ExchangeCheck.shownMarkup(12.345), 12.3)
     }
 
     // MARK: - 受け取り額・手数料

@@ -77,6 +77,10 @@ final class MockCurrencyService: CurrencyServiceProtocol {
     /// construction, rather than by a delay the newer call's completion
     /// merely needs to outrun.
     private let convertGates: [String: Gate]
+    /// Like `convertGates`, but one gate per call, in call order: the first
+    /// `convert(from:)` waits on the first gate, the second on the second.
+    /// Lets a test finish two overlapping calls for the same pair one at a time.
+    private var convertGateQueues: [String: [Gate]]
 
     private(set) var fetchLatestRatesCallCount = 0
     private(set) var convertCallCount = 0
@@ -91,7 +95,8 @@ final class MockCurrencyService: CurrencyServiceProtocol {
         lastUpdated: Date? = nil,
         convertDelayNanoseconds: UInt64 = 0,
         fetchLatestRatesDelayNanoseconds: UInt64 = 0,
-        convertGates: [String: Gate] = [:]
+        convertGates: [String: Gate] = [:],
+        convertGateQueues: [String: [Gate]] = [:]
     ) {
         self.defaultRates = rates
         self.ratesByBase = ratesByBase
@@ -102,6 +107,7 @@ final class MockCurrencyService: CurrencyServiceProtocol {
         self.convertDelayNanoseconds = convertDelayNanoseconds
         self.fetchLatestRatesDelayNanoseconds = fetchLatestRatesDelayNanoseconds
         self.convertGates = convertGates
+        self.convertGateQueues = convertGateQueues
     }
 
     private func rates(for base: String) -> [String: Double] {
@@ -127,6 +133,11 @@ final class MockCurrencyService: CurrencyServiceProtocol {
     func convert(amount: Double, from: String, to: String) async throws -> CurrencyConversionResult {
         convertCallCount += 1
         if let gate = convertGates[from] {
+            await gate.wait()
+        }
+        if var queue = convertGateQueues[from], !queue.isEmpty {
+            let gate = queue.removeFirst()
+            convertGateQueues[from] = queue
             await gate.wait()
         }
         if convertDelayNanoseconds > 0 {

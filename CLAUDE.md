@@ -153,7 +153,7 @@ Kanverta/
 
 ## テスト
 
-- **KanvertaTests**: ユニットテスト 541 件（Bundle ID: `com.kanverta.app.tests`）
+- **KanvertaTests**: ユニットテスト 549 件（Bundle ID: `com.kanverta.app.tests`）
 - **KanvertaUITests**: UIテスト（Bundle ID: `com.kanverta.app.uitests`）
 - **StoreKit テスト**: `Configuration.storekit` ファイルで実施可能
 
@@ -199,6 +199,7 @@ xcodebuild test -project Kanverta.xcodeproj -scheme Kanverta -sdk iphonesimulato
 - **InfoPlist.strings**: `NSLocationWhenInUseUsageDescription` を全8言語に設定済み
 - **RateChartView**: チャート画面の全UI文字列をローカライズ済み（chart.change, chart.noData, chart.low, chart.high）
 - **タブと通貨ペアの共有**: `MainTabView` が `ConvertViewModel` を1つ作り、換算タブと両替チェックタブで共有する（通貨を変えるともう一方にも反映）。ウィジェットのリンクは換算タブに切り替えてから適用。広告バナーはタブバーの下。外側はキーボードを無視し（タブバーと広告がキーボードの上に浮かないように）、両替チェックは入力中の欄を自分でスクロールして見せる
+- **両替チェックの渡す側・受け取る側**: 受け取る通貨は位置（上下）ではなく通貨コードで覚える（`pinnedReceiveCode`）。換算タブで上下を入れ替えても向きは変わらない。決まるまでは「GPS の現地通貨がペアにあればそれ、なければ上の通貨」を受け取る側にし、レートを入力し始めた時点で固定する（遅れて届いた GPS で入力済みのレートが逆向きに読まれないように）。判定は画面に出す小数1桁の値（`ExchangeCheck.shownMarkup`）から出す
 - **iPhone SE のレイアウト**: タブバーで換算画面の高さは SE 広告あり 495pt / なし 554pt（iPhone 16: 610 / 671、Pro Max: 705 / 773）。`ConvertLayout` の `.tight`（600pt 未満）で金額 44pt・カード内余白 6pt、テンキーのキーは `numberPadMinButtonHeight`（49pt）まで縮む
 - **NumberPad 長押しクリア**: バックスペースキーを長押し（0.5秒）で入力を全クリア
 - **オンボーディング スキップ**: 最終ページ以外でスキップボタン（Done）を表示

@@ -290,6 +290,7 @@
 "exchange.disclaimer" = "※あくまで目安です。その交換所よりも良いレートが見つからない場合もあります。最終的な判断は個人でお願いします。";
 "exchange.state.special" = "暗号通貨・貴金属は、両替所での現金の両替には使えません";
 "exchange.state.noMarketRate" = "市場レートを取得できません。ネットにつないで、もう一度お試しください";
+"exchange.retry" = "もう一度";
 "exchange.state.mismatch" = "看板の数字が市場レートと大きく違います。通貨と数字を確認してください";
 "exchange.state.tooGood" = "市場レートより良すぎます。看板に数字が2つあるときは、もう一方（受け取りが少なくなる方）を入れてください";
 "exchange.state.feeExceeds" = "手数料が金額を上回っています";

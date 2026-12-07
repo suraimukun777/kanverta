@@ -256,7 +256,7 @@ struct ExchangeCheckScreen: View {
             HStack(spacing: 8) {
                 Image(systemName: style.icon)
                 Text(style.title).fontWeight(.bold)
-                Text(NumberFormattingHelper.formatDecimal(result.markupPercent, maxDecimals: 1) + "%")
+                Text(NumberFormattingHelper.formatDecimal(ExchangeCheck.shownMarkup(result.markupPercent), maxDecimals: 1) + "%")
                 Spacer(minLength: 8)
                 if let received = result.received {
                     Text(String(localized: "exchange.received") + " "
@@ -308,6 +308,11 @@ struct ExchangeCheckScreen: View {
                 ProgressView()
             } else {
                 message(String(localized: "exchange.state.noMarketRate"), icon: "wifi.slash")
+                Button(String(localized: "exchange.retry")) {
+                    Task { await viewModel.refreshMidRate() }
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("exchange.retry")
             }
         case .rateMismatch:
             message(String(localized: "exchange.state.mismatch"), icon: "questionmark.circle")
@@ -351,7 +356,7 @@ struct ExchangeCheckScreen: View {
             .accessibilityIdentifier("exchange.verdict")
 
             Text(String(format: String(localized: "exchange.markup %@"),
-                        NumberFormattingHelper.formatDecimal(result.markupPercent, maxDecimals: 1) + "%"))
+                        NumberFormattingHelper.formatDecimal(ExchangeCheck.shownMarkup(result.markupPercent), maxDecimals: 1) + "%"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
@@ -410,7 +415,7 @@ struct ExchangeCheckScreen: View {
             .foregroundStyle(.secondary)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("exchange.marketRate")
-            .accessibilityValue(String(mid))
+            .accessibilityValue(ExchangeCheckViewModel.plainNumber(mid))
         }
     }
 

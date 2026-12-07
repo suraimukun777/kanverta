@@ -167,6 +167,89 @@ final class ExchangeCheckViewModelTests: XCTestCase {
         XCTAssertFalse(vm.isLoadingMidRate)
     }
 
+    // MARK: - 役割が勝手に入れ替わらない
+
+    /// 位置情報が遅れて取れても、入力を始めたあとは向きを変えない
+    /// （入力済みのレートが逆向きに読まれてしまう）。
+    func testLateGPSDoesNotFlipRolesOnceTyping() {
+        let service = MockCurrencyService()
+        let pair = makePair(from: "JPY", to: "THB", service: service)
+        let vm = ExchangeCheckViewModel(pair: pair, service: service)
+        XCTAssertEqual(vm.receiveCurrency, "JPY")
+        vm.boardText = "4.4"
+        pair.evaluateGPSDetection(countryCode: "TH", currencyCode: "THB")
+        XCTAssertEqual(vm.receiveCurrency, "JPY")
+        XCTAssertEqual(vm.giveCurrency, "THB")
+    }
+
+    /// 入力前なら、あとから取れた位置情報で現地の通貨を受け取る側にする。
+    func testLateGPSAppliesBeforeTyping() {
+        let service = MockCurrencyService()
+        let pair = makePair(from: "JPY", to: "THB", service: service)
+        let vm = ExchangeCheckViewModel(pair: pair, service: service)
+        pair.evaluateGPSDetection(countryCode: "TH", currencyCode: "THB")
+        XCTAssertEqual(vm.receiveCurrency, "THB")
+    }
+
+    /// ⇆ で決めた向きは、換算画面で上下を入れ替えても変わらない。
+    func testConvertTabSwapKeepsChosenRoles() {
+        let service = MockCurrencyService()
+        let pair = makePair(from: "THB", to: "JPY", service: service)
+        let vm = ExchangeCheckViewModel(pair: pair, service: service)
+        vm.swapRoles()
+        XCTAssertEqual(vm.receiveCurrency, "JPY")
+        pair.batchUpdate(from: "JPY", to: "THB")
+        XCTAssertEqual(vm.receiveCurrency, "JPY")
+        XCTAssertEqual(vm.giveCurrency, "THB")
+    }
+
+    /// 受け取る側に、渡す側の通貨を選んだら向きを入れ替えるだけ。換算画面のペアは変えない。
+    func testPickingOtherSideCurrencySwapsRolesOnly() {
+        let service = MockCurrencyService()
+        let pair = makePair(from: "THB", to: "JPY", service: service)
+        let vm = ExchangeCheckViewModel(pair: pair, service: service)
+        vm.setReceiveCurrency("JPY")
+        XCTAssertEqual(vm.receiveCurrency, "JPY")
+        XCTAssertEqual(vm.giveCurrency, "THB")
+        XCTAssertEqual(pair.fromCurrency, "THB")
+        XCTAssertEqual(pair.toCurrency, "JPY")
+    }
+
+    /// 同じペアの取得が重なったとき、先の取得が終わっても、後の取得が終わるまでは取得中のまま。
+    func testOverlappingRefreshKeepsLoadingUntilLastFinishes() async {
+        let first = Gate()
+        let second = Gate()
+        let service = MockCurrencyService(
+            ratesByBase: ["JPY": ["THB": 0.2225]],
+            convertGateQueues: ["JPY": [first, second]]
+        )
+        let vm = ExchangeCheckViewModel(pair: makePair(from: "THB", to: "JPY", service: service), service: service)
+        let a = Task { await vm.refreshMidRate() }
+        await Task.yield()
+        let b = Task { await vm.refreshMidRate() }
+        await Task.yield()
+        a.cancel()
+        await first.open()
+        await a.value
+        XCTAssertTrue(vm.isLoadingMidRate, "後の取得がまだ終わっていない")
+        await second.open()
+        await b.value
+        XCTAssertFalse(vm.isLoadingMidRate)
+        XCTAssertEqual(vm.midRate, 0.2225)
+    }
+
+    // MARK: - テスト用の数字の書き方
+
+    /// とても小さいレートでも、指数表記（6.7e-05）にせず、入力欄で読める形で書く。
+    func testPlainNumberIsParseable() throws {
+        for value in [6.7e-5, 0.000_001_23, 32.5, 1_234_567.89] {
+            let text = ExchangeCheckViewModel.plainNumber(value)
+            XCTAssertFalse(text.contains("e"), text)
+            let parsed = try XCTUnwrap(ExchangeCheckViewModel.parseNumber(text), text)
+            XCTAssertEqual(parsed, value, accuracy: value * 1e-6)
+        }
+    }
+
     private func reading(_ state: ExchangeCheckViewModel.State) -> ExchangeCheck.Reading? {
         if case .outcome(_, let interpretation) = state { return interpretation.reading }
         return nil

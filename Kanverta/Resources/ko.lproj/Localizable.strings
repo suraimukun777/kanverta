@@ -290,6 +290,7 @@
 "exchange.disclaimer" = "※어디까지나 참고용입니다. 이 환전소보다 좋은 환율을 찾지 못할 수도 있습니다. 최종 판단은 본인이 해 주세요.";
 "exchange.state.special" = "암호화폐와 귀금속은 환전소에서 현금으로 바꿀 수 없습니다";
 "exchange.state.noMarketRate" = "시장 환율을 가져올 수 없습니다. 인터넷에 연결한 후 다시 시도하세요";
+"exchange.retry" = "다시 시도";
 "exchange.state.mismatch" = "게시 숫자가 시장 환율과 크게 다릅니다. 통화와 숫자를 확인하세요";
 "exchange.state.tooGood" = "시장 환율보다 너무 좋습니다. 게시판에 숫자가 두 개면 다른 쪽(받는 돈이 더 적은 쪽)을 입력하세요";
 "exchange.state.feeExceeds" = "수수료가 금액보다 큽니다";

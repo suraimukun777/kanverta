@@ -290,6 +290,7 @@
 "exchange.disclaimer" = "*This is only a guide. You may not find a better rate than this exchange elsewhere. The final decision is yours.";
 "exchange.state.special" = "Crypto and metals can't be changed at a currency exchange";
 "exchange.state.noMarketRate" = "Can't get the market rate. Connect to the internet and try again";
+"exchange.retry" = "Try Again";
 "exchange.state.mismatch" = "The board number is far from the market rate. Check the currencies and the number";
 "exchange.state.tooGood" = "That's better than the market rate. If the board shows two numbers, enter the other one (the one that gives you less)";
 "exchange.state.feeExceeds" = "The fee is more than the amount";

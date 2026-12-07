@@ -290,6 +290,7 @@
 "exchange.disclaimer" = "※仅供参考。有时也可能找不到比这家兑换点更好的汇率。最终请自行判断。";
 "exchange.state.special" = "加密货币和贵金属无法在兑换点兑换现金";
 "exchange.state.noMarketRate" = "无法获取市场汇率。请连接网络后重试";
+"exchange.retry" = "重试";
 "exchange.state.mismatch" = "牌价与市场汇率相差太大。请检查货币和数字";
 "exchange.state.tooGood" = "比市场汇率还好。牌子上有两个数字时，请输入另一个（让你收到更少的那个）";
 "exchange.state.feeExceeds" = "手续费超过了金额";

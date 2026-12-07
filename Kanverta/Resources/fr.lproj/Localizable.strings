@@ -290,6 +290,7 @@
 "exchange.disclaimer" = "*Ce n'est qu'une indication. Vous ne trouverez peut-être pas de meilleur taux ailleurs. La décision finale vous appartient.";
 "exchange.state.special" = "Les cryptomonnaies et les métaux ne se changent pas dans un bureau de change";
 "exchange.state.noMarketRate" = "Impossible d'obtenir le taux du marché. Connectez-vous à internet et réessayez";
+"exchange.retry" = "Réessayer";
 "exchange.state.mismatch" = "Le nombre affiché est très éloigné du taux du marché. Vérifiez les devises et le nombre";
 "exchange.state.tooGood" = "C'est mieux que le taux du marché. Si le panneau affiche deux nombres, saisissez l'autre (celui qui vous donne le moins)";
 "exchange.state.feeExceeds" = "Les frais dépassent le montant";

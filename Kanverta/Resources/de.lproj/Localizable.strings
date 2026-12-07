@@ -290,6 +290,7 @@
 "exchange.disclaimer" = "*Nur ein Richtwert. Möglicherweise findest du keinen besseren Kurs als bei dieser Wechselstube. Die endgültige Entscheidung liegt bei dir.";
 "exchange.state.special" = "Kryptowährungen und Edelmetalle kann man nicht in einer Wechselstube tauschen";
 "exchange.state.noMarketRate" = "Marktkurs nicht verfügbar. Verbinde dich mit dem Internet und versuche es erneut";
+"exchange.retry" = "Erneut versuchen";
 "exchange.state.mismatch" = "Die Zahl auf der Tafel weicht stark vom Marktkurs ab. Prüfe Währungen und Zahl";
 "exchange.state.tooGood" = "Das ist besser als der Marktkurs. Zeigt die Tafel zwei Zahlen, gib die andere ein (die, bei der du weniger bekommst)";
 "exchange.state.feeExceeds" = "Die Gebühr ist höher als der Betrag";

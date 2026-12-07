@@ -38,15 +38,25 @@ enum ExchangeCheck {
     /// worst of them without letting a ×100 misreading through.
     static let readingTolerance = 1.3
 
-    /// The plausible readings of `x`, closest to the market first. Empty when
-    /// no reading is within `readingTolerance` of `m` — the number is then
-    /// probably mistyped or for another pair, and no verdict should be shown.
+    /// The plausible readings of `x`, best first. Empty when no reading is
+    /// within `readingTolerance` of `m` — the number is then probably
+    /// mistyped or for another pair, and no verdict should be shown.
+    ///
+    /// Readings a money changer could actually offer come before ones better
+    /// than the market (which would only say "enter the other number"); within
+    /// each group, the one closest to the market comes first. Near 1:1 pairs
+    /// both directions fit, and the closer one is often the "too good" one.
     static func interpretations(boardNumber x: Double, midRate m: Double) -> [Interpretation] {
         guard x.isFinite, x > 0, m.isFinite, m > 0 else { return [] }
+        func isTooGood(_ i: Interpretation) -> Bool { (m - i.rate) / m * 100 < tooGoodThreshold }
         return Reading.allCases
             .map { Interpretation(reading: $0, rate: $0.rate(for: x)) }
             .filter { $0.rate.isFinite && $0.rate >= m / readingTolerance && $0.rate <= m * readingTolerance }
-            .sorted { abs(log($0.rate / m)) < abs(log($1.rate / m)) }
+            .sorted {
+                let (a, b) = (isTooGood($0), isTooGood($1))
+                if a != b { return !a }
+                return abs(log($0.rate / m)) < abs(log($1.rate / m))
+            }
     }
 
     // MARK: - Verdict
@@ -55,9 +65,18 @@ enum ExchangeCheck {
 
     /// Same bands for every currency: banks run about 2–4%, airports and
     /// tourist booths 8–15%.
+    /// The markup as the screen shows it: one decimal place. The verdict is
+    /// taken from this value, so "Good · 3%" can never appear when the bands
+    /// say Good means under 3%.
+    static func shownMarkup(_ markupPercent: Double) -> Double {
+        let rounded = (markupPercent * 10).rounded() / 10
+        return rounded == 0 ? 0 : rounded   // no "-0%"
+    }
+
     static func verdict(markupPercent: Double) -> Verdict {
-        if markupPercent < 3 { return .good }
-        if markupPercent < 7 { return .fair }
+        let shown = shownMarkup(markupPercent)
+        if shown < 3 { return .good }
+        if shown < 7 { return .fair }
         return .expensive
     }
 

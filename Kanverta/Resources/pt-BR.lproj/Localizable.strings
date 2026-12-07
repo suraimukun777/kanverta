@@ -290,6 +290,7 @@
 "exchange.disclaimer" = "*É apenas uma referência. Talvez você não encontre uma taxa melhor que a desta casa de câmbio. A decisão final é sua.";
 "exchange.state.special" = "Criptomoedas e metais não são trocados em casas de câmbio";
 "exchange.state.noMarketRate" = "Não foi possível obter a taxa de mercado. Conecte-se à internet e tente de novo";
+"exchange.retry" = "Tentar novamente";
 "exchange.state.mismatch" = "O número do painel está muito longe da taxa de mercado. Confira as moedas e o número";
 "exchange.state.tooGood" = "Isso é melhor que a taxa de mercado. Se o painel mostrar dois números, digite o outro (o que te dá menos)";
 "exchange.state.feeExceeds" = "A taxa de serviço é maior que o valor";
