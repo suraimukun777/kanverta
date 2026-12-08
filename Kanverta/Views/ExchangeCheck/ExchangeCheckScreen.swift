@@ -15,6 +15,9 @@ struct ExchangeCheckScreen: View {
 
     @FocusState private var focusedField: Field?
     @State private var pickingRole: Role?
+    /// The fee is optional and rarely needed, so it starts folded away
+    /// unless one was already typed.
+    @State private var showsFee = false
 
     private enum Role: Identifiable {
         case give, receive
@@ -29,11 +32,18 @@ struct ExchangeCheckScreen: View {
             // below for the keyboard to cover.
             ScrollViewReader { proxy in
                 ScrollView {
+                    // Read top to bottom: what this is, the three steps,
+                    // then what comes out.
                     VStack(spacing: 16) {
+                        Text(String(localized: "exchange.intro"))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityIdentifier("exchange.intro")
+                        stepsCard
                         resultCard
                             .id(Self.resultID)
-                        pairRow
-                        inputCard
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
@@ -76,6 +86,7 @@ struct ExchangeCheckScreen: View {
             .task(id: "\(viewModel.giveCurrency)>\(viewModel.receiveCurrency)") {
                 await viewModel.refreshMidRate()
             }
+            .onAppear { if !viewModel.feeText.isEmpty { showsFee = true } }
         }
     }
 
@@ -123,28 +134,32 @@ struct ExchangeCheckScreen: View {
         .accessibilityIdentifier(role == .give ? "exchange.giveCurrency" : "exchange.receiveCurrency")
     }
 
-    // MARK: - Inputs
+    // MARK: - Steps
 
-    private var inputCard: some View {
+    private var stepsCard: some View {
         GlassCard {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
-                    fieldLabel(String(localized: "exchange.board"))
+            VStack(alignment: .leading, spacing: 16) {
+                step(1, String(localized: "exchange.step.pair")) {
+                    pairRow
+                }
+
+                Divider()
+
+                step(2, String(localized: "exchange.step.board")) {
                     TextField("0.00", text: $viewModel.boardText)
                         .keyboardType(.decimalPad)
                         .focused($focusedField, equals: .board)
                         .font(.title2.weight(.semibold).monospacedDigit())
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("exchange.boardField")
-                    Text(String(localized: "exchange.boardHint"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     interpretationLine
+                    boardGuide
                 }
                 .id(Field.board)
 
-                VStack(alignment: .leading, spacing: 6) {
-                    fieldLabel(String(localized: "exchange.amount"))
+                Divider()
+
+                step(3, String(localized: "exchange.step.amount")) {
                     HStack {
                         TextField("0", text: $viewModel.amountText)
                             .keyboardType(.decimalPad)
@@ -156,36 +171,117 @@ struct ExchangeCheckScreen: View {
                             .font(.headline)
                             .foregroundStyle(.secondary)
                     }
+                    feeSection
                 }
                 .id(Field.amount)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    fieldLabel(String(localized: "exchange.fee"))
-                    TextField("0", text: $viewModel.feeText)
-                        .keyboardType(.decimalPad)
-                        .focused($focusedField, equals: .fee)
-                        .font(.title3.monospacedDigit())
-                        .textFieldStyle(.roundedBorder)
-                        .accessibilityIdentifier("exchange.feeField")
-                    Picker(String(localized: "exchange.fee"), selection: $viewModel.feeUnit) {
-                        Text(verbatim: "%").tag(ExchangeCheckViewModel.FeeUnit.percent)
-                        Text(String(format: String(localized: "exchange.feeFixed %@"), viewModel.receiveCurrency))
-                            .tag(ExchangeCheckViewModel.FeeUnit.fixedReceive)
-                        Text(String(format: String(localized: "exchange.feeFixed %@"), viewModel.giveCurrency))
-                            .tag(ExchangeCheckViewModel.FeeUnit.fixedGive)
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("exchange.feeUnit")
-                    Text(feeHint)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("exchange.feeHint")
-                }
-                .id(Field.fee)
             }
             .padding(16)
         }
+    }
+
+    /// A numbered step: a badge, its title, then its controls.
+    private func step<Content: View>(_ number: Int, _ title: String,
+                                     @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(verbatim: "\(number)")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 22, height: 22)
+                    .background(Circle().fill(Color.kanvertaAccent))
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.headline)
+            }
+            content()
+        }
+    }
+
+    /// A small picture of a money changer's board: two numbers for the
+    /// currency handed over, with the one to type (the lower, buying rate)
+    /// marked. Numbers are made up around the market rate.
+    private var boardGuide: some View {
+        let sample = viewModel.midRate.map { ExchangeCheck.sampleBoard(midRate: $0) }
+        let buy = sample.map { NumberFormattingHelper.formatRate($0.buy) } ?? "—"
+        let sell = sample.map { NumberFormattingHelper.formatRate($0.sell) } ?? "—"
+        let give = viewModel.giveCurrency
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                Text("\(CurrencyService.currencyInfo(for: give).flagEmoji) \(give)")
+                    .font(.footnote.weight(.semibold).monospaced())
+                Spacer(minLength: 4)
+                boardCell(String(localized: "exchange.guide.buy"), buy, picked: true)
+                boardCell(String(localized: "exchange.guide.sell"), sell, picked: false)
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Color(.tertiarySystemFill)))
+            Text(String(localized: "exchange.boardHint"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("exchange.boardGuide")
+    }
+
+    private func boardCell(_ label: String, _ value: String, picked: Bool) -> some View {
+        VStack(spacing: 2) {
+            Text(label).font(.caption2)
+            Text(value).font(.footnote.weight(.semibold).monospacedDigit())
+        }
+        .foregroundStyle(picked ? Color.kanvertaAccent : .secondary)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(picked ? Color.kanvertaAccent : .clear, lineWidth: 1.5)
+        )
+        .overlay(alignment: .bottom) {
+            if picked {
+                Text(String(localized: "exchange.guide.pick"))
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 5)
+                    .background(Capsule().fill(Color.kanvertaAccent))
+                    .offset(y: 10)
+                    .fixedSize()
+            }
+        }
+    }
+
+    private var feeSection: some View {
+        DisclosureGroup(isExpanded: $showsFee) {
+            VStack(alignment: .leading, spacing: 6) {
+                TextField("0", text: $viewModel.feeText)
+                    .keyboardType(.decimalPad)
+                    .focused($focusedField, equals: .fee)
+                    .font(.title3.monospacedDigit())
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("exchange.feeField")
+                Picker(String(localized: "exchange.fee"), selection: $viewModel.feeUnit) {
+                    Text(verbatim: "%").tag(ExchangeCheckViewModel.FeeUnit.percent)
+                    Text(String(format: String(localized: "exchange.feeFixed %@"), viewModel.receiveCurrency))
+                        .tag(ExchangeCheckViewModel.FeeUnit.fixedReceive)
+                    Text(String(format: String(localized: "exchange.feeFixed %@"), viewModel.giveCurrency))
+                        .tag(ExchangeCheckViewModel.FeeUnit.fixedGive)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("exchange.feeUnit")
+                Text(feeHint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("exchange.feeHint")
+            }
+            .padding(.top, 6)
+            .id(Field.fee)
+        } label: {
+            Text(String(localized: "exchange.fee"))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .tint(Color.kanvertaAccent)
+        .accessibilityIdentifier("exchange.feeDisclosure")
     }
 
     /// What to type for the selected fee unit, with a worked example.
@@ -198,12 +294,6 @@ struct ExchangeCheckScreen: View {
         case .fixedGive:
             String(format: String(localized: "exchange.feeHint.fixed %@"), viewModel.giveCurrency)
         }
-    }
-
-    private func fieldLabel(_ text: String) -> some View {
-        Text(text)
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(.secondary)
     }
 
     @ViewBuilder
@@ -295,7 +385,7 @@ struct ExchangeCheckScreen: View {
     private var resultContent: some View {
         switch viewModel.state {
         case .empty:
-            message(String(localized: "exchange.state.empty"), icon: "banknote")
+            resultPreview
             Text(String(localized: "exchange.disclaimer"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
@@ -325,6 +415,29 @@ struct ExchangeCheckScreen: View {
         case .outcome(.result(let result), _):
             verdictView(result)
         }
+    }
+
+    /// What the result will look like, faded, before anything is typed:
+    /// the three verdicts and the figures that will be filled in.
+    private var resultPreview: some View {
+        VStack(spacing: 10) {
+            Text(String(localized: "exchange.preview.title"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            HStack(spacing: 14) {
+                ForEach([ExchangeCheck.Verdict.good, .fair, .expensive], id: \.self) { verdict in
+                    let style = Self.style(for: verdict)
+                    Label(style.title, systemImage: style.icon)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(style.color.opacity(0.55))
+                }
+            }
+            Divider()
+            row(String(localized: "exchange.received"), "— " + viewModel.receiveCurrency, color: .secondary)
+            row(String(localized: "exchange.preview.difference"), "— " + viewModel.receiveCurrency, color: .secondary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("exchange.preview")
     }
 
     private func message(_ text: String, icon: String) -> some View {

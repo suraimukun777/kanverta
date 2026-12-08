@@ -47,6 +47,19 @@ final class ExchangeCheckTests: XCTestCase {
         XCTAssertTrue(readings.contains(.inverse), "逆向きも切り替えで選べる")
     }
 
+    // MARK: - 看板の見方の絵
+
+    /// 絵に出す例の数字。受け取りが少ない方（買い）は市場の 3% 下、もう一方は 3% 上。
+    /// 「買い」をそのまま入れると判定が出る（＝絵のとおりに入れれば使える）。
+    func testSampleBoardAroundMarket() throws {
+        let board = ExchangeCheck.sampleBoard(midRate: 0.2225)
+        XCTAssertEqual(board.buy, 0.2225 * 0.97, accuracy: 1e-12)
+        XCTAssertEqual(board.sell, 0.2225 * 1.03, accuracy: 1e-12)
+        let reading = try XCTUnwrap(ExchangeCheck.interpretations(boardNumber: board.buy, midRate: 0.2225).first)
+        XCTAssertEqual(reading.reading, .direct)
+        XCTAssertEqual(ExchangeCheck.verdict(markupPercent: 3.0), .fair)
+    }
+
     // MARK: - 判定
 
     func testVerdictBoundaries() {

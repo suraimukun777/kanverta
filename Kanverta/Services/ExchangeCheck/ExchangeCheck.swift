@@ -59,6 +59,13 @@ enum ExchangeCheck {
             }
     }
 
+    /// Example numbers for the "how to read the board" picture: the money
+    /// changer's buying rate (what the user gets, 3% under the market) and its
+    /// selling rate (3% over), both as receive per one give.
+    static func sampleBoard(midRate m: Double) -> (buy: Double, sell: Double) {
+        (m * 0.97, m * 1.03)
+    }
+
     // MARK: - Verdict
 
     enum Verdict: Equatable { case good, fair, expensive }
