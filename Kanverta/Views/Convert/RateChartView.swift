@@ -183,7 +183,7 @@ struct RateChartView: View {
                     // Selected point overlay
                     if let point = selectedPoint {
                         HStack {
-                            Text(point.date.dayFormatted)
+                            Text(ChartPeriod.pointLabel(for: point.date))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Spacer()
@@ -245,11 +245,13 @@ struct RateChartView: View {
         }
         .chartYScale(domain: minRate * 0.999 ... maxRate * 1.001)
         .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 5)) { value in
+            let stride = selectedPeriod.axisStride
+            AxisMarks(values: .stride(by: stride.component, count: stride.count)) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.3))
                 AxisValueLabel {
-                    if let date = value.as(Date.self) {
-                        Text(date.dayFormatted)
+                    if let date = value.as(Date.self), let range = dateRange,
+                       ChartPeriod.showsAxisLabel(at: date, in: range) {
+                        Text(selectedPeriod.axisLabel(for: date))
                             .font(.caption2)
                     }
                 }
@@ -289,6 +291,12 @@ struct RateChartView: View {
     }
 
     // MARK: - Helpers
+
+    /// First to last date of the data on screen.
+    private var dateRange: ClosedRange<Date>? {
+        guard let first = dataPoints.first?.date, let last = dataPoints.last?.date, first < last else { return nil }
+        return first...last
+    }
 
     private func loadData() async {
         isLoading = true

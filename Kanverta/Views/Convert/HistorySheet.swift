@@ -184,7 +184,7 @@ struct HistorySheet: View {
             } else if entry.timestamp.isWithin(days: 2) {
                 return String(localized: "history.yesterday")
             } else {
-                return entry.timestamp.dayFormatted
+                return Date.dayLabel(for: entry.timestamp)
             }
         }
         return grouped.sorted { lhs, rhs in

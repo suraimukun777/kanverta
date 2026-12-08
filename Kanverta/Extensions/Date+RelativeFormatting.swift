@@ -14,32 +14,12 @@ extension Date {
         return formatter
     }()
 
-    private static let dayFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMM d"
-        return formatter
-    }()
-
-    private static let monthYearFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMM yyyy"
-        return formatter
-    }()
-
     var relativeFormatted: String {
         Self.relativeFormatter.localizedString(for: self, relativeTo: Date())
     }
 
     var shortFormatted: String {
         Self.shortFormatter.string(from: self)
-    }
-
-    var dayFormatted: String {
-        Self.dayFormatter.string(from: self)
-    }
-
-    var monthYearFormatted: String {
-        Self.monthYearFormatter.string(from: self)
     }
 
     func daysAgo(_ days: Int) -> Date {
